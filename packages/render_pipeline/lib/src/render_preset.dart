@@ -148,6 +148,32 @@ class RenderPreset {
     audioBitrateKbps: 320,
   );
 
+  static final RenderPreset mp4H2654k = RenderPreset(
+    id: 'mp4-h265-4k',
+    label: 'MP4 H.265 4K (3840x2160)',
+    container: RenderContainer.mp4,
+    videoCodec: 'libx265',
+    width: 3840,
+    height: 2160,
+    crf: 22,
+    audioBitrateKbps: 320,
+  );
+
+  static final RenderPreset movProRes422 = RenderPreset(
+    id: 'mov-prores-422',
+    label: 'MOV ProRes 422 HQ (1920x1080)',
+    container: RenderContainer.mp4,
+    videoCodec: 'prores_ks',
+    videoPreset: null,
+    width: 1920,
+    height: 1080,
+    crf: null,
+    videoBitrateKbps: 180000,
+    pixelFormat: 'yuv422p10le',
+    audioCodec: 'pcm_s16le',
+    audioBitrateKbps: null,
+  );
+
   static final RenderPreset webmVp9 = RenderPreset(
     id: 'webm-vp9',
     label: 'WebM (VP9 · 1080p · Opus)',
@@ -208,6 +234,8 @@ class RenderPreset {
     mp4H2641080p.id: mp4H2641080p,
     mp4H264720p.id: mp4H264720p,
     mp4H2644k.id: mp4H2644k,
+    mp4H2654k.id: mp4H2654k,
+    movProRes422.id: movProRes422,
     webmVp9.id: webmVp9,
     wavPcm.id: wavPcm,
     mp3_320.id: mp3_320,
