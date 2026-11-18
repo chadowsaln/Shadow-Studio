@@ -69,9 +69,9 @@ A feature is **not** "Complete" merely because a library exists; it must be reac
 
 | Field | Value |
 |---|---|
-| **Status** | **Partial — engine real, desktop UI simulated** |
-| **Existing** | `render_pipeline` reads the closed RenderGraph, plans FFmpeg, queues jobs with progress/cancel/atomic output, and encodes real MP4/WAV through `ProcessRenderBackend`. Real 30s H.264/AAC export and WAV export are verified in [PRODUCTION_READINESS.md](../qa/PRODUCTION_READINESS.md). `ExportDialog` still uses **simulated** timer progress (`src/ui/export/export_dialog.dart:35-69`); Python spike remains the reference (`tools/media-spike/`) |
-| **Missing** | Desktop wiring of `render_pipeline` (`apps/desktop` has no dependency); pre-flight blockers and output-exists UX; "first 3 frames valid" gate (V2-D10); background export and resume after crash |
+| **Status** | **Partial — engine real, desktop wired** |
+| **Existing** | `render_pipeline` reads the closed RenderGraph, plans FFmpeg, queues jobs with progress/cancel/atomic output, and encodes real MP4/WAV through `ProcessRenderBackend`. Real 30s H.264/AAC export and WAV export are verified in [PRODUCTION_READINESS.md](../qa/PRODUCTION_READINESS.md). `ExportDialog` (`src/ui/export/export_dialog.dart`) now resolves the graph, enqueues a real `RenderQueue` job, and streams progress/cancel; Python spike remains the reference (`tools/media-spike/`) |
+| **Missing** | Pre-flight blockers and output-exists UX; "first 3 frames valid" gate (V2-D10); background export and resume after crash; ETA display |
 | **Dependencies** | F-03 (preview path), Native Media Engine, F-01 |
 | **Order** | Phase 4 |
 | **Acceptance** | Export produces a byte-deterministic MP4 matching the RenderGraph; first 3 frames validated before full render; progress/ETA/cancel real; output written atomically; failure codes mapped to UI messages. |
@@ -136,9 +136,9 @@ A feature is **not** "Complete" merely because a library exists; it must be reac
 
 | Field | Value |
 |---|---|
-| **Status** | **Partial / non-functional** |
-| **Existing** | `ProviderRouter`, 4 adapters, `BudgetEnforcer`, `CapabilityResolver`, `ModelSelector`, `ToolCallNormalizer`, `InMemoryCredentialStore` |
-| **Missing** | **Real HTTP/SSE `ProviderTransport`**; OS keyring `CredentialStore`; persistent egress consent; stream-error/timeout integration tests; payload-declaration enforcement |
+| **Status** | **Partial — transport implemented, live call unverified** |
+| **Existing** | `ProviderRouter`, 4 adapters over vendor SDKs plus a shared OpenAI-compatible adapter, `HttpClientProviderTransport` (streaming SSE), `RetryingProviderTransport` (retryable-only, no replay after partial stream), in-band error-frame classification, `BudgetEnforcer`, `CapabilityResolver`, `ModelSelector`, `ToolCallNormalizer`, `InMemoryCredentialStore`; 61 gateway tests |
+| **Missing** | A live request against a real provider with credentials; OS keyring `CredentialStore`; persistent egress consent; payload-declaration enforcement |
 | **Dependencies** | contracts |
 | **Order** | Phase 2 |
 | **Acceptance** | A real OpenAI/Anthropic/Gemini/OpenRouter request streams tokens and tool calls; 401/403 never fall back; budgets enforced pre/post; egress consent required whenever media/file content is present (no bypass); keys never logged or persisted outside keyring. |
@@ -175,9 +175,9 @@ A feature is **not** "Complete" merely because a library exists; it must be reac
 
 | Field | Value |
 |---|---|
-| **Status** | **Partial (10/27 tools; executor present)** |
-| **Existing** | `ToolRegistry`, `ToolExecutor`, `ToolSchemaValidator`, `WorkspacePathValidator`, 10 built-ins |
-| **Missing** | 17 tools (see PROJECT_AUDIT §4.5); closed-schema enforcement at registration; output-schema validation; full path-key coverage; result-size/truncation policy; tool tests for real file effects |
+| **Status** | **Partial (13/27 tools; executor present)** |
+| **Existing** | `ToolRegistry`, `ToolExecutor`, `ToolSchemaValidator`, `WorkspacePathValidator`, 10 built-in tools plus `media_probe`, `media_analysis`, and `timeline_edit` |
+| **Missing** | 14 tools (see PROJECT_AUDIT §4.5); closed-schema enforcement at registration; output-schema validation; full path-key coverage; result-size/truncation policy; tool tests for real file effects |
 | **Dependencies** | F-06, F-05, F-08 |
 | **Order** | Phase 2 (tools that mutate the document), Phase 3 (media/AI tools) |
 | **Acceptance** | All 27 v1 tools registered with closed schemas; every call validated for args **and** output; all path-like args validated; every mutating tool produces an `EditTransaction` and is undoable; audit record per call. |
@@ -188,12 +188,12 @@ A feature is **not** "Complete" merely because a library exists; it must be reac
 
 | Field | Value |
 |---|---|
-| **Status** | **Missing** |
-| **Existing** | None in Flutter. UX spec §8.4/§8.5 describes the intended surfaces; HTML prototype has a single mock surface only |
-| **Missing** | Chat panel, plan/step timeline, tool-call inspector, approval dialog, AI proposal review (diff accept/reject), settings (providers, keys, egress consent, budgets), status/progress |
+| **Status** | **Partial** |
+| **Existing** | AI Studio screens in Flutter (v1.2 OmniCut rebuild): Onboarding Wizard (`onboarding_wizard_screen.dart`), Project Launcher (`project_launcher_screen.dart`), Provider Hub (`provider_hub_screen.dart`), System Prompt Studio dialog (`system_prompt_studio_dialog.dart`), shared OmniCut primitives (`ui/studio/omnicut_style.dart`) + scaffold (`studio_screen_scaffold.dart`) + mock data (`studio_data.dart`); navigation via `_AiStudioMenu` (`top_bar.dart`); AI dock widgets (`ui/ai/widgets/`) — 15 widget tests green. UX spec §8.4/§8.5 surfaces partly covered; Stitch designs translated via project tokens only |
+| **Missing** | Live wiring: keyring/provider keys + cost tracking via `provider_gateway` (P4.3), streaming prompt test, `agent_runtime` `create_project` from AI Auto-Project bar, Ingestion (S4) & Asset Hub (S6) screens (P4.2), Render/Deliver (S7, P4.4), Studio editor AI layer (S1, P4.5), cost-cap UI (P4.3.3) |
 | **Dependencies** | F-09, F-10, F-08 |
-| **Order** | Phase 5 |
-| **Acceptance** | User can start a task, watch the plan and each tool call, approve/deny sensitive calls, review AI edit proposals, and configure providers/consent; all state survives navigation. |
+| **Order** | Phase 4–5 |
+| **Acceptance** | User can start a task, watch the plan and each tool call, approve/deny sensitive calls, review AI edit proposals, and configure providers/consent; all state survives navigation. UI currently renders `StudioMockData` — swapping to live contracts is a single-file change (`studio_data.dart`). |
 
 ---
 
@@ -311,16 +311,16 @@ F-10 + F-08 ─► F-13 AI surfaces ─► F-15 Localization/a11y
 | F-01 | Project lifecycle | Partial | 1 |
 | F-02 | Timeline editing | Partial | 1 |
 | F-03 | Preview | Missing | 3 |
-| F-04 | Export/render | Partial (engine real, UI simulated) | 4 |
+| F-04 | Export/render | Partial (engine + desktop wired) | 4 |
 | F-05 | Media ingestion | Partial | 1 |
 | F-06 | Editing Core | Complete | — |
 | F-07 | Persistence | Partial | 2 |
 | F-08 | Permissions/approvals | Implemented (engine) | 2 (UI) |
-| F-09 | Provider gateway | Partial | 2 |
+| F-09 | Provider gateway | Partial (transport real) | 2 |
 | F-10 | Agent runtime | Partial | 3 |
 | F-11 | Context engine | Partial | 3 |
-| F-12 | Tool system | Partial | 2/3 |
-| F-13 | AI surfaces | Missing | 5 |
+| F-12 | Tool system | Partial (13/27) | 2/3 |
+| F-13 | AI surfaces | Partial (screens + mock data) | 5 |
 | F-14 | Observability | Partial | 3 |
 | F-15 | Localization/a11y | Partial | 5 |
 | F-16 | Native engine | Missing | 4 |
