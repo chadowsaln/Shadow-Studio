@@ -22,7 +22,8 @@ class AssetCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = ShadowColors.of(context);
     final fileName = asset.sourcePath.split(Platform.pathSeparator).last;
-    final hasThumb = asset.thumbnailPath != null && File(asset.thumbnailPath!).existsSync();
+    final hasThumb =
+        asset.thumbnailPath != null && File(asset.thumbnailPath!).existsSync();
 
     return Container(
       decoration: BoxDecoration(
@@ -62,14 +63,16 @@ class AssetCard extends StatelessWidget {
                   bottom: 4,
                   right: 4,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                     decoration: BoxDecoration(
                       color: Colors.black.withOpacity(0.75),
                       borderRadius: BorderRadius.circular(3),
                     ),
                     child: Text(
                       TimecodeFormatter.format(asset.durationTicks),
-                      style: ShadowTypography.numeric.copyWith(color: Colors.white, fontSize: 10),
+                      style: ShadowTypography.numeric
+                          .copyWith(color: Colors.white, fontSize: 10),
                     ),
                   ),
                 ),
@@ -80,14 +83,16 @@ class AssetCard extends StatelessWidget {
                     top: 4,
                     left: 4,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 2),
                       decoration: BoxDecoration(
                         color: colors.accent.withOpacity(0.85),
                         borderRadius: BorderRadius.circular(3),
                       ),
                       child: Text(
                         'Dedupe',
-                        style: ShadowTypography.caption.copyWith(color: colors.onAccent, fontSize: 9),
+                        style: ShadowTypography.caption
+                            .copyWith(color: colors.onAccent, fontSize: 9),
                       ),
                     ),
                   ),

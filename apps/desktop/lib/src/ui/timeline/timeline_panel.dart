@@ -38,7 +38,7 @@ class _TimelinePanelState extends State<TimelinePanel> {
     final pps = widget.controller.pixelsPerSecond;
 
     return Container(
-      color: colors.surface0,
+      color: colors.surface0.withValues(alpha: 0.72),
       child: Column(
         children: [
           // Timeline Toolbar
@@ -56,7 +56,9 @@ class _TimelinePanelState extends State<TimelinePanel> {
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final contentWidth = (widget.controller.totalDurationTicks / 1000000.0 * pps) + 400.0;
+                final contentWidth =
+                    (widget.controller.totalDurationTicks / 1000000.0 * pps) +
+                        400.0;
                 final totalWidth = contentWidth > constraints.maxWidth - 140
                     ? contentWidth
                     : constraints.maxWidth - 140;
@@ -82,7 +84,8 @@ class _TimelinePanelState extends State<TimelinePanel> {
                                 ),
                               ),
                               alignment: Alignment.centerLeft,
-                              padding: const EdgeInsets.symmetric(horizontal: 8),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8),
                               child: Text(
                                 'TRACKS',
                                 style: TextStyle(
@@ -128,7 +131,8 @@ class _TimelinePanelState extends State<TimelinePanel> {
                                     // Track Lanes
                                     Expanded(
                                       child: ListView.builder(
-                                        physics: const NeverScrollableScrollPhysics(),
+                                        physics:
+                                            const NeverScrollableScrollPhysics(),
                                         itemCount: tracks.length,
                                         itemBuilder: (context, index) {
                                           return TrackLane(

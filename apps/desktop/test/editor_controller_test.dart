@@ -116,7 +116,8 @@ void main() {
       expect(controller.revision, equals(1));
       expect(controller.document.assets.containsKey('asset_test_1'), isTrue);
 
-      final videoTrack = controller.document.tracks.firstWhere((t) => t.id == 'track_v1');
+      final videoTrack =
+          controller.document.tracks.firstWhere((t) => t.id == 'track_v1');
       expect(videoTrack.clips.length, equals(1));
       expect(videoTrack.clips.first.durationTicks, equals(3000000));
     });
@@ -138,18 +139,21 @@ void main() {
       );
       await controller.addAssetToTimeline(imported);
 
-      final track = controller.document.tracks.firstWhere((t) => t.id == 'track_v1');
+      final track =
+          controller.document.tracks.firstWhere((t) => t.id == 'track_v1');
       final clip = track.clips.first;
 
       // Seek playhead to 2 seconds (2,000,000 ticks)
       controller.seek(2000000);
 
       // Split clip
-      final splitSuccess = await controller.splitClipAtPlayhead(track.id, clip.id);
+      final splitSuccess =
+          await controller.splitClipAtPlayhead(track.id, clip.id);
       expect(splitSuccess, isTrue);
       expect(controller.revision, equals(2));
 
-      final updatedTrack = controller.document.tracks.firstWhere((t) => t.id == 'track_v1');
+      final updatedTrack =
+          controller.document.tracks.firstWhere((t) => t.id == 'track_v1');
       expect(updatedTrack.clips.length, equals(2));
       expect(updatedTrack.clips[0].durationTicks, equals(2000000));
       expect(updatedTrack.clips[1].durationTicks, equals(2000000));
@@ -174,7 +178,8 @@ void main() {
       await controller.addAssetToTimeline(imported);
       expect(controller.revision, equals(1));
 
-      final track = controller.document.tracks.firstWhere((t) => t.id == 'track_v1');
+      final track =
+          controller.document.tracks.firstWhere((t) => t.id == 'track_v1');
       final clip = track.clips.first;
 
       controller.selectClip(clip.id, trackId: track.id);
@@ -185,14 +190,16 @@ void main() {
       expect(controller.revision, equals(2));
       expect(controller.selectedClipId, isNull);
 
-      final updatedTrack = controller.document.tracks.firstWhere((t) => t.id == 'track_v1');
+      final updatedTrack =
+          controller.document.tracks.firstWhere((t) => t.id == 'track_v1');
       expect(updatedTrack.clips, isEmpty);
 
       // Undo deletion
       await controller.undo();
       expect(controller.revision, equals(3));
 
-      final restoredTrack = controller.document.tracks.firstWhere((t) => t.id == 'track_v1');
+      final restoredTrack =
+          controller.document.tracks.firstWhere((t) => t.id == 'track_v1');
       expect(restoredTrack.clips.length, equals(1));
     });
 
@@ -204,6 +211,143 @@ void main() {
       expect(graph, isNotNull);
       expect(graph.graphSchema, equals('shadow.rendergraph/1'));
       expect(graph.timebase.fpsNum, equals(30));
+    });
+  });
+
+  group('Clip drag editing', () {
+    Clip clipById(String id) => controller.document.tracks
+        .firstWhere((track) => track.id == 'track_v1')
+        .clips
+        .firstWhere((clip) => clip.id == id);
+
+    Future<void> seedClips(List<Clip> clips) async {
+      final tx = EditTransaction(
+        id: UuidV7.generate(),
+        description: 'seed clips',
+        commands: [
+          const AddAssetCommand(
+            Asset(
+              id: 'asset_a',
+              kind: AssetKind.video,
+              uri: 'file:///media/a.mp4',
+              durationTicks: 6000000,
+            ),
+          ),
+          for (final clip in clips)
+            AddClipCommand(trackId: 'track_v1', clip: clip),
+        ],
+      );
+      final result = await editingService.apply(tx, expectedRevision: 0);
+      expect(result.isSuccess, isTrue);
+    }
+
+    setUp(() async {
+      await seedClips([
+        Clip.video(
+          id: 'clip_a',
+          assetId: 'asset_a',
+          timelineStartTicks: 0,
+          durationTicks: 1000000,
+        ),
+        Clip.video(
+          id: 'clip_b',
+          assetId: 'asset_a',
+          timelineStartTicks: 5000000,
+          durationTicks: 1000000,
+        ),
+      ]);
+    });
+
+    test('moves a clip inside the free gap between its neighbours', () async {
+      final moved = await controller.moveClip(
+        trackId: 'track_v1',
+        clipId: 'clip_a',
+        newStartTicks: 3000000,
+      );
+
+      expect(moved, isTrue);
+      expect(
+        clipById('clip_a').timelineStartTicks,
+        closeTo(3000000, controller.frameTicks),
+      );
+      expect(
+        clipById('clip_a').durationTicks,
+        equals(1000000),
+        reason: 'moving must not change the clip duration',
+      );
+    });
+
+    test('clamps a move at the next clip instead of overlapping it', () async {
+      final moved = await controller.moveClip(
+        trackId: 'track_v1',
+        clipId: 'clip_a',
+        newStartTicks: 9000000,
+      );
+
+      expect(moved, isTrue);
+      final clip = clipById('clip_a');
+      expect(clip.timelineStartTicks, closeTo(4000000, controller.frameTicks));
+      expect(
+        clip.timelineEndTicks,
+        lessThanOrEqualTo(clipById('clip_b').timelineStartTicks),
+      );
+    });
+
+    test('a move onto the current position is a no-op', () async {
+      final moved = await controller.moveClip(
+        trackId: 'track_v1',
+        clipId: 'clip_a',
+        newStartTicks: 0,
+      );
+
+      expect(moved, isFalse);
+      expect(controller.revision, equals(1));
+    });
+
+    test('trims the tail, clamped by the next clip', () async {
+      final trimmed = await controller.trimClipEnd(
+        trackId: 'track_v1',
+        clipId: 'clip_a',
+        newEndTicks: 9000000,
+      );
+
+      expect(trimmed, isTrue);
+      final clip = clipById('clip_a');
+      expect(clip.timelineEndTicks, closeTo(5000000, controller.frameTicks));
+      expect(
+        clip.timelineEndTicks,
+        lessThanOrEqualTo(clipById('clip_b').timelineStartTicks),
+      );
+      expect(clip.timelineStartTicks, equals(0));
+    });
+
+    test('never trims a clip below one frame', () async {
+      final trimmed = await controller.trimClipEnd(
+        trackId: 'track_v1',
+        clipId: 'clip_a',
+        newEndTicks: 0,
+      );
+
+      expect(trimmed, isTrue);
+      expect(
+        clipById('clip_a').durationTicks,
+        closeTo(controller.frameTicks, 1),
+      );
+    });
+
+    test('trims the head keeping the right edge fixed and the source in sync',
+        () async {
+      final trimmed = await controller.trimClipStart(
+        trackId: 'track_v1',
+        clipId: 'clip_a',
+        newStartTicks: 400000,
+      );
+
+      expect(trimmed, isTrue);
+      final clip = clipById('clip_a');
+      expect(clip.timelineStartTicks, closeTo(400000, controller.frameTicks));
+      expect(clip.sourceInTicks, closeTo(400000, controller.frameTicks));
+      expect(clip.timelineEndTicks, closeTo(1000000, controller.frameTicks));
     });
   });
 }

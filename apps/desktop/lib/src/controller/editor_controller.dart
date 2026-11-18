@@ -383,6 +383,183 @@ class EditorController extends ChangeNotifier {
     return result.isSuccess;
   }
 
+  /// Ticks in a single frame of the current sequence.
+  ///
+  /// Drag edits are quantized to whole frames so the timeline never produces
+  /// clips shorter than one frame or partially-offset start points.
+  int get frameTicks {
+    final timebase = document.timebase;
+    final ticks =
+        (timebase.ticksPerSecond * timebase.fpsDen) ~/ timebase.fpsNum;
+    return ticks < 1 ? 1 : ticks;
+  }
+
+  Track? _trackById(String trackId) {
+    for (final track in document.tracks) {
+      if (track.id == trackId) return track;
+    }
+    return null;
+  }
+
+  Clip? _clipById(Track track, String clipId) {
+    for (final clip in track.clips) {
+      if (clip.id == clipId) return clip;
+    }
+    return null;
+  }
+
+  /// Free horizontal band around [clip] on [track], bounded by its neighbours.
+  ///
+  /// [lower] is the end of the previous clip (or 0); [upperExclusive] is the
+  /// start of the next clip (or null when the clip is last on the track).
+  ({int lower, int? upperExclusive}) _freeGap(Track track, Clip clip) {
+    final ordered = List<Clip>.of(track.clips)
+      ..sort((a, b) => a.timelineStartTicks.compareTo(b.timelineStartTicks));
+    final index = ordered.indexWhere((candidate) => candidate.id == clip.id);
+    if (index < 0) return (lower: 0, upperExclusive: null);
+    final lower = index > 0 ? ordered[index - 1].timelineEndTicks : 0;
+    final upperExclusive = index < ordered.length - 1
+        ? ordered[index + 1].timelineStartTicks
+        : null;
+    return (lower: lower, upperExclusive: upperExclusive);
+  }
+
+  int _quantizeTicks(int ticks) {
+    final frame = frameTicks;
+    final quantized = (ticks / frame).round() * frame;
+    return quantized < 0 ? 0 : quantized;
+  }
+
+  /// Moves a clip along its track to [newStartTicks].
+  ///
+  /// The request is quantized to frames and clamped into the gap between the
+  /// neighbouring clips, because the document invariant forbids overlap. When
+  /// the gap cannot hold the clip, or the move is a no-op, this returns false.
+  Future<bool> moveClip({
+    required String trackId,
+    required String clipId,
+    required int newStartTicks,
+  }) async {
+    final track = _trackById(trackId);
+    if (track == null) return false;
+    final clip = _clipById(track, clipId);
+    if (clip == null) return false;
+
+    final gap = _freeGap(track, clip);
+    final upperExclusive = gap.upperExclusive;
+    final maxStart =
+        upperExclusive == null ? null : upperExclusive - clip.durationTicks;
+    if (maxStart != null && maxStart < gap.lower) return false;
+
+    var target = _quantizeTicks(newStartTicks);
+    if (target < gap.lower) target = gap.lower;
+    if (maxStart != null && target > maxStart) target = maxStart;
+    if (target == clip.timelineStartTicks) return false;
+
+    pause();
+    final tx = EditTransaction(
+      id: UuidV7.generate(),
+      description: 'Move clip $clipId',
+      commands: [
+        MoveClipCommand(
+          clipId: clipId,
+          fromTrackId: trackId,
+          toTrackId: trackId,
+          newTimelineStartTicks: target,
+        ),
+      ],
+    );
+
+    final result = await editingService.apply(tx, expectedRevision: revision);
+    if (result.isSuccess) {
+      selectClip(clipId, trackId: trackId);
+    }
+    return result.isSuccess;
+  }
+
+  /// Trims the head of a clip to [newStartTicks] by dragging its left edge.
+  ///
+  /// Start, duration, and source-in move together so the visible frames stay
+  /// anchored, clamped by the previous clip, the available source handle, and a
+  /// one-frame minimum duration.
+  Future<bool> trimClipStart({
+    required String trackId,
+    required String clipId,
+    required int newStartTicks,
+  }) async {
+    final track = _trackById(trackId);
+    if (track == null) return false;
+    final clip = _clipById(track, clipId);
+    if (clip == null) return false;
+
+    final gap = _freeGap(track, clip);
+    final earliestBySource = clip.timelineStartTicks - clip.sourceInTicks;
+    final latestStart =
+        clip.timelineStartTicks + clip.durationTicks - frameTicks;
+
+    var target = _quantizeTicks(newStartTicks);
+    if (target < gap.lower) target = gap.lower;
+    if (target < earliestBySource) target = earliestBySource;
+    if (target > latestStart) target = latestStart;
+
+    final delta = target - clip.timelineStartTicks;
+    if (delta == 0) return false;
+
+    return trimClip(
+      trackId: trackId,
+      clipId: clipId,
+      newTimelineStartTicks: target,
+      newDurationTicks: clip.durationTicks - delta,
+      newSourceInTicks: clip.sourceInTicks + delta,
+    );
+  }
+
+  /// Trims the tail of a clip to [newEndTicks] by dragging its right edge.
+  ///
+  /// Clamped by the next clip, the remaining source material, and a one-frame
+  /// minimum duration.
+  Future<bool> trimClipEnd({
+    required String trackId,
+    required String clipId,
+    required int newEndTicks,
+  }) async {
+    final track = _trackById(trackId);
+    if (track == null) return false;
+    final clip = _clipById(track, clipId);
+    if (clip == null) return false;
+
+    final gap = _freeGap(track, clip);
+    final earliestEnd = clip.timelineStartTicks + frameTicks;
+    var latestEnd = gap.upperExclusive;
+
+    final assetId = clip.assetId;
+    final assetDurationTicks =
+        assetId == null ? 0 : document.assets[assetId]?.durationTicks ?? 0;
+    if (assetDurationTicks > 0) {
+      final remainingSource = assetDurationTicks - clip.sourceInTicks;
+      if (remainingSource > 0) {
+        final assetEnd = clip.timelineStartTicks +
+            (remainingSource * clip.speedDen) ~/ clip.speedNum;
+        if (latestEnd == null || assetEnd < latestEnd) latestEnd = assetEnd;
+      }
+    }
+
+    var target = _quantizeTicks(newEndTicks);
+    if (target < earliestEnd) target = earliestEnd;
+    if (latestEnd != null && target > latestEnd) target = latestEnd;
+
+    final duration = target - clip.timelineStartTicks;
+    if (duration <= 0 || duration == clip.durationTicks) return false;
+
+    return trimClip(
+      trackId: trackId,
+      clipId: clipId,
+      newTimelineStartTicks: clip.timelineStartTicks,
+      newDurationTicks: duration,
+      newSourceInTicks: clip.sourceInTicks,
+    );
+  }
+
   /// Refreshes UI state after a non-UI caller (the AI agent) changed the
   /// document through [EditingService]. Clears a selection that no longer
   /// exists and stops playback so the timeline does not advance over stale

@@ -75,9 +75,13 @@ class _TransformInspectorState extends State<TransformInspector> {
         // Scale
         Row(
           children: [
-            Text('Scale', style: ShadowTypography.body.copyWith(color: colors.textPrimary, fontSize: 12)),
+            Text('Scale',
+                style: ShadowTypography.body
+                    .copyWith(color: colors.textPrimary, fontSize: 12)),
             const Spacer(),
-            Text('${(_scale * 100).round()}%', style: ShadowTypography.numeric.copyWith(color: colors.textSecondary)),
+            Text('${(_scale * 100).round()}%',
+                style: ShadowTypography.numeric
+                    .copyWith(color: colors.textSecondary)),
           ],
         ),
         SliderTheme(
@@ -101,9 +105,13 @@ class _TransformInspectorState extends State<TransformInspector> {
         // Opacity
         Row(
           children: [
-            Text('Opacity', style: ShadowTypography.body.copyWith(color: colors.textPrimary, fontSize: 12)),
+            Text('Opacity',
+                style: ShadowTypography.body
+                    .copyWith(color: colors.textPrimary, fontSize: 12)),
             const Spacer(),
-            Text('${(_opacity * 100).round()}%', style: ShadowTypography.numeric.copyWith(color: colors.textSecondary)),
+            Text('${(_opacity * 100).round()}%',
+                style: ShadowTypography.numeric
+                    .copyWith(color: colors.textSecondary)),
           ],
         ),
         SliderTheme(
@@ -150,9 +158,13 @@ class _NumberField extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: ShadowTypography.caption.copyWith(color: colors.textMuted, fontSize: 10)),
+          Text(label,
+              style: ShadowTypography.caption
+                  .copyWith(color: colors.textMuted, fontSize: 10)),
           const SizedBox(height: 2),
-          Text(value, style: ShadowTypography.numeric.copyWith(color: colors.textPrimary, fontSize: 12)),
+          Text(value,
+              style: ShadowTypography.numeric
+                  .copyWith(color: colors.textPrimary, fontSize: 12)),
         ],
       ),
     );

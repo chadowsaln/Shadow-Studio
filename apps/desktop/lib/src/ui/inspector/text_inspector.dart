@@ -63,10 +63,12 @@ class _TextInspectorState extends State<TextInspector> {
             ),
             decoration: InputDecoration(
               hintText: 'اكتب نص العنوان هنا...',
-              hintStyle: ShadowTypography.body.copyWith(color: colors.textMuted),
+              hintStyle:
+                  ShadowTypography.body.copyWith(color: colors.textMuted),
               filled: true,
               fillColor: colors.surface0,
-              contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(4),
                 borderSide: BorderSide(color: colors.border),
@@ -88,9 +90,13 @@ class _TextInspectorState extends State<TextInspector> {
         // Font Size Slider
         Row(
           children: [
-            Text('Font Size', style: ShadowTypography.body.copyWith(color: colors.textPrimary, fontSize: 12)),
+            Text('Font Size',
+                style: ShadowTypography.body
+                    .copyWith(color: colors.textPrimary, fontSize: 12)),
             const Spacer(),
-            Text('${_fontSize.round()} pt', style: ShadowTypography.numeric.copyWith(color: colors.textSecondary)),
+            Text('${_fontSize.round()} pt',
+                style: ShadowTypography.numeric
+                    .copyWith(color: colors.textSecondary)),
           ],
         ),
         SliderTheme(

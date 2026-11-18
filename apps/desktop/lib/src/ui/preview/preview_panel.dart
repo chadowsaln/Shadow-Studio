@@ -16,7 +16,7 @@ class PreviewPanel extends StatelessWidget {
     final colors = ShadowColors.of(context);
 
     return Container(
-      color: colors.surface0,
+      color: colors.surface0.withValues(alpha: 0.72),
       child: Column(
         children: [
           Expanded(child: PreviewCanvas(controller: controller)),

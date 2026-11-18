@@ -20,7 +20,7 @@ class TransportControls extends StatelessWidget {
     return Container(
       height: 48,
       decoration: BoxDecoration(
-        color: colors.surface1,
+        color: colors.surface1.withValues(alpha: 0.88),
         border: Border(top: BorderSide(color: colors.border)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -44,7 +44,11 @@ class TransportControls extends StatelessWidget {
 
           // Play / Pause Toggle
           IconButton(
-            icon: Icon(controller.isPlaying ? Icons.pause_circle_filled : Icons.play_circle_filled, size: 30),
+            icon: Icon(
+                controller.isPlaying
+                    ? Icons.pause_circle_filled
+                    : Icons.play_circle_filled,
+                size: 30),
             color: colors.accent,
             tooltip: 'Play / Pause (Space)',
             onPressed: controller.togglePlayPause,
@@ -71,7 +75,8 @@ class TransportControls extends StatelessWidget {
           // Current Timecode vs Total Duration
           Text(
             '${TimecodeFormatter.format(currentTicks)} / ${TimecodeFormatter.format(totalTicks)}',
-            style: ShadowTypography.numeric.copyWith(color: colors.textPrimary, fontSize: 12),
+            style: ShadowTypography.numeric
+                .copyWith(color: colors.textPrimary, fontSize: 12),
           ),
 
           const SizedBox(width: 16),
@@ -100,7 +105,10 @@ class TransportControls extends StatelessWidget {
 
           // Safe Area Toggle Button
           IconButton(
-            icon: Icon(Icons.aspect_ratio, size: 18, color: controller.showSafeArea ? colors.accent : colors.textMuted),
+            icon: Icon(Icons.aspect_ratio,
+                size: 18,
+                color:
+                    controller.showSafeArea ? colors.accent : colors.textMuted),
             tooltip: 'Toggle Safe Area Guides',
             onPressed: controller.toggleSafeArea,
           ),

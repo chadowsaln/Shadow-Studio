@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 
 import 'package:flutter/material.dart';
 import 'package:media_core/media_core.dart';
@@ -25,7 +26,29 @@ class _MediaBinPanelState extends State<MediaBinPanel> {
   @override
   void initState() {
     super.initState();
-    _loadPreloadedFixtures();
+    _reloadAssets();
+  }
+
+  Future<void> _reloadAssets() async {
+    final restored = <ImportedMediaAsset>[];
+    for (final asset in widget.controller.document.assets.values) {
+      try {
+        final loaded = await widget.controller.mediaLibrary.importFile(
+          asset.uri,
+          generateProxy: false,
+          generateWaveform: false,
+        );
+        if (!restored.any((a) => a.blake3Hash == loaded.blake3Hash)) {
+          restored.add(loaded);
+        }
+      } catch (_) {
+        // A missing or unavailable source is not silently fabricated.
+      }
+    }
+    if (mounted && restored.isNotEmpty) {
+      setState(() => _assets.addAll(restored));
+    }
+    await _loadPreloadedFixtures();
   }
 
   /// Automatically discovers fixtures in tools/media-spike or loads default demo clips.
@@ -59,18 +82,54 @@ class _MediaBinPanelState extends State<MediaBinPanel> {
   Future<void> _handleImport() async {
     setState(() => _isImporting = true);
     try {
-      // In desktop Linux/Windows, user can import sample files or create synthetic test assets
-      final tempFile = File('${widget.controller.mediaLibrary.cacheDir.path}/sample_demo.mp4');
-      if (!tempFile.existsSync()) {
-        tempFile.writeAsStringSync('DEMO_SAMPLE_VIDEO_CONTENT_${DateTime.now().millisecondsSinceEpoch}');
-      }
-      final imported = await widget.controller.mediaLibrary.importFile(
-        tempFile.path,
-        generateProxy: false,
-        generateWaveform: false,
+      final selection = await FilePicker.platform.pickFiles(
+        allowMultiple: true,
+        type: FileType.custom,
+        allowedExtensions: const [
+          'mp4',
+          'mov',
+          'mkv',
+          'webm',
+          'avi',
+          'm4v',
+          'wav',
+          'mp3',
+          'aac',
+          'flac',
+          'ogg',
+          'png',
+          'jpg',
+          'jpeg',
+          'webp',
+          'bmp',
+        ],
       );
-      if (!_assets.any((a) => a.blake3Hash == imported.blake3Hash)) {
-        _assets.add(imported);
+      if (selection == null || selection.files.isEmpty) return;
+      for (final selected in selection.files) {
+        final path = selected.path;
+        if (path == null || path.isEmpty) continue;
+        final imported = await widget.controller.mediaLibrary.importFile(
+          path,
+          generateProxy: true,
+          generateWaveform: true,
+        );
+        if (!_assets.any((a) => a.blake3Hash == imported.blake3Hash)) {
+          _assets.add(imported);
+        }
+        final added = await widget.controller.addAssetToTimeline(imported);
+        if (!added && mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+                content: Text(
+                    'Imported ${selected.name}, but could not add it to the timeline.')),
+          );
+        }
+      }
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Import failed: $error')),
+        );
       }
     } finally {
       if (mounted) setState(() => _isImporting = false);
@@ -82,7 +141,7 @@ class _MediaBinPanelState extends State<MediaBinPanel> {
     final colors = ShadowColors.of(context);
 
     return Container(
-      color: colors.surface1,
+      color: colors.surface1.withValues(alpha: 0.88),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -96,27 +155,34 @@ class _MediaBinPanelState extends State<MediaBinPanel> {
             ),
             child: Row(
               children: [
-                Icon(Icons.perm_media, size: 16, color: colors.textSecondary),
+                Icon(Icons.perm_media, size: 16, color: colors.playhead),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     'Media Bin',
-                    style: ShadowTypography.title.copyWith(color: colors.textPrimary, fontSize: 13),
+                    style: ShadowTypography.title
+                        .copyWith(color: colors.textPrimary, fontSize: 13),
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 FilledButton.icon(
                   onPressed: _isImporting ? null : _handleImport,
                   icon: _isImporting
-                      ? SizedBox(width: 12, height: 12, child: CircularProgressIndicator(strokeWidth: 2, color: colors.onAccent))
+                      ? SizedBox(
+                          width: 12,
+                          height: 12,
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: colors.onAccent))
                       : const Icon(Icons.add, size: 14),
                   label: const Text('Import'),
                   style: FilledButton.styleFrom(
                     backgroundColor: colors.accent,
                     foregroundColor: colors.onAccent,
                     visualDensity: VisualDensity.compact,
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
-                    textStyle: ShadowTypography.caption.copyWith(fontWeight: FontWeight.w600, fontSize: 11),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 0),
+                    textStyle: ShadowTypography.caption
+                        .copyWith(fontWeight: FontWeight.w600, fontSize: 11),
                   ),
                 ),
               ],
@@ -132,16 +198,20 @@ class _MediaBinPanelState extends State<MediaBinPanel> {
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.video_library_outlined, size: 40, color: colors.textMuted),
+                          Icon(Icons.video_library_outlined,
+                              size: 40, color: colors.textMuted),
                           const SizedBox(height: 12),
                           Text(
                             'No media imported',
-                            style: ShadowTypography.body.copyWith(color: colors.textSecondary, fontWeight: FontWeight.w600),
+                            style: ShadowTypography.body.copyWith(
+                                color: colors.textSecondary,
+                                fontWeight: FontWeight.w600),
                           ),
                           const SizedBox(height: 4),
                           Text(
                             'Click Import to add video, audio, or images.',
-                            style: ShadowTypography.caption.copyWith(color: colors.textMuted),
+                            style: ShadowTypography.caption
+                                .copyWith(color: colors.textMuted),
                             textAlign: TextAlign.center,
                           ),
                         ],
@@ -150,7 +220,8 @@ class _MediaBinPanelState extends State<MediaBinPanel> {
                   )
                 : GridView.builder(
                     padding: const EdgeInsets.all(12),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2,
                       crossAxisSpacing: 10,
                       mainAxisSpacing: 10,
@@ -161,7 +232,8 @@ class _MediaBinPanelState extends State<MediaBinPanel> {
                       final asset = _assets[index];
                       return AssetCard(
                         asset: asset,
-                        onAddToTimeline: () => widget.controller.addAssetToTimeline(asset),
+                        onAddToTimeline: () =>
+                            widget.controller.addAssetToTimeline(asset),
                       );
                     },
                   ),

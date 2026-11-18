@@ -213,6 +213,29 @@ class AgentSessionController extends ChangeNotifier {
     _notify();
   }
 
+  /// Fetch models from the selected configured provider using the saved key.
+  Future<List<String>> listModelsForProvider(String providerId) async {
+    var active = _settings ?? await settingsStore.load();
+    if (active.providerId != providerId) {
+      throw StateError(
+          'Save the selected provider and its key before loading models.');
+    }
+    final apiKey = await settingsStore.readApiKey(providerId);
+    if (apiKey == null || apiKey.isEmpty) {
+      throw StateError('Save an API key for this provider first.');
+    }
+    if (active.baseUri == null && providerId == 'openrouter') {
+      active =
+          active.copyWith(baseUri: Uri.parse(active.provider.defaultBaseUri));
+    }
+    final router = _buildRouter(active);
+    final models = await router.getModels(
+      providerId: providerId,
+      cancel: CancellationToken(),
+    );
+    return models.map((model) => model.id).toList(growable: false);
+  }
+
   void setEgressConsent(bool granted) {
     if (_egressConsentGranted == granted) return;
     _egressConsentGranted = granted;

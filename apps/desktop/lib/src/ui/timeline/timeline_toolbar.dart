@@ -22,7 +22,7 @@ class TimelineToolbar extends StatelessWidget {
     return Container(
       height: 38,
       decoration: BoxDecoration(
-        color: colors.surface2,
+        color: colors.surface1.withValues(alpha: 0.88),
         border: Border(bottom: BorderSide(color: colors.border)),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -52,9 +52,12 @@ class TimelineToolbar extends StatelessWidget {
           // Split At Playhead
           IconButton(
             icon: const Icon(Icons.splitscreen, size: 16),
-            color: controller.selectedClipId != null ? colors.textPrimary : colors.textMuted,
+            color: controller.selectedClipId != null
+                ? colors.textPrimary
+                : colors.textMuted,
             tooltip: 'Split Selected Clip at Playhead',
-            onPressed: controller.selectedClipId != null && controller.selectedTrackId != null
+            onPressed: controller.selectedClipId != null &&
+                    controller.selectedTrackId != null
                 ? () => controller.splitClipAtPlayhead(
                       controller.selectedTrackId!,
                       controller.selectedClipId!,
@@ -65,9 +68,13 @@ class TimelineToolbar extends StatelessWidget {
           // Delete Selected Clip
           IconButton(
             icon: const Icon(Icons.delete_outline, size: 16),
-            color: controller.selectedClipId != null ? colors.danger : colors.textMuted,
+            color: controller.selectedClipId != null
+                ? colors.danger
+                : colors.textMuted,
             tooltip: 'Delete Selected Clip (Delete/Backspace)',
-            onPressed: controller.selectedClipId != null ? controller.deleteSelectedClip : null,
+            onPressed: controller.selectedClipId != null
+                ? controller.deleteSelectedClip
+                : null,
           ),
 
           const Spacer(),
@@ -80,7 +87,8 @@ class TimelineToolbar extends StatelessWidget {
             style: TextButton.styleFrom(
               foregroundColor: colors.textSecondary,
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              textStyle: ShadowTypography.caption.copyWith(fontWeight: FontWeight.w600),
+              textStyle: ShadowTypography.caption
+                  .copyWith(fontWeight: FontWeight.w600),
             ),
           ),
 
@@ -97,7 +105,8 @@ class TimelineToolbar extends StatelessWidget {
           // Zoom Level Indicator
           Text(
             '${controller.pixelsPerSecond.round()} px/s',
-            style: ShadowTypography.caption.copyWith(color: colors.textMuted, fontSize: 10),
+            style: ShadowTypography.caption
+                .copyWith(color: colors.textMuted, fontSize: 10),
           ),
 
           // Zoom In (+)
@@ -141,7 +150,9 @@ class _ToolButton extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(icon, size: 14, color: isActive ? colors.onAccent : colors.textSecondary),
+            Icon(icon,
+                size: 14,
+                color: isActive ? colors.onAccent : colors.textSecondary),
             const SizedBox(width: 4),
             Text(
               label,

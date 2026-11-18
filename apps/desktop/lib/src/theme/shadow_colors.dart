@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
 
-/// Semantic color tokens conforming to MVP UI/UX Design Spec §2.1 (SS-UX-001).
+/// Semantic color tokens conforming to MVP UI/UX Design Spec §2.1 (SS-UX-001)
+/// extended with the AI Studio tokens from AI-STUDIO-UI-PLAN-v1.0 §2.3.
 ///
 /// Contrast ratios: WCAG AA compliant (>= 4.5:1 text, >= 3.0:1 graphical elements).
+///
+/// AI token mapping (plan §2.3):
+/// - generative violet → reuse [accent] (never a separate violet).
+/// - ready/export emerald → reuse [success].
+/// - timeline cyan → [aiTimeline], reserved for AI timeline annotations
+///   (markers, selections, keyframe diamonds). The playhead stays [playhead].
 class ShadowColors extends ThemeExtension<ShadowColors> {
   final Color surface0;
   final Color surface1;
@@ -22,6 +29,12 @@ class ShadowColors extends ThemeExtension<ShadowColors> {
   final Color trackAudio;
   final Color trackOverlay;
 
+  /// Cyan for AI timeline annotations only (plan §2.3).
+  ///
+  /// Contrast on `surface1`: dark 9.83:1, light 5.36:1 (>= 3.0 graphical, and
+  /// safe as text on `surface1` too). Never used for the playhead.
+  final Color aiTimeline;
+
   const ShadowColors({
     required this.surface0,
     required this.surface1,
@@ -40,6 +53,7 @@ class ShadowColors extends ThemeExtension<ShadowColors> {
     required this.trackVideo,
     required this.trackAudio,
     required this.trackOverlay,
+    required this.aiTimeline,
   });
 
   /// Default dark palette (Spec §2.1).
@@ -61,6 +75,7 @@ class ShadowColors extends ThemeExtension<ShadowColors> {
     trackVideo: Color(0xFF2B3A55),
     trackAudio: Color(0xFF1F3B34),
     trackOverlay: Color(0xFF3A2E4D),
+    aiTimeline: Color(0xFF22D3EE),
   );
 
   /// Light palette (Spec §2.1).
@@ -82,6 +97,7 @@ class ShadowColors extends ThemeExtension<ShadowColors> {
     trackVideo: Color(0xFFDCE6F5),
     trackAudio: Color(0xFFD9EFE7),
     trackOverlay: Color(0xFFE6DEF4),
+    aiTimeline: Color(0xFF0E7490),
   );
 
   @override
@@ -103,6 +119,7 @@ class ShadowColors extends ThemeExtension<ShadowColors> {
     Color? trackVideo,
     Color? trackAudio,
     Color? trackOverlay,
+    Color? aiTimeline,
   }) {
     return ShadowColors(
       surface0: surface0 ?? this.surface0,
@@ -122,11 +139,13 @@ class ShadowColors extends ThemeExtension<ShadowColors> {
       trackVideo: trackVideo ?? this.trackVideo,
       trackAudio: trackAudio ?? this.trackAudio,
       trackOverlay: trackOverlay ?? this.trackOverlay,
+      aiTimeline: aiTimeline ?? this.aiTimeline,
     );
   }
 
   @override
-  ThemeExtension<ShadowColors> lerp(ThemeExtension<ShadowColors>? other, double t) {
+  ThemeExtension<ShadowColors> lerp(
+      ThemeExtension<ShadowColors>? other, double t) {
     if (other is! ShadowColors) return this;
     return ShadowColors(
       surface0: Color.lerp(surface0, other.surface0, t)!,
@@ -146,6 +165,7 @@ class ShadowColors extends ThemeExtension<ShadowColors> {
       trackVideo: Color.lerp(trackVideo, other.trackVideo, t)!,
       trackAudio: Color.lerp(trackAudio, other.trackAudio, t)!,
       trackOverlay: Color.lerp(trackOverlay, other.trackOverlay, t)!,
+      aiTimeline: Color.lerp(aiTimeline, other.aiTimeline, t)!,
     );
   }
 

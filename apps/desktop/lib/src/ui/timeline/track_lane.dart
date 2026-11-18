@@ -29,7 +29,8 @@ class TrackLane extends StatelessWidget {
       width: totalWidth,
       decoration: BoxDecoration(
         color: colors.surface0,
-        border: Border(bottom: BorderSide(color: colors.border.withOpacity(0.5))),
+        border:
+            Border(bottom: BorderSide(color: colors.border.withOpacity(0.5))),
       ),
       child: Stack(
         children: [

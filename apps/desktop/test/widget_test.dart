@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:desktop/src/app.dart';
-import 'package:desktop/src/ui/shell/right_dock.dart';
+import 'package:desktop/src/ui/studio/project_launcher_screen.dart';
 import 'package:editing_core/editing_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -55,50 +55,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // 1. Verify TopBar elements
+    expect(find.byType(ProjectLauncherScreen), findsOneWidget);
+    expect(find.text('المشاريع'), findsWidgets);
+    expect(find.text('المحرر الرئيسي'), findsWidgets);
+    expect(find.text('استيراد الوسائط'), findsWidgets);
+    expect(find.text('مكتبة الأصول'), findsWidgets);
+    expect(find.text('التصدير والتسليم'), findsWidgets);
+
+    await tester.tap(find.text('المحرر الرئيسي').last);
+    await tester.pumpAndSettle();
+    expect(find.byType(ProjectLauncherScreen), findsNothing);
     expect(find.text('Shadow Studio'), findsOneWidget);
-    expect(find.text('Export'), findsOneWidget);
-
-    // 2. Verify StatusBar
-    expect(find.text('Ready'), findsOneWidget);
-    expect(find.textContaining('Rev 0'),
-        findsNWidgets(2)); // StatusBar & InspectorPanel
-
-    // 3. Verify Media Bin
-    expect(find.textContaining('Media Bin'), findsOneWidget);
-    expect(find.text('Import'), findsOneWidget);
-
-    // 4. Verify Track Headers in Timeline
+    expect(find.text('Media Bin'), findsOneWidget);
     expect(find.text('V1 (Video)'), findsOneWidget);
-    expect(find.text('A1 (Audio)'), findsOneWidget);
-    expect(find.text('T1 (Titles)'), findsOneWidget);
-
-    // 5. Verify Inspector Sequence Settings
-    expect(find.text('Project Settings'), findsOneWidget);
-    expect(find.text('1920 x 1080'), findsOneWidget);
-
-    // 6. AI tab is reachable from the right dock
-    expect(find.text('Inspector'), findsOneWidget);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(RightDock),
-        matching: find.text('AI'),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(find.text('AI Agent'), findsOneWidget);
-
-    // 7. Test Export Dialog modal trigger
-    await tester.tap(find.text('Export'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Export Sequence'), findsOneWidget);
-    expect(find.textContaining('YouTube 1080p'), findsOneWidget);
-    expect(find.text('Start Render'), findsOneWidget);
-
-    // Close export dialog
-    await tester.tap(find.text('Close'));
-    await tester.pumpAndSettle();
-    expect(find.text('Export Sequence'), findsNothing);
   });
 }

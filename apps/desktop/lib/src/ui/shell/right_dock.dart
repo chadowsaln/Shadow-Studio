@@ -26,7 +26,7 @@ class RightDock extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = ShadowColors.of(context);
     return Container(
-      color: colors.surface1,
+      color: colors.surface1.withValues(alpha: 0.88),
       child: Column(
         children: [
           Container(

@@ -28,7 +28,8 @@ void main() {
       expect(formatted, equals('00:00:01:00'));
     });
 
-    test('formats complex time (1 hour, 23 minutes, 45 seconds, 12 frames)', () {
+    test('formats complex time (1 hour, 23 minutes, 45 seconds, 12 frames)',
+        () {
       // At 30 fps:
       // total frames = (1 * 3600 + 23 * 60 + 45) * 30 + 12 = 5025 * 30 + 12 = 150762
       // ticks = 150762 * 1000000 ~/ 30 = 5025400000 ticks

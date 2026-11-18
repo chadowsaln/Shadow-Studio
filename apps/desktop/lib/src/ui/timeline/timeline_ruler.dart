@@ -90,7 +90,8 @@ class _RulerPainter extends CustomPainter {
     for (double sec = 0.0; sec <= totalSeconds; sec += secondStep) {
       final x = sec * pixelsPerSecond;
       // Major tick mark
-      canvas.drawLine(Offset(x, size.height - 10), Offset(x, size.height), linePaint);
+      canvas.drawLine(
+          Offset(x, size.height - 10), Offset(x, size.height), linePaint);
 
       // Label every major division
       final ticks = (sec * 1000000).round();
@@ -110,5 +111,6 @@ class _RulerPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _RulerPainter oldDelegate) =>
-      oldDelegate.pixelsPerSecond != pixelsPerSecond || oldDelegate.totalWidth != totalWidth;
+      oldDelegate.pixelsPerSecond != pixelsPerSecond ||
+      oldDelegate.totalWidth != totalWidth;
 }

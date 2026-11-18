@@ -23,6 +23,8 @@ class _AgentSettingsDialogState extends State<AgentSettingsDialog> {
   bool _saving = false;
   bool _obscureKey = true;
   bool _savedKeyForSelected = false;
+  bool _loadingModels = false;
+  List<String> _dynamicModels = const [];
   String? _error;
 
   @override
@@ -41,6 +43,30 @@ class _AgentSettingsDialogState extends State<AgentSettingsDialog> {
     final hasKey = await widget.session.settingsStore.hasApiKey(_providerId);
     if (!mounted) return;
     setState(() => _savedKeyForSelected = hasKey);
+    if (hasKey && agentProviderFor(_providerId).models.isEmpty) {
+      await _refreshModels();
+    }
+  }
+
+  Future<void> _refreshModels() async {
+    setState(() => _loadingModels = true);
+    try {
+      final models = await widget.session.listModelsForProvider(_providerId);
+      if (!mounted) return;
+      if (models.isEmpty) throw StateError('Provider returned no models');
+      setState(() {
+        _dynamicModels = models;
+        if (!models.contains(_modelController.text)) {
+          _modelController.text = models.first;
+        }
+        _error = null;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _error = 'Could not load models: $error');
+    } finally {
+      if (mounted) setState(() => _loadingModels = false);
+    }
   }
 
   @override
@@ -98,11 +124,13 @@ class _AgentSettingsDialogState extends State<AgentSettingsDialog> {
     final next = agentProviderFor(id);
     setState(() {
       _providerId = id;
+      _dynamicModels = const [];
       if (_modelController.text.trim().isEmpty ||
           _modelController.text.trim() == previousDefault) {
         _modelController.text = next.defaultModel;
       }
       _savedKeyForSelected = false;
+      _error = null;
     });
     _loadSavedKey();
   }
@@ -112,6 +140,13 @@ class _AgentSettingsDialogState extends State<AgentSettingsDialog> {
     final colors = ShadowColors.of(context);
     final provider = agentProviderFor(_providerId);
     final savedKey = _savedKeyForSelected;
+    final modelOptions =
+        provider.models.isNotEmpty ? provider.models : _dynamicModels;
+    final modelItems = <String>{
+      ...modelOptions,
+      if (_modelController.text.trim().isNotEmpty) _modelController.text.trim(),
+      if (provider.defaultModel.isNotEmpty) provider.defaultModel,
+    }.toList(growable: false);
 
     return AlertDialog(
       backgroundColor: colors.surface1,
@@ -158,14 +193,46 @@ class _AgentSettingsDialogState extends State<AgentSettingsDialog> {
                     },
             ),
             const SizedBox(height: 12),
-            TextField(
-              controller: _modelController,
-              enabled: !_saving,
+            DropdownButtonFormField<String>(
+              key: ValueKey('model-menu-$_providerId-${modelItems.length}'),
+              initialValue: modelItems.contains(_modelController.text)
+                  ? _modelController.text
+                  : modelItems.first,
+              isExpanded: true,
               decoration: const InputDecoration(
                 labelText: 'Model',
                 border: OutlineInputBorder(),
               ),
+              items: [
+                for (final model in modelItems)
+                  DropdownMenuItem<String>(
+                    value: model,
+                    child: Text(model, overflow: TextOverflow.ellipsis),
+                  ),
+              ],
+              onChanged: _saving
+                  ? null
+                  : (selected) {
+                      if (selected == null) return;
+                      setState(() => _modelController.text = selected);
+                    },
             ),
+            if (provider.models.isEmpty)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: _saving || _loadingModels ? null : _refreshModels,
+                  icon: _loadingModels
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.refresh),
+                  label: Text(_dynamicModels.isEmpty
+                      ? 'Load available models from provider'
+                      : 'Refresh model list (${_dynamicModels.length})'),
+                ),
+              ),
             const SizedBox(height: 12),
             TextField(
               controller: _apiKeyController,

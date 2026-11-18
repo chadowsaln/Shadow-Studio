@@ -23,11 +23,14 @@ class ShadowTheme {
         error: colors.danger,
       ),
       textTheme: TextTheme(
-        headlineLarge: ShadowTypography.display.copyWith(color: colors.textPrimary),
+        headlineLarge:
+            ShadowTypography.display.copyWith(color: colors.textPrimary),
         titleMedium: ShadowTypography.title.copyWith(color: colors.textPrimary),
         bodyMedium: ShadowTypography.body.copyWith(color: colors.textPrimary),
-        bodySmall: ShadowTypography.caption.copyWith(color: colors.textSecondary),
-        labelSmall: ShadowTypography.numeric.copyWith(color: colors.textPrimary),
+        bodySmall:
+            ShadowTypography.caption.copyWith(color: colors.textSecondary),
+        labelSmall:
+            ShadowTypography.numeric.copyWith(color: colors.textPrimary),
       ),
       extensions: const [colors],
     );
@@ -51,11 +54,14 @@ class ShadowTheme {
         error: colors.danger,
       ),
       textTheme: TextTheme(
-        headlineLarge: ShadowTypography.display.copyWith(color: colors.textPrimary),
+        headlineLarge:
+            ShadowTypography.display.copyWith(color: colors.textPrimary),
         titleMedium: ShadowTypography.title.copyWith(color: colors.textPrimary),
         bodyMedium: ShadowTypography.body.copyWith(color: colors.textPrimary),
-        bodySmall: ShadowTypography.caption.copyWith(color: colors.textSecondary),
-        labelSmall: ShadowTypography.numeric.copyWith(color: colors.textPrimary),
+        bodySmall:
+            ShadowTypography.caption.copyWith(color: colors.textSecondary),
+        labelSmall:
+            ShadowTypography.numeric.copyWith(color: colors.textPrimary),
       ),
       extensions: const [colors],
     );

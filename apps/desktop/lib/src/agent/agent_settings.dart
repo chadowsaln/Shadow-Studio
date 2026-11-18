@@ -12,12 +12,17 @@ class AgentProviderDescriptor {
     required this.label,
     required this.defaultModel,
     required this.defaultBaseUri,
+    this.models = const <String>[],
   });
 
   final String id;
   final String label;
   final String defaultModel;
   final String defaultBaseUri;
+
+  /// Curated model ids selectable for this provider. When empty, callers fall
+  /// back to [defaultModel].
+  final List<String> models;
 }
 
 /// Providers wired through `provider_gateway` adapters.
@@ -27,24 +32,33 @@ const List<AgentProviderDescriptor> agentProviders = <AgentProviderDescriptor>[
     label: 'OpenAI',
     defaultModel: 'gpt-4o-mini',
     defaultBaseUri: 'https://api.openai.com/v1',
+    models: <String>['gpt-4o', 'gpt-4o-mini'],
   ),
   AgentProviderDescriptor(
     id: 'anthropic',
     label: 'Anthropic',
     defaultModel: 'claude-3-5-sonnet-latest',
     defaultBaseUri: 'https://api.anthropic.com/v1',
+    models: <String>[
+      'claude-3-5-sonnet-latest',
+      'claude-3-5-haiku-latest',
+    ],
   ),
   AgentProviderDescriptor(
     id: 'gemini',
     label: 'Google Gemini',
     defaultModel: 'gemini-1.5-flash',
     defaultBaseUri: 'https://generativelanguage.googleapis.com/v1beta',
+    models: <String>['gemini-1.5-pro', 'gemini-1.5-flash'],
   ),
   AgentProviderDescriptor(
     id: 'openrouter',
     label: 'OpenRouter',
     defaultModel: 'openai/gpt-4o-mini',
     defaultBaseUri: 'https://openrouter.ai/api/v1',
+    // OpenRouter has hundreds of model ids and its catalog changes frequently.
+    // An empty curated list deliberately means free-text model id entry.
+    models: <String>[],
   ),
 ];
 

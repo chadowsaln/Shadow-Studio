@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:io';
+import 'package:media_core/media_core.dart';
 
 import '../../controller/editor_controller.dart';
 import '../../theme/shadow_colors.dart';
@@ -11,6 +13,34 @@ class PreviewCanvas extends StatelessWidget {
 
   const PreviewCanvas({super.key, required this.controller});
 
+  Widget _clipLabel(String label, String trackKind, ShadowColors colors) =>
+      Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            trackKind == 'video'
+                ? Icons.movie_outlined
+                : trackKind == 'audio'
+                    ? Icons.graphic_eq
+                    : Icons.title,
+            size: 48,
+            color: colors.accent,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            label,
+            style: ShadowTypography.title
+                .copyWith(color: Colors.white, fontSize: 16),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Track: $trackKind',
+            style:
+                ShadowTypography.caption.copyWith(color: colors.textSecondary),
+          ),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     final colors = ShadowColors.of(context);
@@ -18,12 +48,17 @@ class PreviewCanvas extends StatelessWidget {
     // Find active clip at current playhead position
     String? activeClipLabel;
     String? activeTrackKind;
+    ImportedMediaAsset? activeAsset;
     for (final track in controller.document.tracks) {
       for (final clip in track.clips) {
         if (controller.playheadTicks >= clip.timelineStartTicks &&
             controller.playheadTicks < clip.timelineEndTicks) {
           activeClipLabel = clip.label ?? clip.id;
           activeTrackKind = track.kind.name;
+          final assetId = clip.assetId;
+          if (assetId != null) {
+            activeAsset = controller.mediaLibrary.registry.getById(assetId);
+          }
           break;
         }
       }
@@ -45,33 +80,12 @@ class PreviewCanvas extends StatelessWidget {
                 // Rendered Canvas Content / Mock Viewer
                 Center(
                   child: activeClipLabel != null
-                      ? Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              activeTrackKind == 'video'
-                                  ? Icons.movie_outlined
-                                  : activeTrackKind == 'audio'
-                                      ? Icons.graphic_eq
-                                      : Icons.title,
-                              size: 48,
-                              color: colors.accent,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              activeClipLabel,
-                              style: ShadowTypography.title.copyWith(color: Colors.white, fontSize: 16),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              'Track: $activeTrackKind',
-                              style: ShadowTypography.caption.copyWith(color: colors.textSecondary),
-                            ),
-                          ],
-                        )
+                      ? _buildActivePreview(activeClipLabel,
+                          activeTrackKind ?? 'video', activeAsset, colors)
                       : Text(
                           'No Media at Current Time',
-                          style: ShadowTypography.body.copyWith(color: colors.textMuted),
+                          style: ShadowTypography.body
+                              .copyWith(color: colors.textMuted),
                         ),
                 ),
 
@@ -79,7 +93,8 @@ class PreviewCanvas extends StatelessWidget {
                 if (controller.showSafeArea)
                   CustomPaint(
                     size: Size.infinite,
-                    painter: _SafeAreaPainter(borderColor: colors.border.withOpacity(0.4)),
+                    painter: _SafeAreaPainter(
+                        borderColor: colors.border.withOpacity(0.4)),
                   ),
 
                 // Timecode Overlay in Bottom Right
@@ -87,14 +102,16 @@ class PreviewCanvas extends StatelessWidget {
                   bottom: 12,
                   right: 12,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
                       color: Colors.black.withOpacity(0.7),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
                       TimecodeFormatter.format(controller.playheadTicks),
-                      style: ShadowTypography.numeric.copyWith(color: Colors.white, fontSize: 13),
+                      style: ShadowTypography.numeric
+                          .copyWith(color: Colors.white, fontSize: 13),
                     ),
                   ),
                 ),
@@ -104,6 +121,25 @@ class PreviewCanvas extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Widget _buildActivePreview(
+    String label,
+    String trackKind,
+    ImportedMediaAsset? asset,
+    ShadowColors colors,
+  ) {
+    final thumbnailPath = asset?.thumbnailPath;
+    if (trackKind == 'video' &&
+        thumbnailPath != null &&
+        File(thumbnailPath).existsSync()) {
+      return Image.file(
+        File(thumbnailPath),
+        fit: BoxFit.contain,
+        errorBuilder: (_, __, ___) => _clipLabel(label, trackKind, colors),
+      );
+    }
+    return _clipLabel(label, trackKind, colors);
   }
 }
 

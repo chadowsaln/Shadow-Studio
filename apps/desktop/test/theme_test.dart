@@ -28,18 +28,21 @@ void main() {
     test('ThemeData construction for Dark and Light modes', () {
       final darkTheme = ShadowTheme.dark();
       expect(darkTheme.brightness, equals(Brightness.dark));
-      expect(darkTheme.scaffoldBackgroundColor, equals(const Color(0xFF0E0F12)));
+      expect(
+          darkTheme.scaffoldBackgroundColor, equals(const Color(0xFF0E0F12)));
 
       final lightTheme = ShadowTheme.light();
       expect(lightTheme.brightness, equals(Brightness.light));
-      expect(lightTheme.scaffoldBackgroundColor, equals(const Color(0xFFFAFAFB)));
+      expect(
+          lightTheme.scaffoldBackgroundColor, equals(const Color(0xFFFAFAFB)));
     });
 
     test('Typography uses Cairo and IBM Plex Mono fonts', () {
       expect(ShadowTypography.title.fontFamily, equals('Cairo'));
       expect(ShadowTypography.body.fontFamily, equals('Cairo'));
       expect(ShadowTypography.numeric.fontFamily, equals('IBMPlexMono'));
-      expect(ShadowTypography.numeric.fontFamilyFallback, contains('monospace'));
+      expect(
+          ShadowTypography.numeric.fontFamilyFallback, contains('monospace'));
     });
   });
 }

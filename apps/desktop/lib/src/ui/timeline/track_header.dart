@@ -61,7 +61,9 @@ class TrackHeader extends StatelessWidget {
 
           // Mute / Eye Indicator
           Icon(
-            track.enabled ? Icons.visibility_outlined : Icons.visibility_off_outlined,
+            track.enabled
+                ? Icons.visibility_outlined
+                : Icons.visibility_off_outlined,
             size: 14,
             color: track.enabled ? colors.textSecondary : colors.textMuted,
           ),
