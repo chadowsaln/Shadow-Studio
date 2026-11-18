@@ -1,17 +1,142 @@
-import 'package:flutter/material.dart';
 import 'dart:io';
+
+import 'package:editing_core/editing_core.dart';
+import 'package:flutter/material.dart';
 import 'package:media_core/media_core.dart';
 
 import '../../controller/editor_controller.dart';
+import '../../preview/preview_frame_service.dart';
 import '../../theme/shadow_colors.dart';
 import '../../theme/shadow_typography.dart';
 import '../../utils/timecode_formatter.dart';
 
 /// 16:9 Viewport Canvas for video preview and safe area overlays.
-class PreviewCanvas extends StatelessWidget {
+///
+/// Renders the decoded frame at the playhead when a [PreviewFrameService] is
+/// supplied, and falls back to the cached thumbnail (or a clip label) while the
+/// frame is decoding or when the media cannot be decoded.
+class PreviewCanvas extends StatefulWidget {
   final EditorController controller;
+  final PreviewFrameService? frameService;
 
-  const PreviewCanvas({super.key, required this.controller});
+  const PreviewCanvas({
+    super.key,
+    required this.controller,
+    this.frameService,
+  });
+
+  @override
+  State<PreviewCanvas> createState() => _PreviewCanvasState();
+}
+
+class _PreviewCanvasState extends State<PreviewCanvas> {
+  Widget? _frame;
+  String? _frameKey;
+  String? _pendingKey;
+  int _requestSeq = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onControllerChanged);
+    _syncFrame();
+  }
+
+  @override
+  void didUpdateWidget(covariant PreviewCanvas oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_onControllerChanged);
+      widget.controller.addListener(_onControllerChanged);
+    }
+    if (oldWidget.frameService != widget.frameService) {
+      _frame = null;
+      _frameKey = null;
+    }
+    _syncFrame();
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onControllerChanged);
+    super.dispose();
+  }
+
+  void _onControllerChanged() {
+    _syncFrame();
+    if (mounted) setState(() {});
+  }
+
+  /// Resolves the active clip/asset and asks the frame service for its frame.
+  void _syncFrame() {
+    final service = widget.frameService;
+    if (service == null) return;
+
+    final target = _resolveActiveTarget();
+    if (target == null || target.sourcePath == null) return;
+
+    final key = PreviewFrameService.keyFor(
+      sourcePath: target.sourcePath!,
+      sourceTick: target.sourceTick,
+    );
+    if (key == _frameKey || key == _pendingKey) return;
+
+    _pendingKey = key;
+    final seq = ++_requestSeq;
+    service
+        .frameFor(sourcePath: target.sourcePath!, sourceTick: target.sourceTick)
+        .then((image) {
+      if (!mounted || seq != _requestSeq) return;
+      _pendingKey = null;
+      if (image == null) return;
+      setState(() {
+        _frame = RawImage(
+          image: image,
+          fit: BoxFit.contain,
+          filterQuality: FilterQuality.medium,
+        );
+        _frameKey = key;
+      });
+    });
+  }
+
+  _ActiveTarget? _resolveActiveTarget() {
+    final document = widget.controller.document;
+    final playhead = widget.controller.playheadTicks;
+    final timebase = document.timebase;
+    final frameTicks = (1000000 * timebase.fpsDen) ~/ timebase.fpsNum;
+
+    for (final track in document.tracks) {
+      if (track.kind != TrackKind.video) continue;
+      for (final clip in track.clips) {
+        if (playhead < clip.timelineStartTicks ||
+            playhead >= clip.timelineEndTicks) {
+          continue;
+        }
+        final assetId = clip.assetId;
+        final asset =
+            assetId == null ? null : widget.controller.mediaLibrary.registry.getById(assetId);
+        if (asset == null) continue;
+        if (asset.kind != MediaKind.video && asset.kind != MediaKind.image) {
+          continue;
+        }
+        final offset = playhead - clip.timelineStartTicks;
+        var sourceTick = clip.sourceInTicks +
+            (offset * clip.speedNum) ~/ clip.speedDen;
+        if (frameTicks > 0) {
+          sourceTick -= sourceTick % frameTicks;
+        }
+        return _ActiveTarget(
+          label: clip.label ?? clip.id,
+          trackKind: track.kind.name,
+          asset: asset,
+          sourcePath: asset.proxyPath ?? asset.sourcePath,
+          sourceTick: sourceTick,
+        );
+      }
+    }
+    return null;
+  }
 
   Widget _clipLabel(String label, String trackKind, ShadowColors colors) =>
       Column(
@@ -44,26 +169,10 @@ class PreviewCanvas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = ShadowColors.of(context);
-
-    // Find active clip at current playhead position
-    String? activeClipLabel;
-    String? activeTrackKind;
-    ImportedMediaAsset? activeAsset;
-    for (final track in controller.document.tracks) {
-      for (final clip in track.clips) {
-        if (controller.playheadTicks >= clip.timelineStartTicks &&
-            controller.playheadTicks < clip.timelineEndTicks) {
-          activeClipLabel = clip.label ?? clip.id;
-          activeTrackKind = track.kind.name;
-          final assetId = clip.assetId;
-          if (assetId != null) {
-            activeAsset = controller.mediaLibrary.registry.getById(assetId);
-          }
-          break;
-        }
-      }
-      if (activeClipLabel != null) break;
-    }
+    final target = _resolveActiveTarget();
+    final activeLabel = target?.label;
+    final activeTrackKind = target?.trackKind ?? 'video';
+    final activeAsset = target?.asset;
 
     return Container(
       color: colors.surface0,
@@ -77,11 +186,11 @@ class PreviewCanvas extends StatelessWidget {
             ),
             child: Stack(
               children: [
-                // Rendered Canvas Content / Mock Viewer
+                // Decoded frame, then thumbnail, then a label.
                 Center(
-                  child: activeClipLabel != null
-                      ? _buildActivePreview(activeClipLabel,
-                          activeTrackKind ?? 'video', activeAsset, colors)
+                  child: activeLabel != null
+                      ? _buildActivePreview(
+                          activeLabel, activeTrackKind, activeAsset, colors)
                       : Text(
                           'No Media at Current Time',
                           style: ShadowTypography.body
@@ -90,11 +199,11 @@ class PreviewCanvas extends StatelessWidget {
                 ),
 
                 // Safe Areas Overlay (Spec S2)
-                if (controller.showSafeArea)
+                if (widget.controller.showSafeArea)
                   CustomPaint(
                     size: Size.infinite,
                     painter: _SafeAreaPainter(
-                        borderColor: colors.border.withOpacity(0.4)),
+                        borderColor: colors.border.withValues(alpha: 0.4)),
                   ),
 
                 // Timecode Overlay in Bottom Right
@@ -105,11 +214,15 @@ class PreviewCanvas extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.7),
+                      color: Colors.black.withValues(alpha: 0.7),
                       borderRadius: BorderRadius.circular(4),
+                      // Keep the overlay readable over bright frames.
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.12),
+                      ),
                     ),
                     child: Text(
-                      TimecodeFormatter.format(controller.playheadTicks),
+                      TimecodeFormatter.format(widget.controller.playheadTicks),
                       style: ShadowTypography.numeric
                           .copyWith(color: Colors.white, fontSize: 13),
                     ),
@@ -129,6 +242,9 @@ class PreviewCanvas extends StatelessWidget {
     ImportedMediaAsset? asset,
     ShadowColors colors,
   ) {
+    final frame = _frame;
+    if (frame != null) return frame;
+
     final thumbnailPath = asset?.thumbnailPath;
     if (trackKind == 'video' &&
         thumbnailPath != null &&
@@ -141,6 +257,22 @@ class PreviewCanvas extends StatelessWidget {
     }
     return _clipLabel(label, trackKind, colors);
   }
+}
+
+class _ActiveTarget {
+  final String label;
+  final String trackKind;
+  final ImportedMediaAsset asset;
+  final String? sourcePath;
+  final int sourceTick;
+
+  const _ActiveTarget({
+    required this.label,
+    required this.trackKind,
+    required this.asset,
+    required this.sourcePath,
+    required this.sourceTick,
+  });
 }
 
 class _SafeAreaPainter extends CustomPainter {

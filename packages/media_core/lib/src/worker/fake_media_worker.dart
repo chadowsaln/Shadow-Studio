@@ -1,5 +1,7 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import '../error/media_error.dart';
 import '../hash/blake3.dart';
@@ -19,6 +21,9 @@ class FakeMediaWorker implements MediaWorker {
   /// Custom mocked hashes keyed by file path.
   final Map<String, String> mockHashes = {};
 
+  /// Custom mocked preview frames keyed by file path.
+  final Map<String, Uint8List> mockFrames = {};
+
   /// Fault injection flags.
   bool shouldFailProbe = false;
   bool shouldCrashEngine = false;
@@ -32,6 +37,7 @@ class FakeMediaWorker implements MediaWorker {
   int thumbnailCalls = 0;
   int proxyCalls = 0;
   int waveformCalls = 0;
+  int frameCalls = 0;
   bool isDisposed = false;
 
   void _checkDisposedOrCrashed() {
@@ -137,6 +143,34 @@ class FakeMediaWorker implements MediaWorker {
     destFile.writeAsBytesSync([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0xFF, 0xD9]);
     return destinationPath;
   }
+
+  @override
+  Future<Uint8List> extractFrame(
+    String filePath, {
+    required int atTick,
+    int? width,
+    int? height,
+  }) async {
+    _checkDisposedOrCrashed();
+    frameCalls++;
+
+    final file = File(filePath);
+    if (!file.existsSync() && !mockProbes.containsKey(filePath)) {
+      throw MediaException.assetMissing(filePath);
+    }
+    if (shouldReportCorrupt) {
+      throw MediaException.corrupt('Corrupted frame data', path: filePath);
+    }
+    if (shouldReportUnsupported) {
+      throw MediaException.unsupported('Undecodable frame', path: filePath);
+    }
+    return mockFrames[filePath] ?? _transparentPixelPng;
+  }
+
+  /// Minimal 1x1 transparent PNG, decodable by Flutter's image codecs.
+  static final Uint8List _transparentPixelPng = base64Decode(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  );
 
   @override
   Future<String> generateProxy(

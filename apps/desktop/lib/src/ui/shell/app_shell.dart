@@ -7,6 +7,7 @@ import '../../theme/shadow_colors.dart';
 import '../export/export_dialog.dart';
 import '../media/media_bin_panel.dart';
 import '../preview/preview_panel.dart';
+import '../../preview/preview_frame_service.dart';
 import '../timeline/timeline_panel.dart';
 import '../studio/omnicut_style.dart';
 import '../studio/project_launcher_screen.dart';
@@ -39,6 +40,15 @@ class _AppShellState extends State<AppShell> {
   final FocusNode _keyboardFocusNode = FocusNode();
   int _rightDockIndex = 0;
   bool _showProjects = true;
+  late final PreviewFrameService _previewFrames;
+
+  @override
+  void initState() {
+    super.initState();
+    _previewFrames = PreviewFrameService(
+      worker: widget.controller.mediaLibrary.worker,
+    );
+  }
 
   void _setRightDock(int index) {
     if (_rightDockIndex == index) return;
@@ -47,6 +57,7 @@ class _AppShellState extends State<AppShell> {
 
   @override
   void dispose() {
+    _previewFrames.dispose();
     _keyboardFocusNode.dispose();
     super.dispose();
   }
@@ -252,7 +263,10 @@ class _AppShellState extends State<AppShell> {
                               Expanded(
                                 flex: 55,
                                 child:
-                                    PreviewPanel(controller: widget.controller),
+                                    PreviewPanel(
+                                      controller: widget.controller,
+                                      frameService: _previewFrames,
+                                    ),
                               ),
                               Container(height: 1, color: colors.border),
 

@@ -292,6 +292,67 @@ class FfmpegMediaWorker implements MediaWorker {
   }
 
   @override
+  Future<Uint8List> extractFrame(
+    String filePath, {
+    required int atTick,
+    int? width,
+    int? height,
+  }) async {
+    _checkDisposed();
+    final file = File(filePath);
+    if (!await file.exists()) {
+      throw MediaException.assetMissing(filePath);
+    }
+
+    final seconds = atTick / 1000000.0;
+    final w = width ?? 1280;
+    final h = height ?? -1;
+    final args = [
+      '-hide_banner',
+      '-loglevel',
+      'error',
+      '-ss',
+      seconds.toStringAsFixed(3),
+      '-i',
+      filePath,
+      '-frames:v',
+      '1',
+      '-vf',
+      'scale=$w:$h',
+      '-f',
+      'image2pipe',
+      '-vcodec',
+      'png',
+      '-',
+    ];
+
+    final ProcessResult result;
+    try {
+      result = await Process.run(ffmpegBinary, args, stdoutEncoding: null);
+    } on ProcessException catch (e) {
+      throw MediaException.workerUnavailable(
+          'Failed to invoke ffmpeg frame extractor: ${e.message}');
+    }
+
+    if (result.exitCode != 0) {
+      final stderr = result.stderr.toString().trim();
+      throw MediaException.corrupt(
+        'Failed to extract preview frame: $stderr',
+        path: filePath,
+      );
+    }
+
+    final bytes = result.stdout;
+    if (bytes is! List<int> || bytes.isEmpty) {
+      throw MediaException.corrupt(
+        'Frame extraction produced no image data',
+        path: filePath,
+      );
+    }
+    return Uint8List.fromList(bytes);
+  }
+
+  @override
   Future<String> generateProxy(
     String filePath, {
     required String destinationPath,

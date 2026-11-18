@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import '../model/media_probe_result.dart';
 import '../model/waveform_data.dart';
 
@@ -23,6 +25,18 @@ abstract interface class MediaWorker {
     String filePath, {
     required int atTick,
     required String destinationPath,
+    int? width,
+    int? height,
+  });
+
+  /// Extracts the decoded frame at [atTick] as PNG bytes.
+  ///
+  /// Used by the preview pipeline for frame-accurate scrubbing. [width] and
+  /// [height] bound the decoded size; a null height preserves the aspect ratio.
+  /// Throws [MediaException] when the source is missing or undecodable.
+  Future<Uint8List> extractFrame(
+    String filePath, {
+    required int atTick,
     int? width,
     int? height,
   });

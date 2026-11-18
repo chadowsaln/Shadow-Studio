@@ -142,5 +142,35 @@ void main() {
         ),
       );
     });
+
+    test('extracts a decodable frame and reports its own call count', () async {
+      final fakeFile = File('${tempDir.path}/clip.mp4')
+        ..writeAsStringSync('dummy');
+      worker.mockProbes[fakeFile.path] = const MediaProbeResult(
+        filePath: '/mock/clip.mp4',
+        container: 'mp4',
+        durationTicks: 10000000,
+        fileSizeBytes: 1024,
+      );
+
+      final bytes = await worker.extractFrame(
+        fakeFile.path,
+        atTick: 2000000,
+        width: 640,
+      );
+
+      expect(bytes, isNotEmpty);
+      // PNG signature.
+      expect(bytes.take(8).toList(),
+          equals([137, 80, 78, 71, 13, 10, 26, 10]));
+      expect(worker.frameCalls, equals(1));
+
+      worker.shouldReportCorrupt = true;
+      await expectLater(
+        () => worker.extractFrame(fakeFile.path, atTick: 0),
+        throwsA(isA<MediaException>()
+            .having((e) => e.code, 'code', 'MEDIA_CORRUPT')),
+      );
+    });
   });
 }
