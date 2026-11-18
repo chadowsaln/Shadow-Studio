@@ -17,3 +17,9 @@ build/
 # OS generated
 .DS_Store
 Thumbs.db
+
+# Local scratch / generated artifacts
+.opencode/
+stitch_ai_video_studio_assistant.zip
+apps/desktop/ep12_demo.ssproj
+test-arabic.txt
