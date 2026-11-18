@@ -1,21 +1,26 @@
-import 'dart:async';
-
+import 'package:openai_dart/openai_dart.dart' as sdk;
 import 'package:shadow_contracts/shadow_contracts.dart';
 
 import '../credential_store.dart';
+import '../http_provider_transport.dart';
 import '../provider_exception.dart';
 import '../provider_transport.dart';
-import '../tool_call_normalizer.dart';
 import 'adapter_utils.dart';
+import 'openai_compatible.dart';
 
 /// OpenRouter is OpenAI-compatible; capabilities vary per model.
+///
+/// Generation runs through `openai_dart` against OpenRouter's compatible
+/// endpoint. Catalog discovery stays on the gateway transport because the
+/// OpenAI schema drops OpenRouter's catalog-only fields (`name`,
+/// `context_length`) that the model picker needs.
 class OpenRouterAdapter implements AIProvider {
   OpenRouterAdapter({
     ProviderTransport? transport,
     CredentialStore? credentialStore,
     Uri? baseUri,
     this.defaultTimeout = const Duration(seconds: 60),
-  }) : _transport = transport ?? MockProviderTransport(),
+  }) : _transport = transport ?? HttpClientProviderTransport(),
        _credentials = ProviderCredentialResolver(
          credentialStore ?? InMemoryCredentialStore(),
        ),
@@ -69,103 +74,106 @@ class OpenRouterAdapter implements AIProvider {
     ),
   ];
 
+  /// The UI may accept the bare `https://openrouter.ai` host or the canonical
+  /// `/api/v1` endpoint. The SDK needs a base URI that already includes the API
+  /// version, so normalize before either path builds a URL from it.
+  Uri get _apiBase => _baseUri.path.isEmpty || _baseUri.path == '/'
+      ? _baseUri.replace(path: '/api/v1')
+      : _baseUri;
+
   @override
-  Future<List<AIModel>> getModels({required CancellationToken cancel}) async =>
-      _models;
+  Future<List<AIModel>> getModels({required CancellationToken cancel}) async {
+    final key = await _credentials.requireApiKey(id);
+    final uri = resolveProviderEndpoint(_apiBase, 'models');
+    final response = await _transport
+        .send(
+          method: 'GET',
+          uri: uri,
+          headers: <String, String>{'Authorization': 'Bearer $key'},
+          body: null,
+          stream: false,
+          timeout: defaultTimeout,
+          cancel: cancel,
+        )
+        .first;
+    cancel.throwIfCancelled();
+    if (response is! Map || response['data'] is! List) {
+      throw ProviderGatewayException(
+        code: ShadowErrorCode.providerStreamBroken,
+        message: 'OpenRouter model catalog response is malformed',
+        retryable: false,
+        providerId: id,
+      );
+    }
+    final result = <AIModel>[];
+    for (final item in response['data'] as List) {
+      if (item is! Map || item['id'] is! String) continue;
+      final context = item['context_length'] is int
+          ? item['context_length'] as int
+          : null;
+      result.add(
+        AIModel(
+          id: item['id'] as String,
+          providerId: id,
+          displayName: (item['name'] as String?) ?? (item['id'] as String),
+          features: const {
+            ProviderFeature.textGeneration,
+            ProviderFeature.streaming,
+          },
+          contextWindowTokens: context,
+        ),
+      );
+    }
+    return result.isEmpty ? _models : result;
+  }
 
   @override
   Stream<AIStreamEvent> stream({
     required AIRequest request,
     required CancellationToken cancel,
   }) async* {
-    final key = await _credentials.requireApiKey(id);
-    final uri = resolveProviderEndpoint(_baseUri, 'chat/completions');
-    final body = <String, Object?>{
-      'model': request.model,
-      'messages': openAiMessages(request),
-      'temperature': request.temperature,
-      'max_tokens': request.maxOutputTokens,
-      'stream': true,
-    };
-    if (request.tools.isNotEmpty) body['tools'] = openAiTools(request);
-    final headers = <String, String>{
-      'Authorization': 'Bearer $key',
-      'Content-Type': 'application/json',
-    };
+    final sdkClient = openAiCompatibleClient(
+      providerId: id,
+      apiKey: await _credentials.requireApiKey(id),
+      baseUri: _apiBase,
+      transport: _transport,
+      cancel: cancel,
+      timeout: defaultTimeout,
+      beta: null, // OpenRouter does not accept OpenAI's beta header
+    );
     try {
-      final chunks = _transport.send(
-        uri: uri,
-        headers: headers,
-        body: body,
-        stream: true,
-        timeout: defaultTimeout,
-        cancel: cancel,
+      final events = sdkClient.createChatCompletionStream(
+        request: sdk.CreateChatCompletionRequest(
+          model: sdk.ChatCompletionModel.modelId(request.model),
+          messages: openAiChatMessages(request),
+          temperature: request.temperature,
+          maxTokens: request.maxOutputTokens,
+          tools: openAiChatTools(request),
+        ),
       );
-      await for (final raw in chunks) {
+      await for (final event in openAiChatStreamEvents(
+        events,
+        providerId: id,
+      )) {
         cancel.throwIfCancelled();
-        if (raw is! Map) continue;
-        if (raw['error'] is Map) {
-          final err = raw['error'] as Map;
-          final status =
-              raw['status'] as int? ??
-              (err['code'] is int ? err['code'] as int : 500);
-          throw AdapterHttp.fromStatus(
-            status,
-            providerId: id,
-            message: err['message']?.toString(),
-          );
-        }
-        if (raw['status'] is int && (raw['status'] as int) >= 400) {
-          throw AdapterHttp.fromStatus(
-            raw['status'] as int,
-            providerId: id,
-            message: raw['message']?.toString(),
-          );
-        }
-        final usage = raw['usage'];
-        if (usage is Map) {
-          yield AIUsageEvent(
-            TokenUsage(
-              inputTokens: usage['prompt_tokens'] as int?,
-              outputTokens: usage['completion_tokens'] as int?,
-              totalTokens: usage['total_tokens'] as int?,
-            ),
-          );
-        }
-        final choices = raw['choices'];
-        if (choices is List && choices.isNotEmpty) {
-          final choice = choices.first as Map;
-          final delta = choice['delta'] as Map? ?? choice['message'] as Map?;
-          if (delta != null) {
-            final content = delta['content'];
-            if (content is String && content.isNotEmpty)
-              yield AITextDeltaEvent(content);
-            final tcs = delta['tool_calls'];
-            if (tcs is List) {
-              for (final tc in tcs) {
-                if (tc is Map) {
-                  try {
-                    yield AIToolCallEvent(
-                      ToolCallNormalizer.fromOpenAi(
-                        Map<String, Object?>.from(tc),
-                      ),
-                    );
-                  } catch (_) {}
-                }
-              }
-            }
-          }
-          final finish = choice['finish_reason'];
-          if (finish != null)
-            yield AICompletedEvent(finishReason: finish.toString());
-        }
+        yield event;
       }
+    } on sdk.OpenAIClientException catch (e) {
+      final wrapped = unwrapGatewayError(e.body, providerId: id);
+      if (wrapped != null) throw wrapped;
+      throw AdapterHttp.fromStatus(
+        e.code ?? 500,
+        providerId: id,
+        message: e.message,
+      );
     } on ProviderGatewayException {
       rethrow;
     } on CancelledException catch (e) {
       throw ProviderCancelledException(providerId: id, reason: e.reason);
     } catch (e) {
       throw normalizeTransportError(e, providerId: id);
+    } finally {
+      sdkClient.endSession();
     }
   }
 }

@@ -1,20 +1,25 @@
-import 'dart:async';
-
+import 'package:anthropic_sdk_dart/anthropic_sdk_dart.dart' as sdk;
 import 'package:shadow_contracts/shadow_contracts.dart';
 
 import '../credential_store.dart';
+import '../http_provider_transport.dart';
 import '../provider_exception.dart';
 import '../provider_transport.dart';
 import '../tool_call_normalizer.dart';
+import '../transport_http_client.dart';
 import 'adapter_utils.dart';
 
+/// Anthropic provider backed by the community `anthropic_sdk_dart` SDK.
+///
+/// The SDK owns message/blocks schemas and SSE decoding; the gateway transport
+/// underneath it owns credentials, timeouts, cancellation and retries.
 class AnthropicAdapter implements AIProvider {
   AnthropicAdapter({
     ProviderTransport? transport,
     CredentialStore? credentialStore,
     Uri? baseUri,
     this.defaultTimeout = const Duration(seconds: 60),
-  }) : _transport = transport ?? MockProviderTransport(),
+  }) : _transport = transport ?? HttpClientProviderTransport(),
        _credentials = ProviderCredentialResolver(
          credentialStore ?? InMemoryCredentialStore(),
        ),
@@ -76,155 +81,209 @@ class AnthropicAdapter implements AIProvider {
     required CancellationToken cancel,
   }) async* {
     final key = await _credentials.requireApiKey(id);
-    final uri = resolveProviderEndpoint(_baseUri, 'messages');
-    final (system, messages) = _messages(request);
-    final body = <String, Object?>{
-      'model': request.model,
-      'messages': messages,
-      'max_tokens': request.maxOutputTokens,
-      'temperature': request.temperature,
-      'stream': true,
-      'system': ?system,
-      if (request.tools.isNotEmpty)
-        'tools': [
-          for (final t in request.tools)
-            {
-              'name': t.name,
-              'description': t.description,
-              'input_schema': t.inputSchema,
-            },
-        ],
-    };
-    final headers = <String, String>{
-      'x-api-key': key,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-    };
-    try {
-      final chunks = _transport.send(
-        uri: uri,
-        headers: headers,
-        body: body,
-        stream: true,
-        timeout: defaultTimeout,
+    final client = sdk.AnthropicClient(
+      apiKey: key,
+      baseUrl: _baseUri.toString().replaceFirst(RegExp(r'/$'), ''),
+      retries: 0,
+      client: TransportHttpClient(
+        transport: _transport,
         cancel: cancel,
+        timeout: defaultTimeout,
+        providerId: id,
+        // Anthropic streams its failures as a `type: error` event and the SDK
+        // decodes them into `ErrorEvent`, mapped below.
+        sdkHandlesErrorEvents: true,
+      ),
+    );
+    try {
+      final system = request.messages
+          .where((message) => message.role == AIMessageRole.system)
+          .map((message) => message.content ?? '')
+          .where((value) => value.isNotEmpty)
+          .join('\n');
+      final messages = <sdk.Message>[
+        for (final message in request.messages)
+          if (message.role != AIMessageRole.system) _message(message),
+      ];
+      final tools = request.tools
+          .map(
+            (tool) => sdk.Tool.custom(
+              name: tool.name,
+              description: tool.description,
+              inputSchema: tool.inputSchema,
+            ),
+          )
+          .toList(growable: false);
+      final events = client.createMessageStream(
+        request: sdk.CreateMessageRequest(
+          model: sdk.Model.modelId(request.model),
+          messages: messages,
+          maxTokens: request.maxOutputTokens,
+          temperature: request.temperature,
+          system: system.isEmpty
+              ? null
+              : sdk.CreateMessageRequestSystem.text(system),
+          tools: tools.isEmpty ? null : tools,
+        ),
       );
-      await for (final raw in chunks) {
+      // Tool use arrives as a start block followed by `input_json_delta`
+      // fragments that cut the argument JSON mid-token; one call is emitted per
+      // block once its fragments end.
+      final toolUses = <int, _PendingToolUse>{};
+      await for (final event in events) {
         cancel.throwIfCancelled();
-        if (raw is! Map) continue;
-        if (raw['status'] is int && (raw['status'] as int) >= 400) {
-          throw AdapterHttp.fromStatus(
-            raw['status'] as int,
-            providerId: id,
-            message: raw['message']?.toString(),
-          );
-        }
-        final type = raw['type']?.toString();
-        if (type == 'error') {
-          final err = raw['error'] as Map? ?? raw;
-          throw ProviderGatewayException(
-            code: ShadowErrorCode.providerStreamBroken,
-            message: err['message']?.toString() ?? 'Anthropic error',
-            retryable: false,
-            providerId: id,
-          );
-        }
-        if (type == 'content_block_start') {
-          final cb = raw['content_block'];
-          if (cb is Map && cb['type'] == 'tool_use') {
-            yield AIToolCallEvent(
-              ToolCallNormalizer.fromAnthropic(Map<String, Object?>.from(cb)),
-            );
-          }
-        } else if (type == 'content_block_delta') {
-          final delta = raw['delta'];
-          if (delta is Map) {
-            if (delta['type'] == 'text_delta' && delta['text'] is String) {
-              yield AITextDeltaEvent(delta['text'] as String);
+        switch (event) {
+          case sdk.MessageStartEvent(:final message):
+            final usage = message.usage;
+            if (usage != null) {
+              yield AIUsageEvent(
+                TokenUsage(
+                  inputTokens: usage.inputTokens,
+                  outputTokens: usage.outputTokens,
+                ),
+              );
             }
-            if (delta['type'] == 'input_json_delta' &&
-                delta['partial_json'] is String) {
-              // partial tool input; full tool emitted on start in many mocks; ignore partial here
+          case sdk.ContentBlockStartEvent(:final contentBlock, :final index):
+            if (contentBlock is sdk.ToolUseBlock) {
+              toolUses[index] = _PendingToolUse(
+                id: contentBlock.id,
+                name: contentBlock.name,
+                input: contentBlock.input,
+              );
             }
-          }
-        } else if (type == 'message_delta') {
-          final usage = raw['usage'];
-          if (usage is Map) {
-            yield AIUsageEvent(
-              TokenUsage(outputTokens: usage['output_tokens'] as int?),
+          case sdk.ContentBlockDeltaEvent(:final delta, :final index):
+            switch (delta) {
+              case sdk.TextBlockDelta(:final text):
+                if (text.isNotEmpty) yield AITextDeltaEvent(text);
+              case sdk.InputJsonBlockDelta(:final partialJson):
+                if (partialJson != null)
+                  toolUses[index]?.json.write(partialJson);
+              default:
+                break;
+            }
+          case sdk.ContentBlockStopEvent(:final index):
+            final toolUse = toolUses.remove(index);
+            if (toolUse != null) {
+              yield AIToolCallEvent(toolUse.toCall(providerId: id));
+            }
+          case sdk.MessageDeltaEvent(:final usage, :final delta):
+            yield AIUsageEvent(TokenUsage(outputTokens: usage.outputTokens));
+            // The provider's own stop reason, in wire spelling. Pre-SDK the
+            // adapter emitted it here and again as `stop` at message_stop.
+            final stopReason = delta.stopReason;
+            if (stopReason != null) {
+              yield AICompletedEvent(
+                finishReason: _anthropicStopReason(stopReason),
+              );
+            }
+          case sdk.MessageStopEvent():
+            yield const AICompletedEvent(finishReason: 'stop');
+          case sdk.ErrorEvent(:final error):
+            throw ProviderGatewayException(
+              code: ShadowErrorCode.providerStreamBroken,
+              message: error.message,
+              retryable: false,
+              providerId: id,
             );
-          }
-          final delta = raw['delta'];
-          if (delta is Map && delta['stop_reason'] != null) {
-            yield AICompletedEvent(
-              finishReason: delta['stop_reason'].toString(),
-            );
-          }
-        } else if (type == 'message_start') {
-          final msg = raw['message'];
-          if (msg is Map && msg['usage'] is Map) {
-            final u = msg['usage'] as Map;
-            yield AIUsageEvent(
-              TokenUsage(
-                inputTokens: u['input_tokens'] as int?,
-                outputTokens: u['output_tokens'] as int?,
-              ),
-            );
-          }
-        } else if (type == 'message_stop') {
-          yield const AICompletedEvent(finishReason: 'stop');
+          default:
+            break; // ping needs no gateway event
         }
       }
+      // Streams that omit the closing block stop still deliver their call.
+      for (final toolUse in toolUses.values) {
+        yield AIToolCallEvent(toolUse.toCall(providerId: id));
+      }
+    } on sdk.AnthropicClientException catch (e) {
+      final wrapped = unwrapGatewayError(e.body, providerId: id);
+      if (wrapped != null) throw wrapped;
+      throw AdapterHttp.fromStatus(
+        e.code ?? 500,
+        providerId: id,
+        message: e.message,
+      );
     } on ProviderGatewayException {
       rethrow;
     } on CancelledException catch (e) {
       throw ProviderCancelledException(providerId: id, reason: e.reason);
     } catch (e) {
       throw normalizeTransportError(e, providerId: id);
+    } finally {
+      client.endSession();
     }
   }
 
-  (String?, List<Map<String, Object?>>) _messages(AIRequest request) {
-    String? system;
-    final out = <Map<String, Object?>>[];
-    for (final m in request.messages) {
-      if (m.role == AIMessageRole.system) {
-        system = (system == null)
-            ? (m.content ?? '')
-            : '$system\n${m.content ?? ''}';
-        continue;
-      }
-      if (m.role == AIMessageRole.tool) {
-        out.add({
-          'role': 'user',
-          'content': [
-            {
-              'type': 'tool_result',
-              'tool_use_id': m.toolCallId,
-              'content': m.content ?? '',
-            },
-          ],
-        });
-        continue;
-      }
-      final role = m.role == AIMessageRole.assistant ? 'assistant' : 'user';
-      final content = <Map<String, Object?>>[];
-      if (m.content != null && m.content!.isNotEmpty) {
-        content.add({'type': 'text', 'text': m.content});
-      }
-      for (final tc in m.toolCalls) {
-        content.add({
-          'type': 'tool_use',
-          'id': tc.id,
-          'name': tc.name,
-          'input': tc.arguments,
-        });
-      }
-      out.add({
-        'role': role,
-        'content': content.isEmpty ? m.content ?? '' : content,
-      });
+  /// Maps the SDK's stop-reason enum onto Anthropic's wire spelling.
+  ///
+  /// `finishReason` carries what the provider sent (`tool_use`), never the SDK's
+  /// Dart enum name (`toolUse`). Exhaustive on purpose: a new SDK value has to be
+  /// mapped rather than leak.
+  static String _anthropicStopReason(sdk.StopReason reason) => switch (reason) {
+    sdk.StopReason.endTurn => 'end_turn',
+    sdk.StopReason.maxTokens => 'max_tokens',
+    sdk.StopReason.stopSequence => 'stop_sequence',
+    sdk.StopReason.toolUse => 'tool_use',
+    sdk.StopReason.pauseTurn => 'pause_turn',
+    sdk.StopReason.refusal => 'refusal',
+  };
+
+  /// Maps one gateway message onto an Anthropic message, keeping tool calls and
+  /// tool results as content blocks exactly as the raw-HTTP implementation did.
+  static sdk.Message _message(AIMessage message) {
+    if (message.role == AIMessageRole.tool) {
+      return sdk.Message(
+        role: sdk.MessageRole.user,
+        content: sdk.MessageContent.blocks([
+          sdk.Block.toolResult(
+            toolUseId: message.toolCallId ?? '',
+            content: sdk.ToolResultBlockContent.text(message.content ?? ''),
+          ),
+        ]),
+      );
     }
-    return (system, out);
+    final blocks = <sdk.Block>[
+      if ((message.content ?? '').isNotEmpty)
+        sdk.Block.text(text: message.content!),
+      if (message.role == AIMessageRole.assistant)
+        for (final call in message.toolCalls)
+          sdk.Block.toolUse(
+            id: call.id,
+            name: call.name,
+            input: call.arguments,
+          ),
+    ];
+    return sdk.Message(
+      role: message.role == AIMessageRole.assistant
+          ? sdk.MessageRole.assistant
+          : sdk.MessageRole.user,
+      content: sdk.MessageContent.blocks(blocks),
+    );
   }
+}
+
+/// One tool-use block whose argument JSON is still streaming in.
+class _PendingToolUse {
+  _PendingToolUse({
+    required this.id,
+    required this.name,
+    required Map<String, dynamic> input,
+  }) : _input = Map<String, Object?>.from(input);
+
+  final String id;
+  final String name;
+  final Map<String, Object?> _input;
+  final StringBuffer json = StringBuffer();
+
+  AIToolCall toCall({required String providerId}) => AIToolCall(
+    id: id.isEmpty ? 'tool_call_${name.hashCode}' : id,
+    name: name,
+    // Anthropic starts the block with an empty input object and streams the real
+    // arguments as JSON fragments, so fragments win whenever any arrived.
+    arguments: json.toString().trim().isEmpty
+        ? _input
+        : ToolCallNormalizer.parseCompleteArguments(
+            json.toString(),
+            toolName: name,
+            providerId: providerId,
+          ),
+  );
 }

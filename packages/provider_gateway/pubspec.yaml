@@ -8,7 +8,11 @@ environment:
   sdk: ^3.9.0
 
 dependencies:
+  http: ^1.2.1
   meta: ^1.16.0
+  openai_dart: ^0.5.1
+  anthropic_sdk_dart: ^0.3.1
+  google_generative_ai: ^0.4.7
   shadow_contracts:
     path: ../contracts
   shadow_permissions:

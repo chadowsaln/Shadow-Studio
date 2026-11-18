@@ -46,6 +46,13 @@ class ProviderRouter {
   List<AIProvider> get providers =>
       List<AIProvider>.unmodifiable(_providers.values);
 
+  /// Provider-SDK model catalog entry point. UI and consumers depend on this
+  /// facade, not vendor URLs, auth headers, or response shapes.
+  Future<List<AIModel>> getModels({
+    required String providerId,
+    required CancellationToken cancel,
+  }) => listModels(providerId: providerId, cancel: cancel);
+
   Future<List<AIModel>> listModels({
     String? providerId,
     required CancellationToken cancel,

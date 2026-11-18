@@ -42,6 +42,54 @@ class ProviderTimeoutException extends ProviderGatewayException {
       );
 }
 
+/// Maps an HTTP status from a provider onto the gateway's error vocabulary.
+///
+/// Lives next to the exceptions rather than with the adapters because the SSE
+/// bridge needs it too: a provider can answer `200` and put the failure in the
+/// stream body.
+abstract final class AdapterHttp {
+  static ProviderGatewayException fromStatus(
+    int status, {
+    required String providerId,
+    String? message,
+  }) {
+    if (status == 401 || status == 403) {
+      return ProviderGatewayException(
+        code: ShadowErrorCode.providerAuth,
+        message: message ?? 'Authentication failed',
+        retryable: false,
+        statusCode: status,
+        providerId: providerId,
+      );
+    }
+    if (status == 429 || status >= 500) {
+      return ProviderGatewayException(
+        code: ShadowErrorCode.providerRateLimit,
+        message: message ?? 'Provider temporarily unavailable',
+        retryable: true,
+        statusCode: status,
+        providerId: providerId,
+      );
+    }
+    if (status == 400 || status == 404 || status == 422) {
+      return ProviderGatewayException(
+        code: ShadowErrorCode.providerUnsupported,
+        message: message ?? 'Provider rejected request',
+        retryable: false,
+        statusCode: status,
+        providerId: providerId,
+      );
+    }
+    return ProviderGatewayException(
+      code: ShadowErrorCode.providerStreamBroken,
+      message: message ?? 'Provider error',
+      retryable: status >= 500,
+      statusCode: status,
+      providerId: providerId,
+    );
+  }
+}
+
 class ProviderCancelledException extends ProviderGatewayException {
   ProviderCancelledException({super.providerId, String? reason})
     : super(

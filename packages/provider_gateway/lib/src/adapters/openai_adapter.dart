@@ -1,20 +1,26 @@
-import 'dart:async';
-
+import 'package:openai_dart/openai_dart.dart' as sdk;
 import 'package:shadow_contracts/shadow_contracts.dart';
 
 import '../credential_store.dart';
+import '../http_provider_transport.dart';
 import '../provider_exception.dart';
 import '../provider_transport.dart';
-import '../tool_call_normalizer.dart';
 import 'adapter_utils.dart';
+import 'openai_compatible.dart';
 
+/// OpenAI provider backed by the community `openai_dart` SDK.
+///
+/// The SDK owns request/response schemas and SSE decoding; the gateway
+/// transport underneath it owns credentials, timeouts, cancellation and
+/// retries, so adapter behavior stays identical to the historical raw-HTTP
+/// implementation.
 class OpenAIAdapter implements AIProvider {
   OpenAIAdapter({
     ProviderTransport? transport,
     CredentialStore? credentialStore,
     Uri? baseUri,
     this.defaultTimeout = const Duration(seconds: 60),
-  }) : _transport = transport ?? MockProviderTransport(),
+  }) : _transport = transport ?? HttpClientProviderTransport(),
        _credentials = ProviderCredentialResolver(
          credentialStore ?? InMemoryCredentialStore(),
        ),
@@ -41,6 +47,11 @@ class OpenAIAdapter implements AIProvider {
     ProviderFeature.promptCaching,
   };
 
+  /// Curated catalog, deliberately not a live `/models` call.
+  ///
+  /// The router resolves capabilities from this list before every request, so a
+  /// network round-trip here would gate each run on a second request and make an
+  /// offline or odd catalog response fail the run itself.
   static const _models = <AIModel>[
     AIModel(
       id: 'gpt-4o',
@@ -79,116 +90,54 @@ class OpenAIAdapter implements AIProvider {
     required AIRequest request,
     required CancellationToken cancel,
   }) async* {
-    final key = await _credentials.requireApiKey(id);
-    final uri = resolveProviderEndpoint(_baseUri, 'chat/completions');
-    final body = <String, Object?>{
-      'model': request.model,
-      'messages': openAiMessages(request),
-      'temperature': request.temperature,
-      'max_tokens': request.maxOutputTokens,
-      'stream': true,
-    };
-    if (request.tools.isNotEmpty) body['tools'] = openAiTools(request);
-
-    final headers = <String, String>{
-      'Authorization': 'Bearer $key',
-      'Content-Type': 'application/json',
-    };
-
+    final sdkClient = await _client(cancel);
     try {
-      final chunks = _transport.send(
-        uri: uri,
-        headers: headers,
-        body: body,
-        stream: true,
-        timeout: defaultTimeout,
-        cancel: cancel,
+      final events = sdkClient.createChatCompletionStream(
+        request: sdk.CreateChatCompletionRequest(
+          model: sdk.ChatCompletionModel.modelId(request.model),
+          messages: openAiChatMessages(request),
+          temperature: request.temperature,
+          maxTokens: request.maxOutputTokens,
+          tools: openAiChatTools(request),
+        ),
       );
-      await for (final raw in chunks) {
+      await for (final event in openAiChatStreamEvents(
+        events,
+        providerId: id,
+      )) {
         cancel.throwIfCancelled();
-        if (raw is Map) {
-          final err = raw['error'];
-          if (err is Map) {
-            final status = raw['status'] as int?;
-            final msg = err['message']?.toString() ?? 'OpenAI error';
-            throw AdapterHttp.fromStatus(
-              status ?? 500,
-              providerId: id,
-              message: msg,
-            );
-          }
-          if (raw['status'] is int && (raw['status'] as int) >= 400) {
-            throw AdapterHttp.fromStatus(
-              raw['status'] as int,
-              providerId: id,
-              message: raw['message']?.toString(),
-            );
-          }
-          final usage = raw['usage'];
-          if (usage is Map) {
-            yield AIUsageEvent(
-              TokenUsage(
-                inputTokens: usage['prompt_tokens'] as int?,
-                outputTokens: usage['completion_tokens'] as int?,
-                totalTokens: usage['total_tokens'] as int?,
-              ),
-            );
-          }
-          final choices = raw['choices'];
-          if (choices is List && choices.isNotEmpty) {
-            final choice = choices.first as Map;
-            final delta = choice['delta'] as Map? ?? choice['message'] as Map?;
-            if (delta != null) {
-              final content = delta['content'];
-              if (content is String && content.isNotEmpty) {
-                yield AITextDeltaEvent(content);
-              }
-              final tcs = delta['tool_calls'];
-              if (tcs is List) {
-                for (final tc in tcs) {
-                  if (tc is Map) {
-                    // streaming deltas may be partial; normalizer tolerates missing args
-                    final norm = _safeNormalize(
-                      Map<String, Object?>.from(tc),
-                      ToolCallNormalizer.fromOpenAi,
-                    );
-                    if (norm != null) yield AIToolCallEvent(norm);
-                  }
-                }
-              }
-              final fc = delta['function_call'];
-              if (fc is Map) {
-                final norm = _safeNormalize(<String, Object?>{
-                  'id': raw['id'] ?? 'call',
-                  'function': fc,
-                }, ToolCallNormalizer.fromOpenAi);
-                if (norm != null) yield AIToolCallEvent(norm);
-              }
-            }
-            final finish = choice['finish_reason'];
-            if (finish != null) {
-              yield AICompletedEvent(finishReason: finish.toString());
-            }
-          }
-        }
+        yield event;
       }
+    } on sdk.OpenAIClientException catch (e) {
+      throw _error(e);
     } on ProviderGatewayException {
       rethrow;
     } on CancelledException catch (e) {
       throw ProviderCancelledException(providerId: id, reason: e.reason);
     } catch (e) {
       throw normalizeTransportError(e, providerId: id);
+    } finally {
+      sdkClient.endSession();
     }
   }
 
-  AIToolCall? _safeNormalize(
-    Map<String, Object?> raw,
-    AIToolCall Function(Map<String, Object?>) fn,
-  ) {
-    try {
-      return fn(raw);
-    } catch (_) {
-      return null; // partial streaming delta; ignore until complete in real impl
-    }
+  Future<sdk.OpenAIClient> _client(CancellationToken cancel) async =>
+      openAiCompatibleClient(
+        providerId: id,
+        apiKey: await _credentials.requireApiKey(id),
+        baseUri: _baseUri,
+        transport: _transport,
+        cancel: cancel,
+        timeout: defaultTimeout,
+      );
+
+  ProviderGatewayException _error(sdk.OpenAIClientException e) {
+    final wrapped = unwrapGatewayError(e.body, providerId: id);
+    if (wrapped != null) return wrapped;
+    return AdapterHttp.fromStatus(
+      e.code ?? 500,
+      providerId: id,
+      message: e.message,
+    );
   }
 }

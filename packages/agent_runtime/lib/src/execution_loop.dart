@@ -241,6 +241,17 @@ class ExecutionLoop {
               );
               continue;
             }
+            // Preserve the assistant turn that requested these tools. OpenAI-
+            // compatible providers reject (or return empty for) a conversation
+            // where tool results appear without the preceding assistant tool
+            // calls, which surfaced as PROVIDER_STREAM_BROKEN.
+            history.add(
+              AIMessage(
+                role: AIMessageRole.assistant,
+                content: '',
+                toolCalls: calls,
+              ),
+            );
             var replanned = false;
             for (final call in calls) {
               checkCancellation();

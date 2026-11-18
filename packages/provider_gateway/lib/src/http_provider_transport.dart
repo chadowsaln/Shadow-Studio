@@ -31,11 +31,12 @@ class HttpClientProviderTransport implements ProviderTransport {
     required bool stream,
     required Duration timeout,
     required CancellationToken cancel,
+    String method = 'POST',
   }) async* {
     cancel.throwIfCancelled();
     final client = _newClient()..connectionTimeout = connectionTimeout;
     try {
-      final request = await client.openUrl('POST', uri).timeout(timeout);
+      final request = await client.openUrl(method, uri).timeout(timeout);
       headers.forEach(request.headers.set);
       if (body != null) {
         request.add(utf8.encode(body is String ? body : jsonEncode(body)));
@@ -46,7 +47,8 @@ class HttpClientProviderTransport implements ProviderTransport {
         final text = await _readAll(response).timeout(timeout);
         throw ProviderGatewayException(
           code: _codeForStatus(response.statusCode),
-          message: _shortMessage(text) ?? 'Provider returned ${response.statusCode}',
+          message:
+              _shortMessage(text) ?? 'Provider returned ${response.statusCode}',
           retryable: _isRetryableStatus(response.statusCode),
           statusCode: response.statusCode,
         );
@@ -155,11 +157,13 @@ class HttpClientProviderTransport implements ProviderTransport {
     }
   }
 
-  static Future<String> _readAll(HttpClientResponse response) =>
-      response.fold<StringBuffer>(
+  static Future<String> _readAll(HttpClientResponse response) => response
+      .fold<StringBuffer>(
         StringBuffer(),
-        (buffer, List<int> chunk) => buffer..write(utf8.decode(chunk, allowMalformed: true)),
-      ).then((buffer) => buffer.toString());
+        (buffer, List<int> chunk) =>
+            buffer..write(utf8.decode(chunk, allowMalformed: true)),
+      )
+      .then((buffer) => buffer.toString());
 
   static String? _shortMessage(String text) {
     final trimmed = text.trim();
@@ -210,6 +214,7 @@ class RetryingProviderTransport implements ProviderTransport {
     required bool stream,
     required Duration timeout,
     required CancellationToken cancel,
+    String method = 'POST',
   }) async* {
     for (var attempt = 1; attempt <= maxAttempts; attempt++) {
       cancel.throwIfCancelled();
@@ -222,6 +227,7 @@ class RetryingProviderTransport implements ProviderTransport {
           stream: stream,
           timeout: timeout,
           cancel: cancel,
+          method: method,
         )) {
           emitted = true;
           yield event;

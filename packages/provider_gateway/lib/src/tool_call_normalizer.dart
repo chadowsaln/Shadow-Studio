@@ -19,7 +19,12 @@ abstract final class ToolCallNormalizer {
         retryable: false,
       );
     }
-    return AIToolCall(id: id.isEmpty ? 'tool_call' : id, name: name, arguments: args, raw: raw);
+    return AIToolCall(
+      id: id.isEmpty ? 'tool_call' : id,
+      name: name,
+      arguments: args,
+      raw: raw,
+    );
   }
 
   /// Anthropic-style: {id, name, input:{...}} or content_block tool_use.
@@ -27,7 +32,9 @@ abstract final class ToolCallNormalizer {
     final id = (raw['id'] as String?) ?? 'tool_call';
     final name = (raw['name'] as String?) ?? '';
     final input = raw['input'];
-    final args = input is Map ? Map<String, Object?>.from(input) : _parseArgs(input);
+    final args = input is Map
+        ? Map<String, Object?>.from(input)
+        : _parseArgs(input);
     if (name.isEmpty) {
       throw const ProviderGatewayException(
         code: ShadowErrorCode.providerToolCallMalformed,
@@ -42,7 +49,9 @@ abstract final class ToolCallNormalizer {
   static AIToolCall fromGemini(Map<String, Object?> raw, {String? id}) {
     final name = (raw['name'] as String?) ?? '';
     final argsRaw = raw['args'] ?? raw['arguments'];
-    final args = argsRaw is Map ? Map<String, Object?>.from(argsRaw) : _parseArgs(argsRaw);
+    final args = argsRaw is Map
+        ? Map<String, Object?>.from(argsRaw)
+        : _parseArgs(argsRaw);
     if (name.isEmpty) {
       throw const ProviderGatewayException(
         code: ShadowErrorCode.providerToolCallMalformed,
@@ -50,7 +59,47 @@ abstract final class ToolCallNormalizer {
         retryable: false,
       );
     }
-    return AIToolCall(id: id ?? 'tool_call_${name.hashCode}', name: name, arguments: args, raw: raw);
+    return AIToolCall(
+      id: id ?? 'tool_call_${name.hashCode}',
+      name: name,
+      arguments: args,
+      raw: raw,
+    );
+  }
+
+  /// Parses a fully assembled streaming argument payload.
+  ///
+  /// Streaming providers deliver tool arguments as string fragments. Once those
+  /// fragments are joined the payload must be one complete JSON object; anything
+  /// else is a malformed call, so it fails loudly instead of handing the agent a
+  /// call it cannot execute.
+  static Map<String, Object?> parseCompleteArguments(
+    String raw, {
+    required String toolName,
+    String? providerId,
+  }) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return const <String, Object?>{};
+    final Object? decoded;
+    try {
+      decoded = jsonDecode(trimmed);
+    } on FormatException {
+      throw ProviderGatewayException(
+        code: ShadowErrorCode.providerToolCallMalformed,
+        message: 'Arguments for tool "$toolName" are not valid JSON',
+        retryable: false,
+        providerId: providerId,
+      );
+    }
+    if (decoded is! Map) {
+      throw ProviderGatewayException(
+        code: ShadowErrorCode.providerToolCallMalformed,
+        message: 'Arguments for tool "$toolName" are not a JSON object',
+        retryable: false,
+        providerId: providerId,
+      );
+    }
+    return Map<String, Object?>.from(decoded);
   }
 
   static Map<String, Object?> _parseArgs(Object? value) {

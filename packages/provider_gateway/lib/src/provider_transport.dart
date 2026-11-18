@@ -8,6 +8,10 @@ import 'provider_exception.dart';
 /// Adapters must not be wired to AgentController; they implement [AIProvider].
 abstract interface class ProviderTransport {
   /// Returns a stream of decoded provider-native events/chunks (maps/strings) or raw lines.
+  ///
+  /// [method] carries the HTTP verb the caller needs (`POST` for generation,
+  /// `GET` for model catalogs). It defaults to `POST`, which every provider
+  /// generation endpoint uses, so existing transports keep working unchanged.
   Stream<Object?> send({
     required Uri uri,
     required Map<String, String> headers,
@@ -15,6 +19,7 @@ abstract interface class ProviderTransport {
     required bool stream,
     required Duration timeout,
     required CancellationToken cancel,
+    String method = 'POST',
   });
 }
 
@@ -30,9 +35,19 @@ class MockProviderTransport implements ProviderTransport {
     required bool stream,
     required Duration timeout,
     required CancellationToken cancel,
-  })? handler;
+  })?
+  handler;
 
-  final List<({Uri uri, Map<String, String> headers, Object? body, bool stream})> requests = [];
+  final List<
+    ({
+      String method,
+      Uri uri,
+      Map<String, String> headers,
+      Object? body,
+      bool stream,
+    })
+  >
+  requests = [];
 
   @override
   Stream<Object?> send({
@@ -42,8 +57,15 @@ class MockProviderTransport implements ProviderTransport {
     required bool stream,
     required Duration timeout,
     required CancellationToken cancel,
+    String method = 'POST',
   }) async* {
-    requests.add((uri: uri, headers: Map.of(headers), body: body, stream: stream));
+    requests.add((
+      method: method,
+      uri: uri,
+      headers: Map.of(headers),
+      body: body,
+      stream: stream,
+    ));
     cancel.throwIfCancelled();
     final h = handler;
     if (h == null) return;
@@ -64,7 +86,11 @@ class MockProviderTransport implements ProviderTransport {
   }
 }
 
-ProviderGatewayException normalizeTransportError(Object error, {String? providerId, int? statusCode}) {
+ProviderGatewayException normalizeTransportError(
+  Object error, {
+  String? providerId,
+  int? statusCode,
+}) {
   if (error is ProviderGatewayException) return error;
   if (error is TimeoutException) {
     return ProviderGatewayException(
@@ -75,7 +101,10 @@ ProviderGatewayException normalizeTransportError(Object error, {String? provider
     );
   }
   if (error is CancelledException) {
-    return ProviderCancelledException(providerId: providerId, reason: error.reason);
+    return ProviderCancelledException(
+      providerId: providerId,
+      reason: error.reason,
+    );
   }
   return ProviderGatewayException(
     code: ShadowErrorCode.providerStreamBroken,

@@ -64,4 +64,79 @@ void main() {
       expect(transport.requests.last.uri.queryParameters['alt'], 'sse');
     },
   );
+
+  test('OpenRouter loads its live model catalog with the saved key', () async {
+    final creds = InMemoryCredentialStore();
+    await creds.saveApiKey(providerId: 'openrouter', apiKey: 'test-key');
+    final transport = MockProviderTransport(
+      handler:
+          ({
+            required uri,
+            required headers,
+            required body,
+            required stream,
+            required timeout,
+            required cancel,
+          }) {
+            expect(uri.path, '/api/v1/models');
+            expect(headers['Authorization'], 'Bearer test-key');
+            return Stream<Object?>.value(<String, Object?>{
+              'data': <Object?>[
+                <String, Object?>{
+                  'id': 'google/gemini-2.5-pro',
+                  'name': 'Gemini 2.5 Pro',
+                  'context_length': 1000000,
+                },
+                <String, Object?>{'id': 'openai/gpt-4.1', 'name': 'GPT-4.1'},
+              ],
+            });
+          },
+    );
+    final models = await OpenRouterAdapter(
+      transport: transport,
+      credentialStore: creds,
+      baseUri: Uri.parse('https://openrouter.ai/api/v1'),
+    ).getModels(cancel: CancellationToken());
+    expect(models.map((m) => m.id), [
+      'google/gemini-2.5-pro',
+      'openai/gpt-4.1',
+    ]);
+  });
+
+  test('OpenRouter accepts a bare host as base URL and adds api/v1', () async {
+    final creds = InMemoryCredentialStore();
+    await creds.saveApiKey(providerId: 'openrouter', apiKey: 'test-key');
+    final transport = MockProviderTransport(
+      handler:
+          ({
+            required uri,
+            required headers,
+            required body,
+            required stream,
+            required timeout,
+            required cancel,
+          }) {
+            expect(uri.path, '/api/v1/models');
+            return Stream<Object?>.value(<String, Object?>{
+              'data': <Object?>[
+                <String, Object?>{'id': 'openai/gpt-4.1', 'name': 'GPT-4.1'},
+                <String, Object?>{
+                  'id': 'google/gemini-2.5-pro',
+                  'name': 'Gemini 2.5 Pro',
+                },
+                <String, Object?>{
+                  'id': 'anthropic/claude-sonnet-4',
+                  'name': 'Claude Sonnet 4',
+                },
+              ],
+            });
+          },
+    );
+    final models = await OpenRouterAdapter(
+      transport: transport,
+      credentialStore: creds,
+      baseUri: Uri.parse('https://openrouter.ai'),
+    ).getModels(cancel: CancellationToken());
+    expect(models, hasLength(3));
+  });
 }

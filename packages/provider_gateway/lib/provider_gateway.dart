@@ -9,6 +9,7 @@ export 'src/provider_exception.dart';
 export 'src/provider_router.dart';
 export 'src/provider_transport.dart';
 export 'src/http_provider_transport.dart';
+export 'src/transport_http_client.dart';
 export 'src/tool_call_normalizer.dart';
 export 'src/adapters/openai_adapter.dart';
 export 'src/adapters/gemini_adapter.dart';

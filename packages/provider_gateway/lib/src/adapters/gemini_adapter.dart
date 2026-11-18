@@ -1,20 +1,24 @@
-import 'dart:async';
-
+import 'package:google_generative_ai/google_generative_ai.dart' as gg;
 import 'package:shadow_contracts/shadow_contracts.dart';
 
 import '../credential_store.dart';
+import '../http_provider_transport.dart';
 import '../provider_exception.dart';
 import '../provider_transport.dart';
-import '../tool_call_normalizer.dart';
-import 'adapter_utils.dart';
+import '../transport_http_client.dart';
 
+/// Google Gemini provider backed by Google's `google_generative_ai` SDK.
+///
+/// The SDK owns content/part schemas and SSE decoding. Its constructor hard
+/// codes the public API host, so the gateway transport bridge rewrites the SDK's
+/// request URI onto the configured [baseUri] before it leaves the process.
 class GeminiAdapter implements AIProvider {
   GeminiAdapter({
     ProviderTransport? transport,
     CredentialStore? credentialStore,
     Uri? baseUri,
     this.defaultTimeout = const Duration(seconds: 60),
-  }) : _transport = transport ?? MockProviderTransport(),
+  }) : _transport = transport ?? HttpClientProviderTransport(),
        _credentials = ProviderCredentialResolver(
          credentialStore ?? InMemoryCredentialStore(),
        ),
@@ -23,6 +27,10 @@ class GeminiAdapter implements AIProvider {
            Uri.parse('https://generativelanguage.googleapis.com/v1beta');
 
   static const provider = 'gemini';
+
+  /// Path prefix the SDK adds before the model segment.
+  static const _sdkBasePath = '/v1beta';
+
   final ProviderTransport _transport;
   final ProviderCredentialResolver _credentials;
   final Uri _baseUri;
@@ -81,159 +89,245 @@ class GeminiAdapter implements AIProvider {
     required CancellationToken cancel,
   }) async* {
     final key = await _credentials.requireApiKey(id);
-    final uri = resolveProviderEndpoint(
-      _baseUri,
-      'models/${request.model}:streamGenerateContent',
-    ).replace(queryParameters: {'key': key, 'alt': 'sse'});
-    final body = _body(request);
-    final headers = <String, String>{'Content-Type': 'application/json'};
-    try {
-      final chunks = _transport.send(
-        uri: uri,
-        headers: headers,
-        body: body,
-        stream: true,
-        timeout: defaultTimeout,
+    final system = request.messages
+        .where((message) => message.role == AIMessageRole.system)
+        .map((message) => message.content ?? '')
+        .where((value) => value.isNotEmpty)
+        .join('\n');
+    final model = gg.GenerativeModel(
+      model: request.model,
+      apiKey: key,
+      httpClient: TransportHttpClient(
+        transport: _transport,
         cancel: cancel,
-      );
-      await for (final raw in chunks) {
+        timeout: defaultTimeout,
+        providerId: id,
+        baseUri: _baseUri,
+        sdkBasePath: _sdkBasePath,
+      ),
+      generationConfig: gg.GenerationConfig(
+        temperature: request.temperature,
+        maxOutputTokens: request.maxOutputTokens,
+      ),
+      tools: request.tools.isEmpty
+          ? null
+          : [
+              gg.Tool(
+                functionDeclarations: [
+                  for (final tool in request.tools)
+                    gg.FunctionDeclaration(
+                      tool.name,
+                      tool.description,
+                      _schema(tool.inputSchema),
+                    ),
+                ],
+              ),
+            ],
+      systemInstruction: system.isEmpty ? null : gg.Content.system(system),
+    );
+    try {
+      final responses = model.generateContentStream(_contents(request));
+      // Gemini may report one function call over several chunks (name first,
+      // arguments later), so calls are merged across chunks and emitted once,
+      // complete, when the candidate finishes or the stream ends.
+      final calls = <String, _PendingFunctionCall>{};
+      List<AIStreamEvent> drainCalls() {
+        final events = <AIStreamEvent>[
+          for (final call in calls.values) AIToolCallEvent(call.toCall()),
+        ];
+        calls.clear();
+        return events;
+      }
+
+      await for (final response in responses) {
         cancel.throwIfCancelled();
-        if (raw is! Map) continue;
-        if (raw['status'] is int && (raw['status'] as int) >= 400) {
-          throw AdapterHttp.fromStatus(
-            raw['status'] as int,
-            providerId: id,
-            message: raw['message']?.toString(),
-          );
-        }
-        final err = raw['error'];
-        if (err is Map) {
-          throw ProviderGatewayException(
-            code: ShadowErrorCode.providerStreamBroken,
-            message: err['message']?.toString() ?? 'Gemini error',
-            retryable: false,
-            providerId: id,
-          );
-        }
-        final usage = raw['usageMetadata'];
-        if (usage is Map) {
+        final usage = response.usageMetadata;
+        if (usage != null) {
           yield AIUsageEvent(
             TokenUsage(
-              inputTokens: usage['promptTokenCount'] as int?,
-              outputTokens: usage['candidatesTokenCount'] as int?,
-              totalTokens: usage['totalTokenCount'] as int?,
+              inputTokens: usage.promptTokenCount,
+              outputTokens: usage.candidatesTokenCount,
+              totalTokens: usage.totalTokenCount,
             ),
           );
         }
-        final candidates = raw['candidates'];
-        if (candidates is List && candidates.isNotEmpty) {
-          final cand = candidates.first as Map;
-          final content = cand['content'];
-          if (content is Map) {
-            final parts = content['parts'];
-            if (parts is List) {
-              for (final part in parts) {
-                if (part is! Map) continue;
-                if (part['text'] is String)
-                  yield AITextDeltaEvent(part['text'] as String);
-                final fc = part['functionCall'];
-                if (fc is Map) {
-                  yield AIToolCallEvent(
-                    ToolCallNormalizer.fromGemini(
-                      Map<String, Object?>.from(fc),
-                    ),
-                  );
-                }
-              }
+        for (final candidate in response.candidates) {
+          // Two calls to the same tool in one turn stay distinct by their
+          // occurrence order within the chunk, while the first occurrence keeps
+          // receiving later fragments of the same call.
+          final occurrences = <String, int>{};
+          for (final part in candidate.content.parts) {
+            switch (part) {
+              case gg.TextPart(:final text) when text.isNotEmpty:
+                yield AITextDeltaEvent(text);
+              case gg.FunctionCall(:final name, :final args):
+                final occurrence = occurrences.update(
+                  name,
+                  (value) => value + 1,
+                  ifAbsent: () => 0,
+                );
+                calls
+                    .putIfAbsent(
+                      '$name#$occurrence',
+                      () => _PendingFunctionCall(name),
+                    )
+                    .merge(args);
+              default:
+                break;
             }
           }
-          final finish = cand['finishReason'];
-          if (finish != null)
-            yield AICompletedEvent(finishReason: finish.toString());
+          final finish = candidate.finishReason;
+          if (finish != null) {
+            for (final event in drainCalls()) {
+              yield event;
+            }
+            yield AICompletedEvent(finishReason: _geminiFinishReason(finish));
+          }
         }
+      }
+      for (final event in drainCalls()) {
+        yield event;
       }
     } on ProviderGatewayException {
       rethrow;
     } on CancelledException catch (e) {
       throw ProviderCancelledException(providerId: id, reason: e.reason);
+    } on gg.GenerativeAISdkException catch (e) {
+      throw ProviderGatewayException(
+        code: ShadowErrorCode.providerStreamBroken,
+        message: 'Malformed Gemini response: ${e.message}',
+        retryable: false,
+        providerId: id,
+      );
+    } on gg.GenerativeAIException catch (e) {
+      throw ProviderGatewayException(
+        code: ShadowErrorCode.providerStreamBroken,
+        message: e.message,
+        retryable: false,
+        providerId: id,
+      );
     } catch (e) {
       throw normalizeTransportError(e, providerId: id);
     }
   }
 
-  Map<String, Object?> _body(AIRequest request) {
-    final contents = <Map<String, Object?>>[];
-    String? system;
-    for (final m in request.messages) {
-      if (m.role == AIMessageRole.system) {
-        system = (system == null)
-            ? (m.content ?? '')
-            : '$system\n${m.content ?? ''}';
-        continue;
+  /// Maps the SDK's finish-reason enum onto Gemini's wire spelling.
+  ///
+  /// `finishReason` carries what the provider sent (`MAX_TOKENS`), never the SDK's
+  /// Dart enum name (`maxTokens`). Exhaustive on purpose so a new SDK value is
+  /// mapped rather than leaked into the contract.
+  static String _geminiFinishReason(gg.FinishReason reason) => switch (reason) {
+    gg.FinishReason.unspecified => 'FINISH_REASON_UNSPECIFIED',
+    gg.FinishReason.stop => 'STOP',
+    gg.FinishReason.maxTokens => 'MAX_TOKENS',
+    gg.FinishReason.safety => 'SAFETY',
+    gg.FinishReason.recitation => 'RECITATION',
+    gg.FinishReason.other => 'OTHER',
+  };
+
+  /// Gemini has no tool-call ids, so the normalizer derives a stable one from
+  /// the function name exactly as the previous raw implementation did.
+  static List<gg.Content> _contents(AIRequest request) {
+    final out = <gg.Content>[];
+    for (final message in request.messages) {
+      switch (message.role) {
+        case AIMessageRole.system:
+          continue; // carried by the model's systemInstruction
+        case AIMessageRole.tool:
+          out.add(
+            gg.Content.functionResponses([
+              gg.FunctionResponse(message.name ?? 'tool', {
+                'content': message.content ?? '',
+                'tool_call_id': message.toolCallId,
+              }),
+            ]),
+          );
+        case AIMessageRole.assistant:
+          final parts = <gg.Part>[
+            if ((message.content ?? '').isNotEmpty)
+              gg.TextPart(message.content!),
+            for (final call in message.toolCalls)
+              gg.FunctionCall(call.name, call.arguments),
+          ];
+          out.add(gg.Content.model(parts.isEmpty ? [gg.TextPart('')] : parts));
+        case AIMessageRole.user:
+          out.add(gg.Content('user', [gg.TextPart(message.content ?? '')]));
       }
-      if (m.role == AIMessageRole.tool) {
-        contents.add({
-          'role': 'user',
-          'parts': [
-            {
-              'functionResponse': {
-                'name': m.name ?? 'tool',
-                'response': {
-                  'content': m.content ?? '',
-                  'tool_call_id': m.toolCallId,
-                },
-              },
-            },
-          ],
-        });
-        continue;
-      }
-      final role = m.role == AIMessageRole.assistant ? 'model' : 'user';
-      final parts = <Map<String, Object?>>[];
-      if (m.content != null && m.content!.isNotEmpty)
-        parts.add({'text': m.content});
-      for (final tc in m.toolCalls) {
-        parts.add({
-          'functionCall': {'name': tc.name, 'args': tc.arguments},
-        });
-      }
-      contents.add({
-        'role': role,
-        'parts': parts.isEmpty
-            ? [
-                {'text': ''},
-              ]
-            : parts,
-      });
     }
-    final body = <String, Object?>{
-      'contents': contents,
-      'generationConfig': {
-        'temperature': request.temperature,
-        'maxOutputTokens': request.maxOutputTokens,
-      },
-    };
-    if (system != null) {
-      body['systemInstruction'] = {
-        'parts': [
-          {'text': system},
-        ],
-      };
-    }
-    if (request.tools.isNotEmpty) {
-      body['tools'] = [
-        {
-          'functionDeclarations': [
-            for (final t in request.tools)
-              {
-                'name': t.name,
-                'description': t.description,
-                'parameters': t.inputSchema,
-              },
-          ],
-        },
-      ];
-    }
-    return body;
+    return out;
   }
+
+  /// Projects the gateway's closed JSON-schema subset onto the SDK's [gg.Schema].
+  ///
+  /// Keywords the SDK cannot express (for example `additionalProperties` or
+  /// `oneOf`) are dropped; the gateway contract only promises the subset mapped
+  /// here, and Gemini rejects the rest anyway.
+  static gg.Schema? _schema(Map<String, Object?>? json) {
+    if (json == null || json.isEmpty) return null;
+    final properties = json['properties'];
+    final items = json['items'];
+    final type = _schemaType(
+      json['type'],
+      properties: properties,
+      items: items,
+    );
+    return gg.Schema(
+      type,
+      description: json['description'] as String?,
+      format: json['format'] as String?,
+      nullable: json['nullable'] as bool?,
+      enumValues: switch (json['enum']) {
+        final List<Object?> values => [for (final value in values) '$value'],
+        _ => null,
+      },
+      items: items is Map ? _schema(items.cast<String, Object?>()) : null,
+      properties: properties is Map
+          ? {
+              for (final entry in properties.entries)
+                '${entry.key}': _schema(
+                  entry.value is Map
+                      ? (entry.value as Map).cast<String, Object?>()
+                      : const <String, Object?>{},
+                )!,
+            }
+          : null,
+      requiredProperties: switch (json['required']) {
+        final List<Object?> values => [for (final value in values) '$value'],
+        _ => null,
+      },
+    );
+  }
+
+  static gg.SchemaType _schemaType(
+    Object? type, {
+    Object? properties,
+    Object? items,
+  }) => switch ('${type ?? ''}'.toLowerCase()) {
+    'object' => gg.SchemaType.object,
+    'array' => gg.SchemaType.array,
+    'number' => gg.SchemaType.number,
+    'integer' => gg.SchemaType.integer,
+    'boolean' => gg.SchemaType.boolean,
+    'string' => gg.SchemaType.string,
+    _ when properties is Map => gg.SchemaType.object,
+    _ when items != null => gg.SchemaType.array,
+    _ => gg.SchemaType.string,
+  };
+}
+
+/// One function call whose arguments are still arriving across chunks.
+class _PendingFunctionCall {
+  _PendingFunctionCall(this.name);
+
+  final String name;
+  final Map<String, Object?> _arguments = <String, Object?>{};
+
+  void merge(Map<String, Object?> args) => _arguments.addAll(args);
+
+  AIToolCall toCall() => AIToolCall(
+    // Gemini has no tool-call ids, so the id stays a stable function of the name.
+    id: 'tool_call_${name.hashCode}',
+    name: name,
+    arguments: _arguments,
+  );
 }
