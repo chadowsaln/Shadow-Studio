@@ -262,11 +262,10 @@ class _AppShellState extends State<AppShell> {
                               // Preview Panel (55% height)
                               Expanded(
                                 flex: 55,
-                                child:
-                                    PreviewPanel(
-                                      controller: widget.controller,
-                                      frameService: _previewFrames,
-                                    ),
+                                child: PreviewPanel(
+                                  controller: widget.controller,
+                                  frameService: _previewFrames,
+                                ),
                               ),
                               Container(height: 1, color: colors.border),
 

@@ -26,7 +26,8 @@ class FfmpegMediaWorker implements MediaWorker {
 
   void _checkDisposed() {
     if (_isDisposed) {
-      throw MediaException.workerUnavailable('FfmpegMediaWorker has been disposed');
+      throw MediaException.workerUnavailable(
+          'FfmpegMediaWorker has been disposed');
     }
   }
 
@@ -36,14 +37,17 @@ class FfmpegMediaWorker implements MediaWorker {
     try {
       final probeRes = await Process.run(ffprobeBinary, ['-version']);
       if (probeRes.exitCode != 0) {
-        throw MediaException.workerUnavailable('ffprobe check failed with code ${probeRes.exitCode}');
+        throw MediaException.workerUnavailable(
+            'ffprobe check failed with code ${probeRes.exitCode}');
       }
       final ffmpegRes = await Process.run(ffmpegBinary, ['-version']);
       if (ffmpegRes.exitCode != 0) {
-        throw MediaException.workerUnavailable('ffmpeg check failed with code ${ffmpegRes.exitCode}');
+        throw MediaException.workerUnavailable(
+            'ffmpeg check failed with code ${ffmpegRes.exitCode}');
       }
     } on ProcessException catch (e) {
-      throw MediaException.workerUnavailable('FFmpeg binaries missing or unexecutable: ${e.message}');
+      throw MediaException.workerUnavailable(
+          'FFmpeg binaries missing or unexecutable: ${e.message}');
     }
   }
 
@@ -70,7 +74,8 @@ class FfmpegMediaWorker implements MediaWorker {
         ],
       );
     } on ProcessException catch (e) {
-      throw MediaException.workerUnavailable('Failed to invoke ffprobe: ${e.message}');
+      throw MediaException.workerUnavailable(
+          'Failed to invoke ffprobe: ${e.message}');
     }
 
     if (result.exitCode != 0) {
@@ -88,7 +93,8 @@ class FfmpegMediaWorker implements MediaWorker {
     try {
       parsed = json.decode(result.stdout.toString()) as Map<String, dynamic>;
     } catch (e) {
-      throw MediaException.corrupt('Invalid JSON returned by ffprobe: $e', path: filePath);
+      throw MediaException.corrupt('Invalid JSON returned by ffprobe: $e',
+          path: filePath);
     }
 
     final format = parsed['format'] as Map<String, dynamic>? ?? {};
@@ -105,7 +111,8 @@ class FfmpegMediaWorker implements MediaWorker {
 
       // Stream duration calculation
       int streamTicks = 0;
-      if (streamMap.containsKey('duration_ts') && streamMap.containsKey('time_base')) {
+      if (streamMap.containsKey('duration_ts') &&
+          streamMap.containsKey('time_base')) {
         final durationTs = int.tryParse(streamMap['duration_ts'].toString());
         final timeBaseStr = streamMap['time_base'].toString();
         final parts = timeBaseStr.split('/');
@@ -177,7 +184,8 @@ class FfmpegMediaWorker implements MediaWorker {
           ),
         );
       } else if (codecType == 'audio') {
-        final sampleRate = int.tryParse(streamMap['sample_rate']?.toString() ?? '') ?? 48000;
+        final sampleRate =
+            int.tryParse(streamMap['sample_rate']?.toString() ?? '') ?? 48000;
         final channels = (streamMap['channels'] as int?) ?? 2;
         audioStreams.add(
           AudioStreamInfo(
@@ -205,15 +213,18 @@ class FfmpegMediaWorker implements MediaWorker {
     int totalDurationTicks = formatTicks;
     if (totalDurationTicks <= 0) {
       for (final v in videoStreams) {
-        if (v.durationTicks > totalDurationTicks) totalDurationTicks = v.durationTicks;
+        if (v.durationTicks > totalDurationTicks)
+          totalDurationTicks = v.durationTicks;
       }
       for (final a in audioStreams) {
-        if (a.durationTicks > totalDurationTicks) totalDurationTicks = a.durationTicks;
+        if (a.durationTicks > totalDurationTicks)
+          totalDurationTicks = a.durationTicks;
       }
     }
 
     final container = (format['format_name'] as String?) ?? 'unknown';
-    final fileSizeBytes = int.tryParse(format['size']?.toString() ?? '') ?? await file.length();
+    final fileSizeBytes =
+        int.tryParse(format['size']?.toString() ?? '') ?? await file.length();
     final bitRate = int.tryParse(format['bit_rate']?.toString() ?? '');
 
     return MediaProbeResult(
@@ -280,12 +291,14 @@ class FfmpegMediaWorker implements MediaWorker {
     try {
       result = await Process.run(ffmpegBinary, args);
     } on ProcessException catch (e) {
-      throw MediaException.workerUnavailable('Failed to invoke ffmpeg thumbnailer: ${e.message}');
+      throw MediaException.workerUnavailable(
+          'Failed to invoke ffmpeg thumbnailer: ${e.message}');
     }
 
     if (result.exitCode != 0) {
       final stderr = result.stderr.toString().trim();
-      throw MediaException.corrupt('Failed to generate thumbnail: $stderr', path: filePath);
+      throw MediaException.corrupt('Failed to generate thumbnail: $stderr',
+          path: filePath);
     }
 
     return destinationPath;
@@ -403,7 +416,8 @@ class FfmpegMediaWorker implements MediaWorker {
     try {
       result = await Process.run(ffmpegBinary, args);
     } on ProcessException catch (e) {
-      throw MediaException.workerUnavailable('Failed to invoke ffmpeg proxy encoder: ${e.message}');
+      throw MediaException.workerUnavailable(
+          'Failed to invoke ffmpeg proxy encoder: ${e.message}');
     }
 
     if (result.exitCode != 0) {
@@ -413,7 +427,8 @@ class FfmpegMediaWorker implements MediaWorker {
           await partFile.delete();
         } catch (_) {}
       }
-      throw MediaException.corrupt('Failed to generate proxy: $stderr', path: filePath);
+      throw MediaException.corrupt('Failed to generate proxy: $stderr',
+          path: filePath);
     }
 
     // Flush and atomic rename
@@ -453,7 +468,8 @@ class FfmpegMediaWorker implements MediaWorker {
     try {
       process = await Process.start(ffmpegBinary, args);
     } on ProcessException catch (e) {
-      throw MediaException.workerUnavailable('Failed to start ffmpeg waveform extraction: ${e.message}');
+      throw MediaException.workerUnavailable(
+          'Failed to start ffmpeg waveform extraction: ${e.message}');
     }
 
     final chunks = <List<int>>[];
@@ -466,8 +482,10 @@ class FfmpegMediaWorker implements MediaWorker {
     await Future.wait([stdoutFuture, stderrFuture]);
 
     if (exitCode != 0) {
-      final stderr = utf8.decode(stderrChunks.expand((c) => c).toList(), allowMalformed: true);
-      throw MediaException.corrupt('Waveform extraction failed: $stderr', path: filePath);
+      final stderr = utf8.decode(stderrChunks.expand((c) => c).toList(),
+          allowMalformed: true);
+      throw MediaException.corrupt('Waveform extraction failed: $stderr',
+          path: filePath);
     }
 
     // Total bytes read
@@ -489,8 +507,10 @@ class FfmpegMediaWorker implements MediaWorker {
     }
 
     final byteData = ByteData.sublistView(allBytes);
-    final samplesPerBucket = (sampleRate / samplesPerSecond).round().clamp(1, sampleRate);
-    final bucketCount = (totalSamples + samplesPerBucket - 1) ~/ samplesPerBucket;
+    final samplesPerBucket =
+        (sampleRate / samplesPerSecond).round().clamp(1, sampleRate);
+    final bucketCount =
+        (totalSamples + samplesPerBucket - 1) ~/ samplesPerBucket;
 
     final peaks = List<double>.filled(bucketCount, 0.0);
     final minPeaks = List<double>.filled(bucketCount, 0.0);
@@ -498,7 +518,9 @@ class FfmpegMediaWorker implements MediaWorker {
 
     for (int b = 0; b < bucketCount; b++) {
       final start = b * samplesPerBucket;
-      final end = (start + samplesPerBucket <= totalSamples) ? start + samplesPerBucket : totalSamples;
+      final end = (start + samplesPerBucket <= totalSamples)
+          ? start + samplesPerBucket
+          : totalSamples;
       int maxAmp = 0;
       int minSample = 0;
       int maxSample = 0;

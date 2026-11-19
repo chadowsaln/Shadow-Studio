@@ -42,10 +42,12 @@ class FakeMediaWorker implements MediaWorker {
 
   void _checkDisposedOrCrashed() {
     if (isDisposed || shouldBeUnavailable) {
-      throw MediaException.workerUnavailable('FakeMediaWorker is disposed or offline');
+      throw MediaException.workerUnavailable(
+          'FakeMediaWorker is disposed or offline');
     }
     if (shouldCrashEngine) {
-      throw MediaException.engineCrash('Simulated worker process death', exitCode: 139);
+      throw MediaException.engineCrash('Simulated worker process death',
+          exitCode: 139);
     }
   }
 
@@ -60,7 +62,8 @@ class FakeMediaWorker implements MediaWorker {
     }
 
     if (shouldReportUnsupported) {
-      throw MediaException.unsupported('Unsupported codec/container', path: filePath);
+      throw MediaException.unsupported('Unsupported codec/container',
+          path: filePath);
     }
     if (shouldReportCorrupt) {
       throw MediaException.corrupt('Corrupted header bytes', path: filePath);
@@ -140,7 +143,20 @@ class FakeMediaWorker implements MediaWorker {
     final destFile = File(destinationPath);
     destFile.parent.createSync(recursive: true);
     // Write synthetic minimal JPEG signature bytes
-    destFile.writeAsBytesSync([0xFF, 0xD8, 0xFF, 0xE0, 0x00, 0x10, 0x4A, 0x46, 0x49, 0x46, 0xFF, 0xD9]);
+    destFile.writeAsBytesSync([
+      0xFF,
+      0xD8,
+      0xFF,
+      0xE0,
+      0x00,
+      0x10,
+      0x4A,
+      0x46,
+      0x49,
+      0x46,
+      0xFF,
+      0xD9
+    ]);
     return destinationPath;
   }
 

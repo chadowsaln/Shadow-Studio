@@ -19,7 +19,8 @@ void main() {
     });
 
     test('probes file metadata with default mock data', () async {
-      final fakeFile = File('${tempDir.path}/clip.mp4')..writeAsStringSync('dummy');
+      final fakeFile = File('${tempDir.path}/clip.mp4')
+        ..writeAsStringSync('dummy');
       final probe = await worker.probe(fakeFile.path);
 
       expect(probe.hasVideo, isTrue);
@@ -33,15 +34,20 @@ void main() {
     });
 
     test('computes deterministic BLAKE3 hash', () async {
-      final fakeFile = File('${tempDir.path}/clip.mp4')..writeAsStringSync('hello');
+      final fakeFile = File('${tempDir.path}/clip.mp4')
+        ..writeAsStringSync('hello');
       final hash = await worker.computeBlake3(fakeFile.path);
 
-      expect(hash, equals('ea8f163db38682925e4491c5e58d4bb3506ef8c14eb78a86e908c5624a67200f'));
+      expect(
+          hash,
+          equals(
+              'ea8f163db38682925e4491c5e58d4bb3506ef8c14eb78a86e908c5624a67200f'));
       expect(worker.hashCalls, equals(1));
     });
 
     test('generates dummy thumbnail and atomic proxy', () async {
-      final fakeFile = File('${tempDir.path}/clip.mp4')..writeAsStringSync('dummy');
+      final fakeFile = File('${tempDir.path}/clip.mp4')
+        ..writeAsStringSync('dummy');
       final thumbPath = '${tempDir.path}/thumb.jpg';
       final proxyPath = '${tempDir.path}/proxy.mp4';
 
@@ -61,12 +67,15 @@ void main() {
 
       expect(resProxy, equals(proxyPath));
       expect(File(proxyPath).existsSync(), isTrue);
-      expect(File(proxyPath).readAsStringSync(), equals('SIMULATED_PROXY_VIDEO_DATA'));
+      expect(File(proxyPath).readAsStringSync(),
+          equals('SIMULATED_PROXY_VIDEO_DATA'));
     });
 
     test('generates normalized waveform samples', () async {
-      final fakeFile = File('${tempDir.path}/clip.mp4')..writeAsStringSync('dummy');
-      final waveform = await worker.generateWaveform(fakeFile.path, samplesPerSecond: 50);
+      final fakeFile = File('${tempDir.path}/clip.mp4')
+        ..writeAsStringSync('dummy');
+      final waveform =
+          await worker.generateWaveform(fakeFile.path, samplesPerSecond: 50);
 
       expect(waveform.samplesPerSecond, equals(50));
       expect(waveform.peaks.length, greaterThanOrEqualTo(10));
@@ -75,7 +84,8 @@ void main() {
       }
     });
 
-    test('enforces exact Spec §14.3 error taxonomy via fault injection', () async {
+    test('enforces exact Spec §14.3 error taxonomy via fault injection',
+        () async {
       final missingPath = '${tempDir.path}/missing.mp4';
 
       // 1. Missing file -> MEDIA_ASSET_MISSING (not retryable)
@@ -89,7 +99,8 @@ void main() {
         ),
       );
 
-      final dummyFile = File('${tempDir.path}/sample.mp4')..writeAsStringSync('sample');
+      final dummyFile = File('${tempDir.path}/sample.mp4')
+        ..writeAsStringSync('sample');
 
       // 2. Unsupported format -> MEDIA_UNSUPPORTED (not retryable)
       worker.shouldReportUnsupported = true;
@@ -161,8 +172,7 @@ void main() {
 
       expect(bytes, isNotEmpty);
       // PNG signature.
-      expect(bytes.take(8).toList(),
-          equals([137, 80, 78, 71, 13, 10, 26, 10]));
+      expect(bytes.take(8).toList(), equals([137, 80, 78, 71, 13, 10, 26, 10]));
       expect(worker.frameCalls, equals(1));
 
       worker.shouldReportCorrupt = true;

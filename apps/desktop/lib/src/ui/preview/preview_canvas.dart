@@ -114,15 +114,16 @@ class _PreviewCanvasState extends State<PreviewCanvas> {
           continue;
         }
         final assetId = clip.assetId;
-        final asset =
-            assetId == null ? null : widget.controller.mediaLibrary.registry.getById(assetId);
+        final asset = assetId == null
+            ? null
+            : widget.controller.mediaLibrary.registry.getById(assetId);
         if (asset == null) continue;
         if (asset.kind != MediaKind.video && asset.kind != MediaKind.image) {
           continue;
         }
         final offset = playhead - clip.timelineStartTicks;
-        var sourceTick = clip.sourceInTicks +
-            (offset * clip.speedNum) ~/ clip.speedDen;
+        var sourceTick =
+            clip.sourceInTicks + (offset * clip.speedNum) ~/ clip.speedDen;
         if (frameTicks > 0) {
           sourceTick -= sourceTick % frameTicks;
         }

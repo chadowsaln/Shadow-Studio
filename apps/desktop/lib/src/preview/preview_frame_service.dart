@@ -63,7 +63,9 @@ class PreviewFrameService {
     final future = _decode(sourcePath, sourceTick).then((image) {
       if (image != null) _store(key, image);
       return image;
-    }).whenComplete(() => _inFlight.remove(key));
+    }).whenComplete(() {
+      _inFlight.remove(key);
+    });
     _inFlight[key] = future;
     return future;
   }

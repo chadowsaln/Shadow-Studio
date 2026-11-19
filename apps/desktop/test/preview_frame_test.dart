@@ -68,12 +68,12 @@ void main() {
       late bool first;
       late bool second;
       await tester.runAsync(() async {
-        first = await service.frameFor(
-                sourcePath: assetPath, sourceTick: 33333) !=
-            null;
-        second = await service.frameFor(
-                sourcePath: assetPath, sourceTick: 33333) !=
-            null;
+        first =
+            await service.frameFor(sourcePath: assetPath, sourceTick: 33333) !=
+                null;
+        second =
+            await service.frameFor(sourcePath: assetPath, sourceTick: 33333) !=
+                null;
       });
 
       expect(first, isTrue);
@@ -116,7 +116,8 @@ void main() {
       service.dispose();
     });
 
-    testWidgets('returns null and caches nothing when the source is undecodable',
+    testWidgets(
+        'returns null and caches nothing when the source is undecodable',
         (tester) async {
       worker.shouldReportCorrupt = true;
       final service = PreviewFrameService(worker: worker);
