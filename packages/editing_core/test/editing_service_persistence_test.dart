@@ -42,7 +42,9 @@ void main() {
       } catch (_) {}
     });
 
-    test('save and openProject round-trip preserves exact document and revision', () async {
+    test(
+        'save and openProject round-trip preserves exact document and revision',
+        () async {
       final projectPath = '${tempDir.path}/integration.ssproj';
       final service = DefaultEditingService(initialDocument: doc);
 
@@ -56,7 +58,8 @@ void main() {
       );
 
       final outcome = await service.apply(
-        EditTransaction.single(AddClipCommand(trackId: doc.tracks[0].id, clip: clip)),
+        EditTransaction.single(
+            AddClipCommand(trackId: doc.tracks[0].id, clip: clip)),
         expectedRevision: 0,
       );
       expect(outcome.isSuccess, isTrue);
@@ -89,7 +92,8 @@ void main() {
       );
 
       final outcome2 = await newService.apply(
-        EditTransaction.single(AddClipCommand(trackId: doc.tracks[0].id, clip: clip2)),
+        EditTransaction.single(
+            AddClipCommand(trackId: doc.tracks[0].id, clip: clip2)),
         expectedRevision: 1,
       );
       expect(outcome2.isSuccess, isTrue);
@@ -104,9 +108,11 @@ void main() {
       expect(service.revision, equals(2));
     });
 
-    test('openProject on corrupt file throws ShadowError STORE_CORRUPT', () async {
+    test('openProject on corrupt file throws ShadowError STORE_CORRUPT',
+        () async {
       final projectPath = '${tempDir.path}/corrupt_test.ssproj';
-      File(projectPath).writeAsBytesSync([1, 2, 3, 4, 5, 6, 7, 8]); // invalid file
+      File(projectPath)
+          .writeAsBytesSync([1, 2, 3, 4, 5, 6, 7, 8]); // invalid file
 
       final service = DefaultEditingService(initialDocument: doc);
       expect(
@@ -118,6 +124,47 @@ void main() {
               .having((e) => e.retryable, 'retryable', isFalse),
         ),
       );
+    });
+
+    test('repeated save and reopen never duplicates edit history', () async {
+      final projectPath = '${tempDir.path}/history.ssproj';
+      final service = DefaultEditingService(initialDocument: doc);
+
+      for (var i = 0; i < 2; i++) {
+        final outcome = await service.apply(
+          EditTransaction.single(
+            AddClipCommand(
+              trackId: doc.tracks[0].id,
+              clip: Clip.video(
+                id: UuidV7.generate(),
+                assetId: sampleAsset.id,
+                timelineStartTicks: i * 2000000,
+                durationTicks: 1000000,
+              ),
+            ),
+          ),
+          expectedRevision: service.revision,
+        );
+        expect(outcome.isSuccess, isTrue);
+      }
+      await service.saveTo(projectPath);
+
+      // Reopen and save three times; the op log must stay at two entries.
+      for (var round = 0; round < 3; round++) {
+        final reopened = DefaultEditingService(
+            initialDocument: ProjectDocument.createBlank(name: 'history'));
+        await reopened.openProject(projectPath);
+        expect(reopened.committedOps, hasLength(2),
+            reason: 'round $round must not replay previously saved ops');
+
+        final unique = reopened.committedOps
+            .map((op) => '${op.revision}|${op.batchId}|${op.opType}|'
+                '${op.payloadJson}|${op.createdAt}')
+            .toSet();
+        expect(unique, hasLength(2));
+
+        await reopened.save();
+      }
     });
   });
 }

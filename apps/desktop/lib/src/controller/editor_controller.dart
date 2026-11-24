@@ -3,7 +3,9 @@ import 'dart:io';
 
 import 'package:editing_core/editing_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:local_storage/local_storage.dart';
 import 'package:media_core/media_core.dart';
+import 'package:path/path.dart' as p;
 
 /// Active timeline interaction tool.
 enum ToolMode {
@@ -22,8 +24,12 @@ enum LayoutPreset {
 /// Central state manager orchestrating the desktop UI, timeline interactions,
 /// preview playback, media ingestion, and editing transactions.
 class EditorController extends ChangeNotifier {
-  final EditingService editingService;
   final MediaLibraryService mediaLibrary;
+
+  /// Rebuildable recent-project cache; null keeps the controller in-memory only.
+  final ProjectIndexDatabase? indexDatabase;
+
+  EditingService _editingService;
 
   // Timeline State
   int _playheadTicks = 0;
@@ -42,11 +48,21 @@ class EditorController extends ChangeNotifier {
   DateTime? _lastSaveTime;
   String? _statusMessage;
 
+  /// Revision captured by the last successful open/save.
+  int _savedRevision;
+
   EditorController({
-    required this.editingService,
+    required EditingService editingService,
     required this.mediaLibrary,
+    this.indexDatabase,
     String? initialProjectPath,
-  }) : _currentProjectPath = initialProjectPath;
+  })  : _editingService = editingService,
+        _currentProjectPath = initialProjectPath,
+        _savedRevision = editingService.revision;
+
+  /// The active editing service. Replaced by [newProject]; read it through the
+  /// getter rather than caching it, since project lifecycle methods swap it.
+  EditingService get editingService => _editingService;
 
   // Getters
   int get playheadTicks => _playheadTicks;
@@ -61,6 +77,13 @@ class EditorController extends ChangeNotifier {
   bool get isSaving => _isSaving;
   DateTime? get lastSaveTime => _lastSaveTime;
   String? get statusMessage => _statusMessage;
+
+  /// True when the document has changed since the last open/save.
+  bool get hasUnsavedChanges => _editingService.revision != _savedRevision;
+
+  /// Recent projects, newest first. Empty when no index database is attached.
+  List<ProjectIndexEntry> get recentProjects =>
+      indexDatabase?.getAll() ?? const <ProjectIndexEntry>[];
 
   ProjectDocument get document => editingService.currentDocument;
   int get revision => editingService.revision;
@@ -589,6 +612,9 @@ class EditorController extends ChangeNotifier {
   }
 
   /// Saves the current project state atomically to disk.
+  ///
+  /// Returns false when there is no path yet; call [saveProjectAs] from the UI
+  /// in that case.
   Future<bool> saveProject({String? path}) async {
     final savePath = path ?? _currentProjectPath;
     if (savePath == null) return false;
@@ -604,7 +630,9 @@ class EditorController extends ChangeNotifier {
       }
       _currentProjectPath = savePath;
       _lastSaveTime = DateTime.now();
+      _savedRevision = editingService.revision;
       _statusMessage = 'Project saved';
+      _recordRecentProject();
       return true;
     } catch (e) {
       _statusMessage = 'Save failed: $e';
@@ -612,6 +640,94 @@ class EditorController extends ChangeNotifier {
     } finally {
       _isSaving = false;
       notifyListeners();
+    }
+  }
+
+  /// Saves to [path], making it the project's new home ("Save As").
+  Future<bool> saveProjectAs(String path) => saveProject(path: path);
+
+  /// Loads the project file at [path] into this controller.
+  ///
+  /// Playhead and selection reset because they identify positions in the old
+  /// document. Returns false and keeps the current project on failure.
+  Future<bool> openProject(String path) async {
+    pause();
+    try {
+      await editingService.openProject(path);
+      _currentProjectPath = path;
+      _playheadTicks = 0;
+      _selectedClipId = null;
+      _selectedTrackId = null;
+      _savedRevision = editingService.revision;
+      _statusMessage = 'Opened ${p.basename(path)}';
+      _recordRecentProject();
+      notifyListeners();
+      return true;
+    } catch (e) {
+      _statusMessage = 'Open failed: $e';
+      notifyListeners();
+      return false;
+    }
+  }
+
+  /// Replaces the document with an empty, unsaved project.
+  ///
+  /// A fresh [DefaultEditingService] is created so undo/redo and the edit log
+  /// do not leak across projects.
+  void newProject({String name = 'Untitled'}) {
+    pause();
+    final previous = document;
+    final blank = ProjectDocument(
+      name: name,
+      profile: previous.profile,
+      timebase: previous.timebase,
+      tracks: [
+        Track(
+            id: 'track_v1',
+            kind: TrackKind.video,
+            position: 0,
+            name: 'V1 (Video)'),
+        Track(
+            id: 'track_a1',
+            kind: TrackKind.audio,
+            position: 1,
+            name: 'A1 (Audio)'),
+      ],
+      assets: const {},
+    );
+    _editingService = DefaultEditingService(initialDocument: blank);
+    _currentProjectPath = null;
+    _playheadTicks = 0;
+    _selectedClipId = null;
+    _selectedTrackId = null;
+    _savedRevision = 0;
+    _statusMessage = 'New project: $name';
+    notifyListeners();
+  }
+
+  /// Writes the current project into the recent-project index.
+  void _recordRecentProject() {
+    final db = indexDatabase;
+    final path = _currentProjectPath;
+    if (db == null || path == null) return;
+    try {
+      final now = DateTime.now().toUtc();
+      final existing = db.get(document.id);
+      db.upsert(
+        ProjectIndexEntry(
+          projectId: document.id,
+          name: document.name,
+          filePath: path,
+          revision: revision,
+          durationTicks: totalDurationTicks,
+          lastModifiedMs: now.millisecondsSinceEpoch,
+          createdAt: existing?.createdAt ?? now.toIso8601String(),
+          updatedAt: now.toIso8601String(),
+        ),
+      );
+    } catch (e) {
+      // The index is a rebuildable cache; never fail a save because of it.
+      debugPrint('EditorController: recent-project index update failed: $e');
     }
   }
 

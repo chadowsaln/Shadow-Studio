@@ -156,8 +156,9 @@ class AnthropicAdapter implements AIProvider {
               case sdk.TextBlockDelta(:final text):
                 if (text.isNotEmpty) yield AITextDeltaEvent(text);
               case sdk.InputJsonBlockDelta(:final partialJson):
-                if (partialJson != null)
+                if (partialJson != null) {
                   toolUses[index]?.json.write(partialJson);
+                }
               default:
                 break;
             }

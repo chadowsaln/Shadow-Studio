@@ -213,12 +213,14 @@ class FfmpegMediaWorker implements MediaWorker {
     int totalDurationTicks = formatTicks;
     if (totalDurationTicks <= 0) {
       for (final v in videoStreams) {
-        if (v.durationTicks > totalDurationTicks)
+        if (v.durationTicks > totalDurationTicks) {
           totalDurationTicks = v.durationTicks;
+        }
       }
       for (final a in audioStreams) {
-        if (a.durationTicks > totalDurationTicks)
+        if (a.durationTicks > totalDurationTicks) {
           totalDurationTicks = a.durationTicks;
+        }
       }
     }
 

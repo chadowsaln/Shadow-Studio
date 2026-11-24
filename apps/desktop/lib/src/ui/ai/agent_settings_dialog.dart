@@ -24,6 +24,8 @@ class _AgentSettingsDialogState extends State<AgentSettingsDialog> {
   bool _obscureKey = true;
   bool _savedKeyForSelected = false;
   bool _loadingModels = false;
+  bool _testing = false;
+  String? _testResult;
   List<String> _dynamicModels = const [];
   String? _error;
 
@@ -119,6 +121,56 @@ class _AgentSettingsDialogState extends State<AgentSettingsDialog> {
     }
   }
 
+  Future<void> _testConnection() async {
+    final model = _modelController.text.trim();
+    if (model.isEmpty) {
+      setState(() => _error = 'Model must not be empty');
+      return;
+    }
+    final key = _apiKeyController.text.trim();
+    if (key.isEmpty && !_savedKeyForSelected) {
+      setState(() => _error = 'Enter the API key to test it');
+      return;
+    }
+    final rawBase = _baseUriController.text.trim();
+    final baseUri = rawBase.isEmpty ? null : Uri.tryParse(rawBase);
+    if (rawBase.isNotEmpty && (baseUri == null || !baseUri.hasScheme)) {
+      setState(() => _error = 'Base URL must be an absolute URI');
+      return;
+    }
+
+    setState(() {
+      _testing = true;
+      _error = null;
+      _testResult = null;
+    });
+    try {
+      final effectiveKey = key.isNotEmpty
+          ? key
+          : await widget.session.settingsStore.readApiKey(_providerId);
+      if (effectiveKey == null || effectiveKey.isEmpty) {
+        throw StateError('No saved key to test');
+      }
+      final reply = await widget.session.testConnection(
+        providerId: _providerId,
+        model: model,
+        baseUri: baseUri,
+        apiKey: effectiveKey,
+      );
+      if (!mounted) return;
+      setState(() {
+        _testing = false;
+        _testResult = 'Connection OK — provider replied: $reply';
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _testing = false;
+        _error = 'Connection test failed: $error';
+      });
+    }
+  }
+
   void _selectProvider(String id) {
     final previousDefault = agentProviderFor(_providerId).defaultModel;
     final next = agentProviderFor(id);
@@ -162,133 +214,160 @@ class _AgentSettingsDialogState extends State<AgentSettingsDialog> {
       ),
       content: SizedBox(
         width: 460,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'The API key is stored encrypted on this device. It is never written to the project file or activity log.',
-              style: ShadowTypography.caption.copyWith(
-                color: colors.textSecondary,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'The API key is stored encrypted on this device. It is never written to the project file or activity log.',
+                style: ShadowTypography.caption.copyWith(
+                  color: colors.textSecondary,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            DropdownButtonFormField<String>(
-              initialValue: _providerId,
-              decoration: const InputDecoration(
-                labelText: 'Provider',
-                border: OutlineInputBorder(),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                initialValue: _providerId,
+                decoration: const InputDecoration(
+                  labelText: 'Provider',
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  for (final option in agentProviders)
+                    DropdownMenuItem(
+                      value: option.id,
+                      child: Text(option.label),
+                    ),
+                ],
+                onChanged: _saving
+                    ? null
+                    : (value) {
+                        if (value != null) _selectProvider(value);
+                      },
               ),
-              items: [
-                for (final option in agentProviders)
-                  DropdownMenuItem(
-                    value: option.id,
-                    child: Text(option.label),
+              const SizedBox(height: 12),
+              DropdownButtonFormField<String>(
+                key: ValueKey('model-menu-$_providerId-${modelItems.length}'),
+                initialValue: modelItems.contains(_modelController.text)
+                    ? _modelController.text
+                    : modelItems.first,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'Model',
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  for (final model in modelItems)
+                    DropdownMenuItem<String>(
+                      value: model,
+                      child: Text(model, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: _saving
+                    ? null
+                    : (selected) {
+                        if (selected == null) return;
+                        setState(() => _modelController.text = selected);
+                      },
+              ),
+              if (provider.models.isEmpty)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed:
+                        _saving || _loadingModels ? null : _refreshModels,
+                    icon: _loadingModels
+                        ? const SizedBox(
+                            width: 14,
+                            height: 14,
+                            child: CircularProgressIndicator(strokeWidth: 2))
+                        : const Icon(Icons.refresh),
+                    label: Text(_dynamicModels.isEmpty
+                        ? 'Load available models from provider'
+                        : 'Refresh model list (${_dynamicModels.length})'),
                   ),
-              ],
-              onChanged: _saving
-                  ? null
-                  : (value) {
-                      if (value != null) _selectProvider(value);
-                    },
-            ),
-            const SizedBox(height: 12),
-            DropdownButtonFormField<String>(
-              key: ValueKey('model-menu-$_providerId-${modelItems.length}'),
-              initialValue: modelItems.contains(_modelController.text)
-                  ? _modelController.text
-                  : modelItems.first,
-              isExpanded: true,
-              decoration: const InputDecoration(
-                labelText: 'Model',
-                border: OutlineInputBorder(),
-              ),
-              items: [
-                for (final model in modelItems)
-                  DropdownMenuItem<String>(
-                    value: model,
-                    child: Text(model, overflow: TextOverflow.ellipsis),
+                ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _apiKeyController,
+                enabled: !_saving,
+                obscureText: _obscureKey,
+                autocorrect: false,
+                enableSuggestions: false,
+                decoration: InputDecoration(
+                  labelText: 'API key',
+                  hintText: savedKey
+                      ? 'A key is saved — leave blank to keep it'
+                      : 'Paste the provider API key',
+                  border: const OutlineInputBorder(),
+                  suffixIcon: IconButton(
+                    tooltip: _obscureKey ? 'Show key' : 'Hide key',
+                    onPressed: () => setState(() => _obscureKey = !_obscureKey),
+                    icon: Icon(
+                      _obscureKey ? Icons.visibility : Icons.visibility_off,
+                      size: 18,
+                    ),
                   ),
-              ],
-              onChanged: _saving
-                  ? null
-                  : (selected) {
-                      if (selected == null) return;
-                      setState(() => _modelController.text = selected);
-                    },
-            ),
-            if (provider.models.isEmpty)
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _baseUriController,
+                enabled: !_saving,
+                decoration: InputDecoration(
+                  labelText: 'Base URL (optional)',
+                  hintText: provider.defaultBaseUri,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 12),
               Align(
                 alignment: Alignment.centerLeft,
-                child: TextButton.icon(
-                  onPressed: _saving || _loadingModels ? null : _refreshModels,
-                  icon: _loadingModels
+                child: OutlinedButton.icon(
+                  onPressed: _saving || _testing ? null : _testConnection,
+                  icon: _testing
                       ? const SizedBox(
                           width: 14,
                           height: 14,
                           child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Icon(Icons.refresh),
-                  label: Text(_dynamicModels.isEmpty
-                      ? 'Load available models from provider'
-                      : 'Refresh model list (${_dynamicModels.length})'),
-                ),
-              ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _apiKeyController,
-              enabled: !_saving,
-              obscureText: _obscureKey,
-              autocorrect: false,
-              enableSuggestions: false,
-              decoration: InputDecoration(
-                labelText: 'API key',
-                hintText: savedKey
-                    ? 'A key is saved — leave blank to keep it'
-                    : 'Paste the provider API key',
-                border: const OutlineInputBorder(),
-                suffixIcon: IconButton(
-                  tooltip: _obscureKey ? 'Show key' : 'Hide key',
-                  onPressed: () => setState(() => _obscureKey = !_obscureKey),
-                  icon: Icon(
-                    _obscureKey ? Icons.visibility : Icons.visibility_off,
-                    size: 18,
+                      : const Icon(Icons.network_check, size: 18),
+                  label: Text(
+                    _testing ? 'Testing connection…' : 'Test connection',
                   ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _baseUriController,
-              enabled: !_saving,
-              decoration: InputDecoration(
-                labelText: 'Base URL (optional)',
-                hintText: provider.defaultBaseUri,
-                border: const OutlineInputBorder(),
-              ),
-            ),
-            if (savedKey) ...[
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Icon(Icons.lock_outline, size: 14, color: colors.success),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Encrypted key available for ${provider.label}',
-                    style: ShadowTypography.caption.copyWith(
-                      color: colors.textSecondary,
+              if (_testResult != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _testResult!,
+                  style:
+                      ShadowTypography.caption.copyWith(color: colors.success),
+                ),
+              ],
+              if (savedKey) ...[
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Icon(Icons.lock_outline, size: 14, color: colors.success),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Encrypted key available for ${provider.label}',
+                      style: ShadowTypography.caption.copyWith(
+                        color: colors.textSecondary,
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _error!,
+                  style: ShadowTypography.body.copyWith(color: colors.danger),
+                ),
+              ],
             ],
-            if (_error != null) ...[
-              const SizedBox(height: 12),
-              Text(
-                _error!,
-                style: ShadowTypography.body.copyWith(color: colors.danger),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
       actions: [

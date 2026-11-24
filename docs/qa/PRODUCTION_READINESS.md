@@ -7,17 +7,17 @@
 
 ---
 
-## 0. Update — 2026-11-18 (later working tree)
+## 0. Update — 2026-11-24 (latest working tree)
 
-Two blockers in §8 are superseded by work that landed after this verification. The rest of this document remains the record of the 2026-11-17 run.
+The blockers in §8 are largely superseded by work that landed after this verification:
 
 | §8 blocker | Status now | Evidence |
 | --- | --- | --- |
 | 1. "Desktop export is fake" | **Superseded — wired** | `export_dialog.dart` builds a `RenderGraphDoc`, enqueues a `RenderQueue` job on `ProcessRenderBackend`, and streams real progress/cancel. `apps/desktop` depends on `render_pipeline`. |
-| 3. "AI product path wired but not live-verified" | **Still open** | Transport, retries, and in-band errors now have 61 gateway tests, but no live request with real credentials has been executed. |
-| 2. "Preview is fake" | **Still open** | `PreviewCanvas` shows a cached thumbnail or an icon/label, not the decoded frame at the playhead. |
+| 2. "Preview is fake" | **Superseded — wired** | `ad76ce8`: `PreviewFrameService` with real FFmpeg frame decoding (`image2pipe`), LRU cache, and fallback in `PreviewCanvas`. |
+| 3. "AI product path wired but not live-verified" | **Still open** | Transport, retries, and in-band errors have extensive gateway tests, but no live request with real credentials has been executed. |
 
-Desktop test count at this update: **61/61**, `flutter analyze` clean.
+Desktop test count at this update: **82/82**, `flutter analyze` clean.
 
 ---
 

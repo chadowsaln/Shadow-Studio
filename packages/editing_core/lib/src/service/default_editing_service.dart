@@ -383,8 +383,15 @@ class DefaultEditingService implements EditingService {
         updatedAt: now,
       );
 
-      await _storage.saveProjectFile(targetPath, projectData,
-          ops: _committedOps);
+      // A save rewrites the whole project file, so every known op is written
+      // again. Dedupe first: reopening a project loads its ops back into
+      // `_committedOps`, and a repeated or interrupted save must never append a
+      // second copy of the same history entry to the new file.
+      await _storage.saveProjectFile(
+        targetPath,
+        projectData,
+        ops: _dedupeOps(_committedOps),
+      );
       _projectFilePath = targetPath;
     } on StorageError catch (e) {
       throw ShadowError(
@@ -678,5 +685,29 @@ class DefaultEditingService implements EditingService {
       backgroundRgba: _currentDocument.backgroundRgba,
       tracks: resolvedTracks,
     );
+  }
+
+  /// Removes byte-identical duplicates from an op log while preserving order.
+  ///
+  /// Ops loaded from disk keep their `seq`; ops appended during this session do
+  /// not. Two records are the same entry only when every persisted field matches,
+  /// so distinct commands that share a revision and batch are still preserved.
+  static List<StoredEditOp> _dedupeOps(Iterable<StoredEditOp> ops) {
+    final seen = <String>{};
+    final unique = <StoredEditOp>[];
+    for (final op in ops) {
+      final key = [
+        op.projectId,
+        op.revision,
+        op.batchId,
+        op.opType,
+        op.payloadJson,
+        op.inverseJson,
+        op.origin,
+        op.createdAt,
+      ].join('\u0000');
+      if (seen.add(key)) unique.add(op);
+    }
+    return unique;
   }
 }

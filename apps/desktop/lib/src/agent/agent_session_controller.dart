@@ -11,6 +11,7 @@ import 'package:shadow_tool_system/tool_system.dart';
 
 import '../controller/editor_controller.dart';
 import 'agent_settings.dart';
+import 'desktop_project_lifecycle.dart';
 import 'desktop_tool_executor.dart';
 
 /// Lifecycle of the desktop AI session.
@@ -404,7 +405,21 @@ class AgentSessionController extends ChangeNotifier {
 
   ToolRegistry _buildToolRegistry() {
     final registry = ToolRegistry();
+    final lifecycle = DesktopProjectLifecycleService(editor);
+    const environment = LocalEnvironmentInfoService();
+    const mediaMetadata = FileSystemMediaMetadataService();
+
+    // Environment and project lifecycle.
+    registry.register(GetSystemInfoTool(environment));
+    registry.register(InspectCapabilitiesTool(environment));
     registry.register(const ListFilesTool());
+    registry.register(ScanMediaTool(mediaMetadata));
+    registry.register(GetMetadataTool(mediaMetadata));
+    registry.register(CreateProjectTool(lifecycle));
+    registry.register(OpenProjectTool(lifecycle));
+    registry.register(SaveProjectTool(lifecycle));
+
+    // Real media inspection and atomic timeline edits.
     registry.register(MediaProbeTool(worker: editor.mediaLibrary.worker));
     registry.register(MediaAnalysisTool(worker: editor.mediaLibrary.worker));
     registry.register(
@@ -413,43 +428,108 @@ class AgentSessionController extends ChangeNotifier {
     return registry;
   }
 
-  ProviderRouter _buildRouter(AgentSettings settings) {
+  /// Exposes the default registry for regression tests without starting a task.
+  @visibleForTesting
+  ToolRegistry buildToolRegistryForTest() => _buildToolRegistry();
+
+  ProviderRouter _buildRouter(
+    AgentSettings settings, {
+    CredentialStore? credentialStore,
+    EgressConsentService? egressConsent,
+    Duration? timeout,
+  }) {
+    final effectiveTimeout = timeout ?? providerTimeout;
+    final store = credentialStore ?? settingsStore.credentialStore;
     final transport = HttpClientProviderTransport(
-      connectionTimeout: providerTimeout,
+      connectionTimeout: effectiveTimeout,
     );
     final baseUri =
         settings.baseUri ?? Uri.parse(settings.provider.defaultBaseUri);
     final provider = switch (settings.providerId) {
       'anthropic' => AnthropicAdapter(
           transport: transport,
-          credentialStore: settingsStore.credentialStore,
+          credentialStore: store,
           baseUri: baseUri,
-          defaultTimeout: providerTimeout,
+          defaultTimeout: effectiveTimeout,
         ),
       'gemini' => GeminiAdapter(
           transport: transport,
-          credentialStore: settingsStore.credentialStore,
+          credentialStore: store,
           baseUri: baseUri,
-          defaultTimeout: providerTimeout,
+          defaultTimeout: effectiveTimeout,
         ),
       'openrouter' => OpenRouterAdapter(
           transport: transport,
-          credentialStore: settingsStore.credentialStore,
+          credentialStore: store,
           baseUri: baseUri,
-          defaultTimeout: providerTimeout,
+          defaultTimeout: effectiveTimeout,
         ),
       _ => OpenAIAdapter(
           transport: transport,
-          credentialStore: settingsStore.credentialStore,
+          credentialStore: store,
           baseUri: baseUri,
-          defaultTimeout: providerTimeout,
+          defaultTimeout: effectiveTimeout,
         ),
     };
     return ProviderRouter(
       providers: <AIProvider>[provider],
-      credentialStore: settingsStore.credentialStore,
-      egressConsent: _SessionEgressConsent(this),
+      credentialStore: store,
+      egressConsent: egressConsent ?? _SessionEgressConsent(this),
+      defaultTimeout: effectiveTimeout,
     );
+  }
+
+  /// Performs a real, minimal provider call to verify a key before saving it.
+  ///
+  /// Uses the same transport and adapters as live tasks, but sends a one-token
+  /// prompt through an in-memory credential store so nothing is persisted and
+  /// the saved settings are untouched. Throws the mapped gateway error when the
+  /// key is rejected or the network fails.
+  Future<String> testConnection({
+    required String providerId,
+    required String model,
+    Uri? baseUri,
+    required String apiKey,
+  }) async {
+    final trimmedKey = apiKey.trim();
+    if (trimmedKey.isEmpty) {
+      throw const ProviderGatewayException(
+        code: ShadowErrorCode.providerAuth,
+        message: 'API key is empty',
+        retryable: false,
+      );
+    }
+    final store = InMemoryCredentialStore();
+    await store.saveApiKey(providerId: providerId, apiKey: trimmedKey);
+    final router = _buildRouter(
+      AgentSettings(providerId: providerId, model: model, baseUri: baseUri),
+      credentialStore: store,
+      egressConsent: const AllowAllEgressConsentService(),
+      timeout: const Duration(seconds: 25),
+    );
+    final cancel = CancellationToken();
+    final buffer = StringBuffer();
+    await for (final event in router.stream(
+      request: AIRequest(
+        model: model,
+        messages: const <AIMessage>[
+          AIMessage(
+            role: AIMessageRole.user,
+            content: 'Reply with the single word: ok',
+          ),
+        ],
+        maxOutputTokens: 5,
+      ),
+      providerId: providerId,
+      cancel: cancel,
+    )) {
+      if (event is AITextDeltaEvent) {
+        buffer.write(event.delta);
+      }
+      if (event is AICompletedEvent) break;
+    }
+    final reply = buffer.toString().trim();
+    return reply.isEmpty ? 'Connected' : reply;
   }
 
   List<Map<String, Object?>> _mediaAssetSummaries() {
