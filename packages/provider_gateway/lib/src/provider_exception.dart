@@ -27,7 +27,7 @@ class ProviderGatewayException implements Exception {
 
   @override
   String toString() =>
-      'ProviderGatewayException($code, provider=$providerId, status=$statusCode, retryable=$retryable)';
+      'ProviderGatewayException($code: $message, provider=$providerId, status=$statusCode, retryable=$retryable)';
 }
 
 class ProviderTimeoutException extends ProviderGatewayException {

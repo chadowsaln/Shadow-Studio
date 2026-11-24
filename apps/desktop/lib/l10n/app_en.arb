@@ -1,0 +1,135 @@
+{
+  "@@locale": "en",
+  "appTitle": "Shadow Studio",
+  "@appTitle": {
+    "description": "The title of the application"
+  },
+  "newProject": "New Project",
+  "@newProject": {
+    "description": "Action to create a new project"
+  },
+  "openProject": "Open Project",
+  "@openProject": {
+    "description": "Action to open an existing project"
+  },
+  "saveProject": "Save Project",
+  "@saveProject": {
+    "description": "Action to save the current project"
+  },
+  "saveProjectAs": "Save Project As…",
+  "@saveProjectAs": {
+    "description": "Action to save the current project to a new file"
+  },
+  "exportVideo": "Export Video",
+  "@exportVideo": {
+    "description": "Action to open the video export dialog"
+  },
+  "export": "Export",
+  "@export": {
+    "description": "Generic export button"
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Generic cancel button"
+  },
+  "apply": "Apply",
+  "@apply": {
+    "description": "Generic apply button"
+  },
+  "ok": "OK",
+  "@ok": {
+    "description": "Generic OK button"
+  },
+  "undo": "Undo",
+  "@undo": {
+    "description": "Undo the last action"
+  },
+  "redo": "Redo",
+  "@redo": {
+    "description": "Redo the undone action"
+  },
+  "timeline": "Timeline",
+  "@timeline": {
+    "description": "Timeline panel label"
+  },
+  "inspector": "Inspector",
+  "@inspector": {
+    "description": "Inspector panel label"
+  },
+  "mediaBin": "Media Bin",
+  "@mediaBin": {
+    "description": "Media bin panel label"
+  },
+  "aiStudio": "AI Studio",
+  "@aiStudio": {
+    "description": "AI Studio title"
+  },
+  "aiCoEditor": "AI Co-Editor",
+  "@aiCoEditor": {
+    "description": "AI Co-Editor title"
+  },
+  "runTask": "Run Task",
+  "@runTask": {
+    "description": "Action to run an AI task"
+  },
+  "stopTask": "Stop",
+  "@stopTask": {
+    "description": "Action to stop a running AI task"
+  },
+  "task": "TASK",
+  "@task": {
+    "description": "Task input label"
+  },
+  "settings": "Settings",
+  "@settings": {
+    "description": "Settings button label"
+  },
+  "provider": "Provider",
+  "@provider": {
+    "description": "AI Provider label"
+  },
+  "model": "Model",
+  "@model": {
+    "description": "AI Model label"
+  },
+  "apiKey": "API Key",
+  "@apiKey": {
+    "description": "API Key label"
+  },
+  "testConnection": "Test Connection",
+  "@testConnection": {
+    "description": "Test connection button label"
+  },
+  "testingConnection": "Testing connection…",
+  "@testingConnection": {
+    "description": "In-flight connection test status"
+  },
+  "grantConsent": "Grant Consent",
+  "@grantConsent": {
+    "description": "Button to grant egress consent"
+  },
+  "pendingApproval": "Pending Approval",
+  "@pendingApproval": {
+    "description": "Header for actions needing user approval"
+  },
+  "approve": "Approve",
+  "@approve": {
+    "description": "Approve action button"
+  },
+  "reject": "Reject",
+  "@reject": {
+    "description": "Reject action button"
+  },
+  "preview": "Preview",
+  "@preview": {
+    "description": "Preview panel label"
+  },
+  "play": "Play",
+  "@play": {
+    "description": "Play action"
+  },
+  "pause": "Pause",
+  "@pause": {
+    "description": "Pause action"
+  }
+}

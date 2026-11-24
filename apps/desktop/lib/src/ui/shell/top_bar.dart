@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../controller/editor_controller.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/shadow_colors.dart';
 import '../../theme/shadow_typography.dart';
 import '../studio/onboarding_wizard_screen.dart';
@@ -34,6 +35,7 @@ class TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = ShadowColors.of(context);
+    final l10n = AppLocalizations.of(context);
     final projectName =
         controller.currentProjectPath?.split('/').last ?? 'Untitled.ssproj';
     return Container(
@@ -49,7 +51,7 @@ class TopBar extends StatelessWidget {
           Icon(Icons.movie_filter, color: colors.accent, size: 20),
           const SizedBox(width: 8),
           Text(
-            'Shadow Studio',
+            l10n?.appTitle ?? 'Shadow Studio',
             style: ShadowTypography.title
                 .copyWith(color: colors.textPrimary, fontSize: 14),
           ),
@@ -104,13 +106,13 @@ class TopBar extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.undo, size: 18),
             color: controller.canUndo ? colors.textPrimary : colors.textMuted,
-            tooltip: 'Undo (Ctrl+Z)',
+            tooltip: l10n?.undo ?? 'Undo (Ctrl+Z)',
             onPressed: controller.canUndo ? controller.undo : null,
           ),
           IconButton(
             icon: const Icon(Icons.redo, size: 18),
             color: controller.canRedo ? colors.textPrimary : colors.textMuted,
-            tooltip: 'Redo (Ctrl+Y)',
+            tooltip: l10n?.redo ?? 'Redo (Ctrl+Y)',
             onPressed: controller.canRedo ? controller.redo : null,
           ),
 
@@ -163,7 +165,7 @@ class TopBar extends StatelessWidget {
           FilledButton.icon(
             onPressed: onExportPressed,
             icon: const Icon(Icons.file_upload, size: 16),
-            label: const Text('Export'),
+            label: Text(l10n?.export ?? 'Export'),
             style: FilledButton.styleFrom(
               backgroundColor: colors.accent,
               foregroundColor: colors.onAccent,

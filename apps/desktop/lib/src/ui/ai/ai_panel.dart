@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:shadow_contracts/shadow_contracts.dart';
 
 import '../../agent/agent_session_controller.dart';
+import '../../l10n/app_localizations.dart';
 import '../../theme/shadow_colors.dart';
 import '../../theme/shadow_typography.dart';
 import 'agent_settings_dialog.dart';
@@ -256,6 +257,7 @@ class _AiPanelState extends State<AiPanel> {
     AgentSessionController session,
     ShadowColors colors,
   ) {
+    final l10n = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -267,7 +269,7 @@ class _AiPanelState extends State<AiPanel> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'TASK',
+            l10n?.task ?? 'TASK',
             style: ShadowTypography.caption.copyWith(
               color: colors.textSecondary,
               fontWeight: FontWeight.w700,
@@ -343,7 +345,7 @@ class _AiPanelState extends State<AiPanel> {
                 OutlinedButton.icon(
                   onPressed: session.cancel,
                   icon: const Icon(Icons.stop_circle_outlined, size: 16),
-                  label: const Text('Stop'),
+                  label: Text(l10n?.stopTask ?? 'Stop'),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: colors.danger,
                     side: BorderSide(color: colors.danger),
@@ -353,7 +355,7 @@ class _AiPanelState extends State<AiPanel> {
                 FilledButton.icon(
                   onPressed: session.canRun ? _startTask : null,
                   icon: const Icon(Icons.play_arrow, size: 16),
-                  label: const Text('Run'),
+                  label: Text(l10n?.runTask ?? 'Run'),
                   style: FilledButton.styleFrom(
                     backgroundColor: colors.accent,
                     foregroundColor: colors.onAccent,
@@ -672,7 +674,7 @@ class _ApprovalCard extends StatelessWidget {
               TextButton(
                 onPressed: session.rejectPending,
                 style: TextButton.styleFrom(foregroundColor: colors.danger),
-                child: const Text('Reject'),
+                child: Text(AppLocalizations.of(context)?.reject ?? 'Reject'),
               ),
               const SizedBox(width: 8),
               FilledButton(
@@ -681,7 +683,7 @@ class _ApprovalCard extends StatelessWidget {
                   backgroundColor: colors.warning,
                   foregroundColor: colors.surface0,
                 ),
-                child: const Text('Approve'),
+                child: Text(AppLocalizations.of(context)?.approve ?? 'Approve'),
               ),
             ],
           ),

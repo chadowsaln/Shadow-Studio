@@ -77,6 +77,19 @@ class GeminiAdapter implements AIProvider {
       },
       contextWindowTokens: 1000000,
     ),
+    AIModel(
+      id: 'gemini-2.0-flash',
+      providerId: provider,
+      displayName: 'Gemini 2.0 Flash',
+      features: {
+        ProviderFeature.textGeneration,
+        ProviderFeature.streaming,
+        ProviderFeature.toolCalling,
+        ProviderFeature.vision,
+        ProviderFeature.jsonMode,
+      },
+      contextWindowTokens: 1000000,
+    ),
   ];
 
   @override

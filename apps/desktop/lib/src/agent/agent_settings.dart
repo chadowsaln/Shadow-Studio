@@ -49,7 +49,11 @@ const List<AgentProviderDescriptor> agentProviders = <AgentProviderDescriptor>[
     label: 'Google Gemini',
     defaultModel: 'gemini-1.5-flash',
     defaultBaseUri: 'https://generativelanguage.googleapis.com/v1beta',
-    models: <String>['gemini-1.5-pro', 'gemini-1.5-flash'],
+    models: <String>[
+      'gemini-1.5-pro',
+      'gemini-1.5-flash',
+      'gemini-2.0-flash',
+    ],
   ),
   AgentProviderDescriptor(
     id: 'openrouter',

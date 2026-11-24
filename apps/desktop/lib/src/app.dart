@@ -6,6 +6,7 @@ import 'package:media_core/media_core.dart';
 
 import 'agent/agent_session_controller.dart';
 import 'controller/editor_controller.dart';
+import 'l10n/app_localizations.dart';
 import 'theme/shadow_theme.dart';
 import 'ui/shell/app_shell.dart';
 
@@ -15,6 +16,7 @@ class ShadowStudioApp extends StatefulWidget {
   final MediaWorker? customMediaWorker;
   final Directory? customCacheDir;
   final AgentSessionController? customAgentSession;
+  final Locale? initialLocale;
 
   const ShadowStudioApp({
     super.key,
@@ -22,6 +24,7 @@ class ShadowStudioApp extends StatefulWidget {
     this.customMediaWorker,
     this.customCacheDir,
     this.customAgentSession,
+    this.initialLocale,
   });
 
   @override
@@ -103,6 +106,9 @@ class _ShadowStudioAppState extends State<ShadowStudioApp> {
       theme: ShadowTheme.light(),
       darkTheme: ShadowTheme.dark(),
       themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      locale: widget.initialLocale,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: AppShell(
         controller: _controller,
         agentSession: _agentSession,
