@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:editing_core/editing_core.dart';
+import 'package:editing_core/editing_core.dart' hide TextAlign;
 import 'package:flutter/material.dart';
 import 'package:media_core/media_core.dart';
 
@@ -175,11 +175,16 @@ class _PreviewCanvasState extends State<PreviewCanvas> {
     final activeTrackKind = target?.trackKind ?? 'video';
     final activeAsset = target?.asset;
 
+    final docProfile = widget.controller.document.profile;
+    final canvasAspectRatio = (docProfile.width > 0 && docProfile.height > 0)
+        ? (docProfile.width / docProfile.height)
+        : (16.0 / 9.0);
+
     return Container(
       color: colors.surface0,
       child: Center(
         child: AspectRatio(
-          aspectRatio: 16 / 9,
+          aspectRatio: canvasAspectRatio,
           child: Container(
             decoration: BoxDecoration(
               color: Colors.black,
@@ -206,6 +211,9 @@ class _PreviewCanvasState extends State<PreviewCanvas> {
                     painter: _SafeAreaPainter(
                         borderColor: colors.border.withValues(alpha: 0.4)),
                   ),
+
+                // Active Text & Motion Graphic Overlays at current playhead
+                ..._buildActiveTextLayers(colors),
 
                 // Timecode Overlay in Bottom Right
                 Positioned(
@@ -235,6 +243,58 @@ class _PreviewCanvasState extends State<PreviewCanvas> {
         ),
       ),
     );
+  }
+
+  List<Widget> _buildActiveTextLayers(ShadowColors colors) {
+    final playhead = widget.controller.playheadTicks;
+    final widgets = <Widget>[];
+
+    for (final track in widget.controller.document.tracks) {
+      if (track.kind != TrackKind.overlay) continue;
+      for (final layer in track.textLayers) {
+        if (playhead >= layer.startTicks && playhead <= layer.endTicks) {
+          final isSubtitle = layer.subtitle;
+          final isLowerThird = layer.transform.yPx > 200;
+
+          widgets.add(
+            Positioned(
+              left: 20,
+              right: 20,
+              bottom: isSubtitle ? 28 : (isLowerThird ? 48 : null),
+              child: Center(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.black
+                        .withValues(alpha: isSubtitle ? 0.75 : 0.85),
+                    borderRadius: BorderRadius.circular(6),
+                    border: isSubtitle
+                        ? null
+                        : Border.all(
+                            color: colors.accent.withValues(alpha: 0.8),
+                            width: 1.5,
+                          ),
+                  ),
+                  child: Text(
+                    layer.text ?? '',
+                    textAlign: TextAlign.center,
+                    style: ShadowTypography.title.copyWith(
+                      color: isSubtitle ? Colors.white : colors.accent,
+                      fontSize: isSubtitle
+                          ? 14
+                          : ((layer.fontSizePx ?? 44) / 2.5).clamp(14, 28),
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+      }
+    }
+    return widgets;
   }
 
   Widget _buildActivePreview(

@@ -291,8 +291,8 @@ class SetTextLayerRasterCommand implements EditCommand {
           rasterHeight == other.rasterHeight;
 
   @override
-  int get hashCode =>
-      Object.hash(trackId, layerId, rasterUri, rasterHash, rasterWidth, rasterHeight);
+  int get hashCode => Object.hash(
+      trackId, layerId, rasterUri, rasterHash, rasterWidth, rasterHeight);
 
   @override
   String toString() =>

@@ -32,5 +32,13 @@
   "reject": "رفض",
   "preview": "المعاينة",
   "play": "تشغيل",
-  "pause": "إيقاف مؤقت"
+  "pause": "إيقاف مؤقت",
+  "montageStudio": "استوديو المونتاج والموشن",
+  "templatesTab": "قوالب المونتاج",
+  "motionTab": "موشن جرافيك",
+  "montageSuiteTab": "علم وأدوات المونتاج",
+  "auditTab": "تدقيق الإيقاع الذكي",
+  "autoCutSilence": "تفريغ الصمت التلقائي",
+  "audioDucking": "خفض الموسيقى الذكي",
+  "colorGrading": "تصحيح وتلوين سينمائي"
 }

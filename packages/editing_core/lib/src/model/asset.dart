@@ -34,7 +34,7 @@ class Asset {
     required this.uri,
     required this.durationTicks,
     this.hash,
-  })  : assert(durationTicks >= 0, 'durationTicks must be non-negative');
+  }) : assert(durationTicks >= 0, 'durationTicks must be non-negative');
 
   Asset copyWith({
     String? id,
@@ -85,5 +85,6 @@ class Asset {
   int get hashCode => Object.hash(id, kind, uri, durationTicks, hash);
 
   @override
-  String toString() => 'Asset(id: $id, kind: ${kind.name}, uri: $uri, duration: $durationTicks)';
+  String toString() =>
+      'Asset(id: $id, kind: ${kind.name}, uri: $uri, duration: $durationTicks)';
 }

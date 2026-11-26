@@ -8,7 +8,8 @@ import 'package:meta/meta.dart';
 @immutable
 class Transition {
   final String id;
-  final String kind; // 'crossfade', 'dissolve', 'wipe_left', 'wipe_right', 'fade_black'
+  final String
+      kind; // 'crossfade', 'dissolve', 'wipe_left', 'wipe_right', 'fade_black'
   final int atTicks;
   final int durationTicks;
   final String fromClipId;

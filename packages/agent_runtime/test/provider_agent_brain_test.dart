@@ -296,6 +296,229 @@ void main() {
       );
     });
 
+    test(
+      'surfaces safety filter block when provider finishReason is SAFETY',
+      () async {
+        final store = InMemoryCredentialStore();
+        await _withKey(store);
+        final brain = _brain(
+          _router(
+            _scriptedProvider(
+              planText: '{}',
+              decisions: <Object?>[
+                <AIStreamEvent>[const AICompletedEvent(finishReason: 'SAFETY')],
+              ],
+            ),
+            store: store,
+          ),
+        );
+
+        final decision = await brain.nextDecision(
+          plan: AgentPlan(goal: 'ship', revision: 1, steps: const <PlanStep>[]),
+          currentStepId: 'step_1',
+          history: const <AIMessage>[],
+        );
+
+        expect(decision, isA<FailDecision>());
+        final fail = decision as FailDecision;
+        expect(fail.code, ShadowErrorCode.providerUnsupported);
+        expect(fail.message, contains('safety'));
+      },
+    );
+
+    test(
+      'surfaces token limit exhaustion when finishReason is MAX_TOKENS',
+      () async {
+        final store = InMemoryCredentialStore();
+        await _withKey(store);
+        final brain = _brain(
+          _router(
+            _scriptedProvider(
+              planText: '{}',
+              decisions: <Object?>[
+                <AIStreamEvent>[
+                  const AICompletedEvent(finishReason: 'MAX_TOKENS'),
+                ],
+              ],
+            ),
+            store: store,
+          ),
+        );
+
+        final decision = await brain.nextDecision(
+          plan: AgentPlan(goal: 'ship', revision: 1, steps: const <PlanStep>[]),
+          currentStepId: 'step_1',
+          history: const <AIMessage>[],
+        );
+
+        expect(decision, isA<FailDecision>());
+        final fail = decision as FailDecision;
+        expect(fail.code, ShadowErrorCode.providerStreamBroken);
+        expect(fail.message, contains('token limit'));
+        expect(fail.retryable, isTrue);
+      },
+    );
+
+    test(
+      'recovers from an initial empty reply via self-healing nudge',
+      () async {
+        final store = InMemoryCredentialStore();
+        await _withKey(store);
+        final brain = _brain(
+          _router(
+            _scriptedProvider(
+              planText: '{}',
+              decisions: <Object?>[
+                <AIStreamEvent>[const AICompletedEvent(finishReason: 'stop')],
+                '{"action":"complete","summary":"Recovered via nudge"}',
+              ],
+            ),
+            store: store,
+          ),
+        );
+
+        final decision = await brain.nextDecision(
+          plan: AgentPlan(goal: 'ship', revision: 1, steps: const <PlanStep>[]),
+          currentStepId: 'step_1',
+          history: const <AIMessage>[],
+        );
+
+        expect(decision, isA<CompleteDecision>());
+        expect((decision as CompleteDecision).summary, 'Recovered via nudge');
+      },
+    );
+
+    test(
+      'surfaces retryable failure with finish_reason when nudge also yields empty',
+      () async {
+        final store = InMemoryCredentialStore();
+        await _withKey(store);
+        final brain = _brain(
+          _router(
+            _scriptedProvider(
+              planText: '{}',
+              decisions: <Object?>[
+                <AIStreamEvent>[const AICompletedEvent(finishReason: 'stop')],
+                <AIStreamEvent>[const AICompletedEvent(finishReason: 'stop')],
+              ],
+            ),
+            store: store,
+          ),
+        );
+
+        final decision = await brain.nextDecision(
+          plan: AgentPlan(goal: 'ship', revision: 1, steps: const <PlanStep>[]),
+          currentStepId: 'step_1',
+          history: const <AIMessage>[],
+        );
+
+        expect(decision, isA<FailDecision>());
+        final fail = decision as FailDecision;
+        expect(fail.code, ShadowErrorCode.providerStreamBroken);
+        expect(fail.message, contains('finish_reason: stop'));
+        expect(fail.retryable, isTrue);
+      },
+    );
+
+    test('recovers from a transient retryable provider timeout via single retry', () async {
+      final store = InMemoryCredentialStore();
+      await _withKey(store);
+      final brain = _brain(
+        _router(
+          _scriptedProvider(
+            planText: '{}',
+            decisions: const <Object?>[
+              ProviderGatewayException(
+                code: ShadowErrorCode.providerRateLimit,
+                message: 'Provider response timed out',
+                retryable: true,
+              ),
+              '{"action":"complete","summary":"Recovered from timeout"}',
+            ],
+          ),
+          store: store,
+        ),
+      );
+
+      final decision = await brain.nextDecision(
+        plan: AgentPlan(goal: 'ship', revision: 1, steps: const <PlanStep>[]),
+        currentStepId: 'step_1',
+        history: const <AIMessage>[],
+      );
+
+      expect(decision, isA<CompleteDecision>());
+      expect((decision as CompleteDecision).summary, 'Recovered from timeout');
+    });
+
+    test('surfaces retryable FailDecision when timeout persists after retry', () async {
+      final store = InMemoryCredentialStore();
+      await _withKey(store);
+      final brain = _brain(
+        _router(
+          _scriptedProvider(
+            planText: '{}',
+            decisions: const <Object?>[
+              ProviderGatewayException(
+                code: ShadowErrorCode.providerRateLimit,
+                message: 'Provider response timed out',
+                retryable: true,
+              ),
+              ProviderGatewayException(
+                code: ShadowErrorCode.providerRateLimit,
+                message: 'Provider response timed out',
+                retryable: true,
+              ),
+            ],
+          ),
+          store: store,
+        ),
+      );
+
+      final decision = await brain.nextDecision(
+        plan: AgentPlan(goal: 'ship', revision: 1, steps: const <PlanStep>[]),
+        currentStepId: 'step_1',
+        history: const <AIMessage>[],
+      );
+
+      expect(decision, isA<FailDecision>());
+      final fail = decision as FailDecision;
+      expect(fail.code, ShadowErrorCode.providerRateLimit);
+      expect(fail.message, contains('timed out'));
+      expect(fail.retryable, isTrue);
+    });
+
+    test('surfaces FailDecision for non-retryable provider error', () async {
+      final store = InMemoryCredentialStore();
+      await _withKey(store);
+      final brain = _brain(
+        _router(
+          _scriptedProvider(
+            planText: '{}',
+            decisions: const <Object?>[
+              ProviderGatewayException(
+                code: ShadowErrorCode.providerUnsupported,
+                message: 'Model unsupported',
+                retryable: false,
+              ),
+            ],
+          ),
+          store: store,
+        ),
+      );
+
+      final decision = await brain.nextDecision(
+        plan: AgentPlan(goal: 'ship', revision: 1, steps: const <PlanStep>[]),
+        currentStepId: 'step_1',
+        history: const <AIMessage>[],
+      );
+
+      expect(decision, isA<FailDecision>());
+      final fail = decision as FailDecision;
+      expect(fail.code, ShadowErrorCode.providerUnsupported);
+      expect(fail.message, 'Model unsupported');
+      expect(fail.retryable, isFalse);
+    });
+
     test('surfaces provider auth failures', () async {
       final brain = _brain(
         _router(

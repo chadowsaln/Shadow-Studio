@@ -59,7 +59,8 @@ class SplitClipCommand implements EditCommand {
     }
 
     final offsetTicks = splitAtTick - targetClip.timelineStartTicks;
-    final sourceOffsetTicks = (offsetTicks * targetClip.speedNum) ~/ targetClip.speedDen;
+    final sourceOffsetTicks =
+        (offsetTicks * targetClip.speedNum) ~/ targetClip.speedDen;
 
     final firstClip = targetClip.copyWith(
       durationTicks: offsetTicks,

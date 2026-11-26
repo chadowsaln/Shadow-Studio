@@ -6,6 +6,7 @@ import 'package:render_pipeline/render_pipeline.dart';
 import 'package:file_picker/file_picker.dart';
 
 import '../../controller/editor_controller.dart';
+import '../../logger/editor_logger.dart';
 import '../../theme/shadow_colors.dart';
 import '../../theme/shadow_typography.dart';
 import '../../utils/timecode_formatter.dart';
@@ -65,6 +66,10 @@ class _ExportDialogState extends State<ExportDialog> {
       final graph = RenderGraphDoc.parse(graphJson.toJson());
       final queue = RenderQueue(backend: ProcessRenderBackend());
       _activeQueue = queue;
+      widget.controller.logger.info(
+        'Export started: Preset "${preset.id}" -> $pick',
+        category: LogCategory.render,
+      );
       final job = queue.enqueue(
         graph,
         preset: preset,
@@ -100,7 +105,28 @@ class _ExportDialogState extends State<ExportDialog> {
           _errorMessage = 'Export cancelled.';
         }
       });
+      if (_isCompleted) {
+        widget.controller.logger.info(
+          'Export succeeded: $pick',
+          category: LogCategory.render,
+        );
+      } else if (result?.state == RenderJobState.failed) {
+        widget.controller.logger.error(
+          'Export failed: ${result?.error}',
+          category: LogCategory.render,
+        );
+      } else if (result?.state == RenderJobState.cancelled) {
+        widget.controller.logger.warning(
+          'Export cancelled by user',
+          category: LogCategory.render,
+        );
+      }
     } catch (e) {
+      widget.controller.logger.error(
+        'Export did not start: $e',
+        category: LogCategory.render,
+        error: e,
+      );
       setState(() {
         _isRendering = false;
         _errorMessage = 'Export did not start: $e';

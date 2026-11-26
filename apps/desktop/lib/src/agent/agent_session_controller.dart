@@ -10,6 +10,7 @@ import 'package:shadow_provider_gateway/provider_gateway.dart';
 import 'package:shadow_tool_system/tool_system.dart';
 
 import '../controller/editor_controller.dart';
+import '../logger/editor_logger.dart';
 import 'agent_settings.dart';
 import 'desktop_project_lifecycle.dart';
 import 'desktop_tool_executor.dart';
@@ -79,12 +80,13 @@ class AgentSessionController extends ChangeNotifier {
     ToolRegistry? toolRegistryOverride,
     perm.PermissionManager? permissionManager,
     String? workspaceRootOverride,
-    this.providerTimeout = const Duration(seconds: 30),
+    Duration? providerTimeout,
   })  : settingsStore = settingsStore ?? AgentSettingsStore(),
         _brainOverride = brainOverride,
         _toolRegistryOverride = toolRegistryOverride,
         _permissions = permissionManager ?? perm.PermissionManager(),
-        _workspaceRootOverride = workspaceRootOverride {
+        _workspaceRootOverride = workspaceRootOverride,
+        _providerTimeoutOverride = providerTimeout {
     unawaited(initialize());
   }
 
@@ -94,12 +96,29 @@ class AgentSessionController extends ChangeNotifier {
   final ToolRegistry? _toolRegistryOverride;
   final perm.PermissionManager _permissions;
   final String? _workspaceRootOverride;
+  final Duration? _providerTimeoutOverride;
 
   /// Upper bound for a single provider request, from connection to last chunk.
   ///
   /// Tests use a short value to exercise the timeout path without waiting for
-  /// a production-sized deadline.
-  final Duration providerTimeout;
+  /// a production-sized deadline. In production, defaults to 120s or settings/env.
+  Duration get providerTimeout =>
+      _providerTimeoutOverride ??
+      (_settings?.timeoutSeconds != null
+          ? Duration(seconds: _settings!.timeoutSeconds!)
+          : _resolveDefaultTimeout(settingsStore.environment));
+
+  static Duration _resolveDefaultTimeout([Map<String, String>? env]) {
+    final environment = env ?? Platform.environment;
+    final envVal = environment['SHADOW_AI_TIMEOUT_SECONDS']?.trim();
+    if (envVal != null && envVal.isNotEmpty) {
+      final seconds = int.tryParse(envVal);
+      if (seconds != null && seconds > 0) {
+        return Duration(seconds: seconds);
+      }
+    }
+    return const Duration(seconds: 120);
+  }
 
   AgentSettings? _settings;
   AgentSessionStatus _status = AgentSessionStatus.unconfigured;
@@ -425,6 +444,11 @@ class AgentSessionController extends ChangeNotifier {
     registry.register(
       TimelineEditTool(CoreEditingServiceAdapter(editor.editingService)),
     );
+
+    // Complete Video Montage & Motion Graphics suite (علم المونتاج والقوالب والموشن)
+    for (final tool in buildMontageTools(editor.editingService)) {
+      registry.register(tool);
+    }
     return registry;
   }
 
@@ -713,6 +737,18 @@ class AgentSessionController extends ChangeNotifier {
     if (_activity.length > _maxActivityEntries) {
       _activity.removeRange(0, _activity.length - _maxActivityEntries);
     }
+    final level = switch (kind) {
+      AgentActivityKind.error => LogLevel.error,
+      AgentActivityKind.approval => LogLevel.warning,
+      AgentActivityKind.tool => LogLevel.command,
+      AgentActivityKind.success => LogLevel.info,
+      AgentActivityKind.info => LogLevel.agent,
+    };
+    editor.logger.log(
+      level: level,
+      category: LogCategory.agent,
+      message: message,
+    );
   }
 
   void _clearPendingApproval({required bool completeWithDenial}) {

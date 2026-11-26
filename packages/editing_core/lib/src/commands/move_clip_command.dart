@@ -31,14 +31,17 @@ class MoveClipCommand implements EditCommand {
       );
     }
 
-    final fromTrackIndex = document.tracks.indexWhere((t) => t.id == fromTrackId);
+    final fromTrackIndex =
+        document.tracks.indexWhere((t) => t.id == fromTrackId);
     if (fromTrackIndex == -1) {
-      throw ShadowError.invalidOperation('Source track "$fromTrackId" not found');
+      throw ShadowError.invalidOperation(
+          'Source track "$fromTrackId" not found');
     }
 
     final toTrackIndex = document.tracks.indexWhere((t) => t.id == toTrackId);
     if (toTrackIndex == -1) {
-      throw ShadowError.invalidOperation('Destination track "$toTrackId" not found');
+      throw ShadowError.invalidOperation(
+          'Destination track "$toTrackId" not found');
     }
 
     final fromTrack = document.tracks[fromTrackIndex];
@@ -51,7 +54,8 @@ class MoveClipCommand implements EditCommand {
 
     final targetClip = fromTrack.clips[clipIndex];
     final originalStart = targetClip.timelineStartTicks;
-    final movedClip = targetClip.copyWith(timelineStartTicks: newTimelineStartTicks);
+    final movedClip =
+        targetClip.copyWith(timelineStartTicks: newTimelineStartTicks);
 
     final updatedTracks = List<Track>.of(document.tracks);
 
@@ -61,11 +65,13 @@ class MoveClipCommand implements EditCommand {
         ..add(movedClip);
       updatedTracks[fromTrackIndex] = fromTrack.copyWith(clips: updatedClips);
     } else {
-      final updatedFromClips = List<Clip>.of(fromTrack.clips)..removeAt(clipIndex);
+      final updatedFromClips = List<Clip>.of(fromTrack.clips)
+        ..removeAt(clipIndex);
       final toTrack = document.tracks[toTrackIndex];
       final updatedToClips = List<Clip>.of(toTrack.clips)..add(movedClip);
 
-      updatedTracks[fromTrackIndex] = fromTrack.copyWith(clips: updatedFromClips);
+      updatedTracks[fromTrackIndex] =
+          fromTrack.copyWith(clips: updatedFromClips);
       updatedTracks[toTrackIndex] = toTrack.copyWith(clips: updatedToClips);
     }
 
@@ -92,7 +98,8 @@ class MoveClipCommand implements EditCommand {
           newTimelineStartTicks == other.newTimelineStartTicks;
 
   @override
-  int get hashCode => Object.hash(clipId, fromTrackId, toTrackId, newTimelineStartTicks);
+  int get hashCode =>
+      Object.hash(clipId, fromTrackId, toTrackId, newTimelineStartTicks);
 
   @override
   String toString() =>

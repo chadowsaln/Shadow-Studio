@@ -97,6 +97,24 @@ class _AgentSettingsDialogState extends State<AgentSettingsDialog> {
       return;
     }
 
+    // Safety checks against mixing provider configurations
+    if (_providerId != 'openrouter' &&
+        model.contains('/') &&
+        !model.startsWith('gemini')) {
+      setState(
+        () => _error =
+            'Model "$model" appears to be an OpenRouter model. Please select OpenRouter as the provider.',
+      );
+      return;
+    }
+    if (_providerId != 'openrouter' && rawBase.contains('openrouter.ai')) {
+      setState(
+        () => _error =
+            'Base URL "$rawBase" belongs to OpenRouter. Please select OpenRouter as the provider.',
+      );
+      return;
+    }
+
     setState(() {
       _saving = true;
       _error = null;
@@ -172,16 +190,14 @@ class _AgentSettingsDialogState extends State<AgentSettingsDialog> {
   }
 
   void _selectProvider(String id) {
-    final previousDefault = agentProviderFor(_providerId).defaultModel;
     final next = agentProviderFor(id);
     setState(() {
       _providerId = id;
       _dynamicModels = const [];
-      if (_modelController.text.trim().isEmpty ||
-          _modelController.text.trim() == previousDefault) {
-        _modelController.text = next.defaultModel;
-      }
+      _modelController.text = next.defaultModel;
+      _baseUriController.text = '';
       _savedKeyForSelected = false;
+      _testResult = null;
       _error = null;
     });
     _loadSavedKey();

@@ -14,6 +14,7 @@ export 'src/multi_agent/agent_role.dart';
 export 'src/multi_agent/multi_agent_coordinator.dart';
 export 'src/multi_agent/shared_task_state.dart';
 export 'src/multi_agent/specialized_agent.dart';
+export 'src/diagnostics/log_diagnostic_engine.dart';
 
 // Re-exported contracts so existing `package:shadow_agent_runtime` consumers keep working.
 export 'package:shadow_contracts/shadow_contracts.dart'

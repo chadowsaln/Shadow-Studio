@@ -31,7 +31,8 @@ void main() {
         assets: {videoAsset.id: videoAsset},
       );
 
-      service = DefaultEditingService(initialDocument: initialDoc, initialRevision: 0);
+      service = DefaultEditingService(
+          initialDocument: initialDoc, initialRevision: 0);
     });
 
     test('starts with revision 0 and empty undo/redo stacks', () {
@@ -41,7 +42,9 @@ void main() {
       expect(service.currentDocument, equals(initialDoc));
     });
 
-    test('rejects application on revision mismatch with EDIT_REVISION_MISMATCH and leaves state untouched', () async {
+    test(
+        'rejects application on revision mismatch with EDIT_REVISION_MISMATCH and leaves state untouched',
+        () async {
       final clip = Clip.video(
         id: UuidV7.generate(),
         assetId: videoAsset.id,
@@ -49,7 +52,8 @@ void main() {
         durationTicks: 3000000,
       );
 
-      final txn = EditTransaction.single(AddClipCommand(trackId: trackV1.id, clip: clip));
+      final txn = EditTransaction.single(
+          AddClipCommand(trackId: trackV1.id, clip: clip));
 
       // service is at revision 0, caller expects revision 5
       final outcome = await service.apply(txn, expectedRevision: 5);
@@ -66,7 +70,9 @@ void main() {
       expect(service.currentDocument.tracks[0].clips, isEmpty);
     });
 
-    test('atomic rollback of a failing transaction: 0 changes committed on invariant failure', () async {
+    test(
+        'atomic rollback of a failing transaction: 0 changes committed on invariant failure',
+        () async {
       final clip1 = Clip.video(
         id: UuidV7.generate(),
         assetId: videoAsset.id,
@@ -102,7 +108,9 @@ void main() {
       expect(service.currentDocument, equals(initialDoc));
     });
 
-    test('successful transaction commits state, increments revision, and adds to undo stack', () async {
+    test(
+        'successful transaction commits state, increments revision, and adds to undo stack',
+        () async {
       final clip = Clip.video(
         id: UuidV7.generate(),
         assetId: videoAsset.id,
@@ -110,7 +118,8 @@ void main() {
         durationTicks: 3000000,
       );
 
-      final txn = EditTransaction.single(AddClipCommand(trackId: trackV1.id, clip: clip));
+      final txn = EditTransaction.single(
+          AddClipCommand(trackId: trackV1.id, clip: clip));
       final outcome = await service.apply(txn, expectedRevision: 0);
 
       expect(outcome.isSuccess, isTrue);
@@ -136,7 +145,8 @@ void main() {
 
       // Step 1: Add clip1 -> revision 1
       await service.apply(
-        EditTransaction.single(AddClipCommand(trackId: trackV1.id, clip: clip1)),
+        EditTransaction.single(
+            AddClipCommand(trackId: trackV1.id, clip: clip1)),
         expectedRevision: 0,
       );
       final docAtRev1 = service.currentDocument;
@@ -144,7 +154,8 @@ void main() {
 
       // Step 2: Add clip2 -> revision 2
       await service.apply(
-        EditTransaction.single(AddClipCommand(trackId: trackV1.id, clip: clip2)),
+        EditTransaction.single(
+            AddClipCommand(trackId: trackV1.id, clip: clip2)),
         expectedRevision: 1,
       );
       final docAtRev2 = service.currentDocument;
@@ -203,11 +214,13 @@ void main() {
 
       // Add clip1 (rev 1), then clip2 (rev 2)
       await service.apply(
-        EditTransaction.single(AddClipCommand(trackId: trackV1.id, clip: clip1)),
+        EditTransaction.single(
+            AddClipCommand(trackId: trackV1.id, clip: clip1)),
         expectedRevision: 0,
       );
       await service.apply(
-        EditTransaction.single(AddClipCommand(trackId: trackV1.id, clip: clip2)),
+        EditTransaction.single(
+            AddClipCommand(trackId: trackV1.id, clip: clip2)),
         expectedRevision: 1,
       );
 
@@ -217,7 +230,8 @@ void main() {
 
       // Apply alternative edit -> rev 4
       await service.apply(
-        EditTransaction.single(AddClipCommand(trackId: trackV1.id, clip: clipAlternative)),
+        EditTransaction.single(
+            AddClipCommand(trackId: trackV1.id, clip: clipAlternative)),
         expectedRevision: 3,
       );
 
@@ -237,7 +251,9 @@ void main() {
       expect(service.revision, equals(0));
     });
 
-    test('determinism: apply -> undo -> redo yields a document equal to the first apply', () async {
+    test(
+        'determinism: apply -> undo -> redo yields a document equal to the first apply',
+        () async {
       final clip = Clip.video(
         id: UuidV7.generate(),
         assetId: videoAsset.id,
@@ -263,7 +279,8 @@ void main() {
         ),
       );
 
-      final firstApplyOutcome = await service.apply(splitTxn, expectedRevision: 1);
+      final firstApplyOutcome =
+          await service.apply(splitTxn, expectedRevision: 1);
       expect(firstApplyOutcome.isSuccess, isTrue);
       final documentAfterFirstApply = service.currentDocument;
 

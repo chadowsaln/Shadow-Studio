@@ -295,6 +295,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pause'**
   String get pause;
+
+  /// Studio tab for templates and motion
+  ///
+  /// In en, this message translates to:
+  /// **'Montage & Motion Studio'**
+  String get montageStudio;
+
+  /// Templates subtab
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get templatesTab;
+
+  /// Motion graphics subtab
+  ///
+  /// In en, this message translates to:
+  /// **'Motion Graphics'**
+  String get motionTab;
+
+  /// Montage suite subtab
+  ///
+  /// In en, this message translates to:
+  /// **'Montage Science'**
+  String get montageSuiteTab;
+
+  /// AI audit subtab
+  ///
+  /// In en, this message translates to:
+  /// **'AI Rhythm Audit'**
+  String get auditTab;
+
+  /// Auto-cut silence feature
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-Cut Silence'**
+  String get autoCutSilence;
+
+  /// Audio ducking feature
+  ///
+  /// In en, this message translates to:
+  /// **'Audio Ducking'**
+  String get audioDucking;
+
+  /// Color grading presets
+  ///
+  /// In en, this message translates to:
+  /// **'Cinematic Color Grade'**
+  String get colorGrading;
 }
 
 class _AppLocalizationsDelegate

@@ -10,7 +10,8 @@ void main() {
 
       for (var i = 0; i < 500; i++) {
         final id = UuidV7.generate();
-        expect(pattern.hasMatch(id), isTrue, reason: 'Generated ID "$id" does not match UUIDv7 regex');
+        expect(pattern.hasMatch(id), isTrue,
+            reason: 'Generated ID "$id" does not match UUIDv7 regex');
         expect(UuidV7.isValid(id), isTrue);
       }
     });
@@ -19,7 +20,8 @@ void main() {
       // 2026-11-16T00:00:00.000Z in ms = 1794787200000 = 0x01a1e1a74c00
       const fixedMs = 1794787200000;
       final id = UuidV7.generate(fixedMs);
-      expect(id.startsWith('01a1e1a7-4c00-7'), isTrue, reason: 'Prefix mismatch for ID: $id');
+      expect(id.startsWith('01a1e1a7-4c00-7'), isTrue,
+          reason: 'Prefix mismatch for ID: $id');
     });
 
     test('uniqueness over 1,000 rapid generations', () {

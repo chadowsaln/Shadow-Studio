@@ -7,6 +7,8 @@ import 'package:local_storage/local_storage.dart';
 import 'package:media_core/media_core.dart';
 import 'package:path/path.dart' as p;
 
+import '../logger/editor_logger.dart';
+
 /// Active timeline interaction tool.
 enum ToolMode {
   select,
@@ -51,14 +53,24 @@ class EditorController extends ChangeNotifier {
   /// Revision captured by the last successful open/save.
   int _savedRevision;
 
+  /// Central diagnostic and event logger.
+  final EditorLogger logger;
+
   EditorController({
     required EditingService editingService,
     required this.mediaLibrary,
     this.indexDatabase,
     String? initialProjectPath,
+    EditorLogger? logger,
   })  : _editingService = editingService,
         _currentProjectPath = initialProjectPath,
-        _savedRevision = editingService.revision;
+        _savedRevision = editingService.revision,
+        logger = logger ?? EditorLogger.instance {
+    this.logger.info(
+          'Editor loaded project: ${initialProjectPath ?? "Untitled.ssproj"} (Rev ${editingService.revision})',
+          category: LogCategory.editor,
+        );
+  }
 
   /// The active editing service. Replaced by [newProject]; read it through the
   /// getter rather than caching it, since project lifecycle methods swap it.
@@ -208,6 +220,7 @@ class EditorController extends ChangeNotifier {
     final result = await editingService.undo(expectedRevision: revision);
     if (result.isSuccess) {
       _selectedClipId = null;
+      logger.command('Undo executed (Restored Rev $revision)');
       notifyListeners();
     }
   }
@@ -217,6 +230,7 @@ class EditorController extends ChangeNotifier {
     final result = await editingService.redo(expectedRevision: revision);
     if (result.isSuccess) {
       _selectedClipId = null;
+      logger.command('Redo executed (Advanced to Rev $revision)');
       notifyListeners();
     }
   }
@@ -348,6 +362,7 @@ class EditorController extends ChangeNotifier {
     final result = await editingService.apply(tx, expectedRevision: revision);
     if (result.isSuccess) {
       selectClip(newSecondClipId, trackId: trackId);
+      logger.command('Split clip $clipId at playhead (Rev $revision)');
       return true;
     }
     return false;
@@ -356,16 +371,18 @@ class EditorController extends ChangeNotifier {
   /// Deletes the currently selected clip.
   Future<bool> deleteSelectedClip() async {
     if (_selectedClipId == null || _selectedTrackId == null) return false;
+    final targetClipId = _selectedClipId!;
+    final targetTrackId = _selectedTrackId!;
     pause();
 
     final removeCmd = RemoveClipCommand(
-      trackId: _selectedTrackId!,
-      clipId: _selectedClipId!,
+      trackId: targetTrackId,
+      clipId: targetClipId,
     );
 
     final tx = EditTransaction(
       id: UuidV7.generate(),
-      description: 'Delete clip $_selectedClipId',
+      description: 'Delete clip $targetClipId',
       commands: [removeCmd],
     );
 
@@ -373,6 +390,36 @@ class EditorController extends ChangeNotifier {
     if (result.isSuccess) {
       _selectedClipId = null;
       _selectedTrackId = null;
+      logger.command('Deleted clip $targetClipId (Rev $revision)');
+      notifyListeners();
+      return true;
+    }
+    return false;
+  }
+
+  /// Ripple deletes the currently selected clip, sliding subsequent clips left to close the gap.
+  Future<bool> rippleDeleteSelectedClip({bool allTracks = false}) async {
+    if (_selectedClipId == null || _selectedTrackId == null) return false;
+    final targetClipId = _selectedClipId!;
+    pause();
+
+    final cmd = RippleDeleteClipCommand(
+      trackId: _selectedTrackId!,
+      clipId: targetClipId,
+      rippleAllTracks: allTracks,
+    );
+
+    final tx = EditTransaction(
+      id: UuidV7.generate(),
+      description: 'Ripple delete clip $targetClipId',
+      commands: [cmd],
+    );
+
+    final result = await editingService.apply(tx, expectedRevision: revision);
+    if (result.isSuccess) {
+      _selectedClipId = null;
+      _selectedTrackId = null;
+      logger.command('Ripple deleted clip $targetClipId (Rev $revision)');
       notifyListeners();
       return true;
     }
@@ -403,7 +450,34 @@ class EditorController extends ChangeNotifier {
     );
 
     final result = await editingService.apply(tx, expectedRevision: revision);
+    if (result.isSuccess) {
+      logger.command('Trimmed clip $clipId (Rev $revision)');
+    }
     return result.isSuccess;
+  }
+
+  /// Toggles the enabled state of a track (mute/unmute or hide/show).
+  Future<bool> toggleTrackEnabled(String trackId) async {
+    final track = _trackById(trackId);
+    if (track == null) return false;
+    final cmd = SetTrackAudioCommand(
+      trackId: trackId,
+      enabled: !track.enabled,
+    );
+    final tx = EditTransaction(
+      id: UuidV7.generate(),
+      description: 'Toggle track $trackId',
+      commands: [cmd],
+    );
+    final result = await editingService.apply(tx, expectedRevision: revision);
+    if (result.isSuccess) {
+      logger.command(
+        'Toggled track $trackId enabled to ${!track.enabled} (Rev $revision)',
+      );
+      notifyListeners();
+      return true;
+    }
+    return false;
   }
 
   /// Ticks in a single frame of the current sequence.
@@ -632,10 +706,16 @@ class EditorController extends ChangeNotifier {
       _lastSaveTime = DateTime.now();
       _savedRevision = editingService.revision;
       _statusMessage = 'Project saved';
+      logger.info(
+        'Project saved to $savePath (Rev $_savedRevision)',
+        category: LogCategory.storage,
+      );
       _recordRecentProject();
       return true;
     } catch (e) {
       _statusMessage = 'Save failed: $e';
+      logger.error('Failed to save project',
+          category: LogCategory.storage, error: e);
       return false;
     } finally {
       _isSaving = false;
@@ -704,6 +784,290 @@ class EditorController extends ChangeNotifier {
     _statusMessage = 'New project: $name';
     notifyListeners();
   }
+
+  final MontageScienceService _montageService = const MontageScienceService();
+
+  /// Pure montage science service for analysis, ducking, color grading, and templates.
+  MontageScienceService get montageService => _montageService;
+
+  /// Loads a rich template project onto the editor canvas.
+  void loadTemplateProject(TemplateDefinition template, {String? projectName}) {
+    pause();
+    final doc = template.createProjectDocument(projectName: projectName);
+    _editingService = DefaultEditingService(initialDocument: doc);
+    _currentProjectPath = null;
+    _playheadTicks = 0;
+    _selectedClipId = null;
+    _selectedTrackId = null;
+    _savedRevision = 0;
+    _statusMessage = 'Loaded template: ${template.name}';
+    logger.info(
+      'Loaded template: ${template.name} (${template.aspectRatio.label})',
+      category: LogCategory.editor,
+    );
+    notifyListeners();
+  }
+
+  /// Applies a template's tracks and configuration to the current project timeline.
+  Future<bool> applyTemplate(
+    TemplateDefinition template, {
+    String? projectName,
+  }) async {
+    pause();
+    final newDoc = _montageService.applyTemplate(
+      document,
+      template,
+      newProjectName: projectName,
+    );
+
+    final commands = <EditCommand>[];
+    for (final oldTrack in document.tracks) {
+      commands.add(RemoveTrackCommand(trackId: oldTrack.id));
+    }
+    for (final newTrack in newDoc.tracks) {
+      commands.add(AddTrackCommand(newTrack));
+    }
+
+    final tx = EditTransaction(
+      id: UuidV7.generate(),
+      description: 'Apply template: ${template.name}',
+      commands: commands,
+    );
+
+    final result = await editingService.apply(tx, expectedRevision: revision);
+    if (result.isSuccess) {
+      _statusMessage = 'Applied template: ${template.name}';
+      notifyListeners();
+    }
+    return result.isSuccess;
+  }
+
+  /// Inserts a motion graphic element into an overlay track.
+  Future<bool> addMotionElement(MotionElement element) async {
+    pause();
+    var overlayTrack = document.tracks.firstWhere(
+      (t) => t.kind == TrackKind.overlay,
+      orElse: () => Track(
+        id: 'track_overlay_motion',
+        kind: TrackKind.overlay,
+        position: document.tracks.length,
+        name: 'V${document.tracks.length + 1} (Motion Graphics)',
+      ),
+    );
+
+    final commands = <EditCommand>[];
+    if (!document.tracks.any((t) => t.id == overlayTrack.id)) {
+      commands.add(AddTrackCommand(overlayTrack));
+    }
+
+    commands.add(
+      AddTextLayerCommand(
+        trackId: overlayTrack.id,
+        layer: element.toTextLayer(),
+      ),
+    );
+
+    final tx = EditTransaction(
+      id: UuidV7.generate(),
+      description: 'Add motion: ${element.title}',
+      commands: commands,
+    );
+
+    final result = await editingService.apply(tx, expectedRevision: revision);
+    if (result.isSuccess) {
+      _statusMessage = 'Added motion: ${element.title}';
+      notifyListeners();
+    }
+    return result.isSuccess;
+  }
+
+  /// Applies a cinematic Color Grading preset across video tracks.
+  Future<bool> applyColorGrade(ColorGradePreset preset) async {
+    if (preset == ColorGradePreset.none) return false;
+    pause();
+
+    final gradedDoc = _montageService.applyColorGrade(document, preset);
+    final commands = <EditCommand>[];
+
+    for (final track in gradedDoc.tracks) {
+      if (track.kind != TrackKind.video) continue;
+      for (final clip in track.clips) {
+        commands.add(
+          AddClipEffectCommand(
+            trackId: track.id,
+            clipId: clip.id,
+            effect: preset.toEffects().first,
+          ),
+        );
+      }
+    }
+
+    if (commands.isEmpty) return false;
+
+    final tx = EditTransaction(
+      id: UuidV7.generate(),
+      description: 'Color grade: ${preset.labelEn}',
+      commands: commands,
+    );
+
+    final result = await editingService.apply(tx, expectedRevision: revision);
+    if (result.isSuccess) {
+      _statusMessage = 'Applied grade: ${preset.labelEn}';
+      notifyListeners();
+    }
+    return result.isSuccess;
+  }
+
+  /// Applies audio ducking to background music tracks.
+  Future<bool> applyAudioDucking({int duckGainMb = -18000}) async {
+    pause();
+    final ducked = _montageService.applyAudioDucking(
+      document,
+      duckGainMb: duckGainMb,
+    );
+
+    final commands = <EditCommand>[];
+    for (final track in ducked.tracks) {
+      if (track.kind == TrackKind.audio && track.gainMb == duckGainMb) {
+        commands.add(
+          SetTrackAudioCommand(
+            trackId: track.id,
+            gainMb: duckGainMb,
+          ),
+        );
+      }
+    }
+
+    if (commands.isEmpty) return false;
+
+    final tx = EditTransaction(
+      id: UuidV7.generate(),
+      description: 'Audio ducking ($duckGainMb mB)',
+      commands: commands,
+    );
+
+    final result = await editingService.apply(tx, expectedRevision: revision);
+    if (result.isSuccess) {
+      _statusMessage = 'Applied audio ducking';
+      notifyListeners();
+    }
+    return result.isSuccess;
+  }
+
+  /// Reframes the canvas aspect ratio.
+  Future<bool> reframeCanvas(CanvasAspectRatio ratio) async {
+    pause();
+    final reframed = _montageService.reframeCanvas(document, ratio);
+
+    final commands = <EditCommand>[];
+    for (final track in reframed.tracks) {
+      if (track.kind == TrackKind.video) {
+        for (final clip in track.clips) {
+          commands.add(
+            TrimClipCommand(
+              trackId: track.id,
+              clipId: clip.id,
+              newTimelineStartTicks: clip.timelineStartTicks,
+              newDurationTicks: clip.durationTicks,
+              newSourceInTicks: clip.sourceInTicks,
+            ),
+          );
+        }
+      }
+    }
+
+    // Update document profile
+    final updatedDoc = document.copyWith(
+      profile: ProjectProfile(
+        width: ratio.defaultWidth,
+        height: ratio.defaultHeight,
+      ),
+    );
+    _editingService = DefaultEditingService(initialDocument: updatedDoc);
+
+    if (commands.isNotEmpty) {
+      final tx = EditTransaction(
+        id: UuidV7.generate(),
+        description: 'Reframe canvas to ${ratio.label}',
+        commands: commands,
+      );
+      await editingService.apply(tx, expectedRevision: revision);
+    }
+
+    _statusMessage = 'Canvas reframed to ${ratio.label}';
+    notifyListeners();
+    return true;
+  }
+
+  /// Automatically cuts silence gaps across clips.
+  Future<bool> autoCutSilence({
+    String? trackId,
+    int minSilenceTicks = 600000,
+  }) async {
+    pause();
+    final tx = _montageService.detectAndCutSilence(
+      document,
+      trackId: trackId,
+      minSilenceTicks: minSilenceTicks,
+    );
+
+    if (tx.commands.isEmpty) {
+      _statusMessage = 'No silence gaps detected';
+      notifyListeners();
+      return false;
+    }
+
+    final result = await editingService.apply(tx, expectedRevision: revision);
+    if (result.isSuccess) {
+      _statusMessage = 'Auto-cut applied (${tx.commands.length} jump cuts)';
+      notifyListeners();
+    }
+    return result.isSuccess;
+  }
+
+  /// Generates synchronized subtitles on an overlay track.
+  Future<bool> generateSubtitles(
+    String transcript, {
+    int wordsPerChunk = 4,
+  }) async {
+    pause();
+    final withSubs = _montageService.generateSubtitles(
+      document,
+      transcript,
+      startTicks: playheadTicks,
+      wordsPerChunk: wordsPerChunk,
+    );
+
+    final subTrack = withSubs.tracks.firstWhere(
+      (t) => t.kind == TrackKind.overlay && t.textLayers.any((l) => l.subtitle),
+    );
+
+    final commands = <EditCommand>[];
+    if (!document.tracks.any((t) => t.id == subTrack.id)) {
+      commands.add(AddTrackCommand(subTrack));
+    } else {
+      for (final layer in subTrack.textLayers) {
+        commands.add(AddTextLayerCommand(trackId: subTrack.id, layer: layer));
+      }
+    }
+
+    final tx = EditTransaction(
+      id: UuidV7.generate(),
+      description: 'Generate subtitles',
+      commands: commands,
+    );
+
+    final result = await editingService.apply(tx, expectedRevision: revision);
+    if (result.isSuccess) {
+      _statusMessage =
+          'Generated ${subTrack.textLayers.length} subtitle chunks';
+      notifyListeners();
+    }
+    return result.isSuccess;
+  }
+
+  /// Audits the montage rhythm, cut frequency, and pacing.
+  MontageAuditReport auditMontage() => _montageService.auditMontage(document);
 
   /// Writes the current project into the recent-project index.
   void _recordRecentProject() {

@@ -3,6 +3,7 @@ export 'src/builtin_tools.dart';
 export 'src/core_editing_adapter.dart';
 export 'src/media_tools.dart';
 export 'src/timeline_edit_tool.dart';
+export 'src/montage_tools.dart';
 export 'src/editing_tool_helpers.dart';
 export 'src/schema_validator.dart';
 export 'src/tool_context.dart';

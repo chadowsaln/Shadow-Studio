@@ -1,7 +1,10 @@
 import 'dart:io';
 
+import 'package:editing_core/editing_core.dart' as core;
 import 'package:shadow_contracts/shadow_contracts.dart';
 
+import 'core_editing_adapter.dart';
+import 'montage_tools.dart';
 import 'workspace_paths.dart';
 
 import 'editing_tool_helpers.dart';
@@ -191,7 +194,9 @@ class ScanMediaTool implements AgentTool {
   Map<String, Object?> get outputSchema => _objectSchema(
     properties: const {
       'media': <String, Object?>{'type': 'array'},
+      'count': <String, Object?>{'type': 'integer'},
     },
+    required: const ['media', 'count'],
   );
 
   @override
@@ -557,11 +562,32 @@ class TrimClipTool implements AgentTool {
   }
 }
 
+List<AgentTool> buildMontageTools(core.EditingService editingCore) {
+  return <AgentTool>[
+    const SearchTemplatesTool(),
+    ApplyTemplateTool(editingCore),
+    GenerateMotionGraphicsTool(editingCore),
+    ApplyColorGradeTool(editingCore),
+    AutoCutSilenceTool(editingCore),
+    ApplyAudioDuckingTool(editingCore),
+    GenerateSubtitlesTool(editingCore),
+    ReframeCanvasTool(editingCore),
+    GetMontageSuggestionsTool(editingCore),
+  ];
+}
+
 List<AgentTool> buildMvpTools({
   required ProjectLifecycleService projects,
   required MediaMetadataService media,
   required EnvironmentInfoService env,
+  core.EditingService? editingCore,
 }) {
+  final resolvedCore =
+      editingCore ??
+      (projects.editing is CoreEditingServiceAdapter
+          ? (projects.editing as CoreEditingServiceAdapter).coreService
+          : null);
+
   return <AgentTool>[
     GetSystemInfoTool(env),
     InspectCapabilitiesTool(env),
@@ -573,5 +599,16 @@ List<AgentTool> buildMvpTools({
     SaveProjectTool(projects),
     AddClipTool(projects.editing),
     TrimClipTool(projects.editing),
+    const SearchTemplatesTool(),
+    if (resolvedCore != null) ...[
+      ApplyTemplateTool(resolvedCore),
+      GenerateMotionGraphicsTool(resolvedCore),
+      ApplyColorGradeTool(resolvedCore),
+      AutoCutSilenceTool(resolvedCore),
+      ApplyAudioDuckingTool(resolvedCore),
+      GenerateSubtitlesTool(resolvedCore),
+      ReframeCanvasTool(resolvedCore),
+      GetMontageSuggestionsTool(resolvedCore),
+    ],
   ];
 }

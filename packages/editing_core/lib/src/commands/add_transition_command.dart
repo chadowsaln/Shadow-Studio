@@ -80,7 +80,8 @@ class AddTransitionCommand implements EditCommand {
     }
 
     if (durationTicks <= 0) {
-      throw ShadowError.invalidOperation('Transition duration must be positive');
+      throw ShadowError.invalidOperation(
+          'Transition duration must be positive');
     }
     final shortest = fromClip.durationTicks < toClip.durationTicks
         ? fromClip.durationTicks
@@ -143,8 +144,8 @@ class AddTransitionCommand implements EditCommand {
           transitionId == other.transitionId;
 
   @override
-  int get hashCode =>
-      Object.hash(trackId, fromClipId, toClipId, kind, durationTicks, transitionId);
+  int get hashCode => Object.hash(
+      trackId, fromClipId, toClipId, kind, durationTicks, transitionId);
 
   @override
   String toString() =>

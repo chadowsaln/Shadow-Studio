@@ -7,6 +7,7 @@ import '../export/export_dialog.dart';
 import '../media/media_bin_panel.dart';
 import 'omnicut_style.dart';
 import 'provider_hub_screen.dart';
+import 'project_launcher_screen.dart';
 import 'studio_screen_scaffold.dart';
 
 enum StudioUtilityKind { ingest, assets, render }
@@ -343,7 +344,8 @@ class StudioUtilityScreen extends StatelessWidget {
                 StudioUtilityScreen(kind: next, controller: controller)));
         break;
       case 'launcher':
-        Navigator.of(context).popUntil((route) => route.isFirst);
+        Navigator.of(context).pushReplacement(MaterialPageRoute<void>(
+            builder: (_) => ProjectLauncherScreen(controller: controller)));
         break;
       case 'providers':
         Navigator.of(context).push(MaterialPageRoute<void>(

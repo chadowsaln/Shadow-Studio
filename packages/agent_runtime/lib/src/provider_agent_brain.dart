@@ -54,8 +54,8 @@ class ProviderAgentBrain implements AgentBrain {
     this.providerId,
     this.fallbackProviderIds = const <String>[],
     this.temperature = 0.0,
-    this.maxOutputTokens = 1024,
-    this.requestTimeout = const Duration(seconds: 30),
+    this.maxOutputTokens = 4096,
+    this.requestTimeout = const Duration(seconds: 120),
     DefaultPlanner? fallbackPlanner,
     this.context,
     CancellationToken? cancel,
@@ -81,7 +81,15 @@ class ProviderAgentBrain implements AgentBrain {
   final AgentContextHolder? context;
 
   static const String _planSystemPrompt = '''
-You are the planning stage of an autonomous video-production agent.
+You are the planning stage of an autonomous video-production agent and editing platform.
+You understand the art and science of montage (علم المونتاج):
+- Pacing & Rhythm: Fast-paced reels/shorts (ASL 1.5-3.0s), YouTube vlogs (ASL 3.0-6.0s), cinematic narratives.
+- Audio Grammar: Auto-ducking background score under dialogue, J-cuts & L-cuts, sound effects anchoring cuts.
+- Visual Continuity: 180-degree rule, jump-cut silence removal, matching action, cinematic color grading (LUTs).
+- Dynamic Motion: Kinetic typography, lower thirds, callout badges, progress bars, synced subtitle chunks.
+- Canvas Framing: Landscape 16:9, Portrait 9:16 (Reels/TikTok/Shorts), Square 1:1, Ultrawide 21:9.
+- Bilingual Mastery: Fluent in English and Arabic video editing terminology (قوالب، موشن جرافيك، تصحيح ألوان، تفريغ الصمت، شريط سفلي، نصوص حركية).
+
 Return ONLY JSON, no prose, no markdown fences:
 {"steps":[{"description": <string>, "expected_outcome": <string>}]}
 Use 1-8 concrete steps. Each step must be verifiable from tool results.
@@ -89,12 +97,13 @@ Use 1-8 concrete steps. Each step must be verifiable from tool results.
 
   static const String _decisionSystemPrompt = '''
 You are the execution stage of an autonomous video-production agent.
-Return ONLY JSON, no prose, no markdown fences, exactly one of:
+Execute the current step by calling one or more available tools directly, OR by returning a JSON object:
 {"action":"tool_calls","calls":[{"name": <tool name>, "arguments": <object>}]}
 {"action":"complete","summary": <string>, "result": <object>}
 {"action":"fail","code": <string>, "message": <string>}
 {"action":"replan","reason": <string>}
 Only call tools that appear in the provided tool list. Never invent arguments.
+When user asks for templates, motion graphics, color grading, audio ducking, silence auto-cutting, subtitles, or canvas reframing, select and invoke the dedicated montage tools with appropriate parameters.
 ''';
 
   @override
@@ -152,24 +161,184 @@ Only call tools that appear in the provided tool list. Never invent arguments.
   }) async {
     _cancel.throwIfCancelled();
     final step = plan.steps.where((s) => s.id == currentStepId).firstOrNull;
-    final reply = await _call(
-      system: _decisionSystemPrompt,
-      userContent: jsonEncode(<String, Object?>{
-        'goal': plan.goal,
-        'current_step': step == null
-            ? null
-            : <String, Object?>{
-                'description': step.description,
-                'expected_outcome': step.expectedOutcome,
-              },
-        'completed_steps': plan.completedSteps
-            .map((s) => s.resultSummary ?? s.description)
-            .toList(),
-        'tools': _toolCatalog(),
-        'project_context': context?.toPromptJson() ?? const <String, Object?>{},
-      }),
-      history: history,
-    );
+    final userPayload = jsonEncode(<String, Object?>{
+      'goal': plan.goal,
+      'current_step': step == null
+          ? null
+          : <String, Object?>{
+              'description': step.description,
+              'expected_outcome': step.expectedOutcome,
+            },
+      'completed_steps': plan.completedSteps
+          .map((s) => s.resultSummary ?? s.description)
+          .toList(),
+      'tools': _toolCatalog(),
+      'project_context': context?.toPromptJson() ?? const <String, Object?>{},
+    });
+
+    _ProviderReply reply;
+    try {
+      reply = await _call(
+        system: _decisionSystemPrompt,
+        userContent: userPayload,
+        history: history,
+      );
+    } on CancelledException {
+      rethrow;
+    } on ProviderAgentBrainException catch (e) {
+      if (e.code == ShadowErrorCode.providerAuth) {
+        rethrow;
+      }
+      if (e.code == ShadowErrorCode.agentCancelled) {
+        throw CancelledException(reason: e.message);
+      }
+      if (e.retryable) {
+        _cancel.throwIfCancelled();
+        try {
+          reply = await _call(
+            system: _decisionSystemPrompt,
+            userContent: userPayload,
+            history: history,
+          );
+        } on CancelledException {
+          rethrow;
+        } on ProviderAgentBrainException catch (retryErr) {
+          if (retryErr.code == ShadowErrorCode.providerAuth) {
+            rethrow;
+          }
+          if (retryErr.code == ShadowErrorCode.agentCancelled) {
+            throw CancelledException(reason: retryErr.message);
+          }
+          return FailDecision(
+            retryErr.code,
+            retryErr.message,
+            retryable: retryErr.retryable,
+          );
+        } on ProviderGatewayException catch (retryErr) {
+          if (retryErr.isAuth) {
+            rethrow;
+          }
+          if (retryErr.code == ShadowErrorCode.agentCancelled) {
+            throw CancelledException(reason: retryErr.message);
+          }
+          return FailDecision(
+            retryErr.code,
+            retryErr.message,
+            retryable: retryErr.retryable,
+          );
+        } catch (_) {
+          return FailDecision(
+            e.code,
+            e.message,
+            retryable: true,
+          );
+        }
+      } else {
+        return FailDecision(
+          e.code,
+          e.message,
+          retryable: false,
+        );
+      }
+    } on ProviderGatewayException catch (e) {
+      if (e.isAuth) {
+        rethrow;
+      }
+      if (e.code == ShadowErrorCode.agentCancelled) {
+        throw CancelledException(reason: e.message);
+      }
+      if (e.retryable) {
+        _cancel.throwIfCancelled();
+        try {
+          reply = await _call(
+            system: _decisionSystemPrompt,
+            userContent: userPayload,
+            history: history,
+          );
+        } on CancelledException {
+          rethrow;
+        } on ProviderAgentBrainException catch (retryErr) {
+          if (retryErr.code == ShadowErrorCode.providerAuth) {
+            rethrow;
+          }
+          if (retryErr.code == ShadowErrorCode.agentCancelled) {
+            throw CancelledException(reason: retryErr.message);
+          }
+          return FailDecision(
+            retryErr.code,
+            retryErr.message,
+            retryable: retryErr.retryable,
+          );
+        } on ProviderGatewayException catch (retryErr) {
+          if (retryErr.isAuth) {
+            rethrow;
+          }
+          if (retryErr.code == ShadowErrorCode.agentCancelled) {
+            throw CancelledException(reason: retryErr.message);
+          }
+          return FailDecision(
+            retryErr.code,
+            retryErr.message,
+            retryable: retryErr.retryable,
+          );
+        } catch (_) {
+          return FailDecision(
+            e.code,
+            e.message,
+            retryable: true,
+          );
+        }
+      } else {
+        return FailDecision(
+          e.code,
+          e.message,
+          retryable: false,
+        );
+      }
+    }
+
+    // Self-healing attempt: if the provider produced an empty response without tools
+    if (reply.toolCalls.isEmpty && reply.text.trim().isEmpty) {
+      final finish = reply.finishReason?.toUpperCase();
+      if (finish == 'SAFETY' ||
+          finish == 'CONTENT_FILTER' ||
+          finish == 'RECITATION') {
+        return FailDecision(
+          ShadowErrorCode.providerUnsupported,
+          'Provider blocked response due to content safety filters (finish_reason: ${reply.finishReason})',
+        );
+      }
+      if (finish == 'MAX_TOKENS' || finish == 'LENGTH') {
+        return FailDecision(
+          ShadowErrorCode.providerStreamBroken,
+          'Provider reached token limit ($maxOutputTokens tokens) without completing decision (finish_reason: ${reply.finishReason}).',
+          retryable: true,
+        );
+      }
+
+      // Retry once with a direct nudge
+      try {
+        final retryReply = await _call(
+          system: _decisionSystemPrompt,
+          userContent: jsonEncode(<String, Object?>{
+            'note':
+                'Your previous turn produced no response or tool calls. You must take an action now.',
+            'goal': plan.goal,
+            'current_step': step?.description ?? 'Execute current step',
+            'required_action':
+                'Call an available tool from the tool list or return a valid JSON action.',
+            'available_tools': [for (final t in tools) t.name],
+          }),
+          history: history,
+        );
+        if (retryReply.toolCalls.isNotEmpty ||
+            retryReply.text.trim().isNotEmpty) {
+          reply = retryReply;
+        }
+      } catch (_) {
+        // Fall through to diagnostic handling below.
+      }
+    }
 
     final directCalls = reply.toolCalls;
     final decoded = _decodeObjectOrNull(reply.text);
@@ -223,9 +392,14 @@ Only call tools that appear in the provided tool list. Never invent arguments.
         );
       case null:
         if (reply.text.trim().isEmpty) {
-          return const FailDecision(
+          final fr = reply.finishReason;
+          final detail = (fr != null && fr.isNotEmpty)
+              ? ' (finish_reason: $fr)'
+              : '';
+          return FailDecision(
             ShadowErrorCode.providerStreamBroken,
-            'Provider produced no text and no tool calls',
+            'Provider produced no text and no tool calls$detail',
+            retryable: true,
           );
         }
         return CompleteDecision(summary: reply.text.trim());

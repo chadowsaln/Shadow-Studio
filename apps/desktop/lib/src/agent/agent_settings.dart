@@ -82,11 +82,13 @@ class AgentSettings {
     required this.providerId,
     required this.model,
     this.baseUri,
+    this.timeoutSeconds,
   });
 
   final String providerId;
   final String model;
   final Uri? baseUri;
+  final int? timeoutSeconds;
 
   AgentProviderDescriptor get provider => agentProviderFor(providerId);
 
@@ -99,18 +101,28 @@ class AgentSettings {
     );
     final model = environment['SHADOW_AI_MODEL']?.trim();
     final base = environment['SHADOW_AI_BASE_URL']?.trim();
+    final timeoutStr = environment['SHADOW_AI_TIMEOUT_SECONDS']?.trim();
+    final timeoutSec =
+        timeoutStr == null || timeoutStr.isEmpty ? null : int.tryParse(timeoutStr);
     return AgentSettings(
       providerId: provider.id,
       model: model == null || model.isEmpty ? provider.defaultModel : model,
       baseUri: base == null || base.isEmpty ? null : Uri.tryParse(base),
+      timeoutSeconds: timeoutSec != null && timeoutSec > 0 ? timeoutSec : null,
     );
   }
 
-  AgentSettings copyWith({String? providerId, String? model, Uri? baseUri}) {
+  AgentSettings copyWith({
+    String? providerId,
+    String? model,
+    Uri? baseUri,
+    int? timeoutSeconds,
+  }) {
     return AgentSettings(
       providerId: providerId ?? this.providerId,
       model: model ?? this.model,
       baseUri: baseUri ?? this.baseUri,
+      timeoutSeconds: timeoutSeconds ?? this.timeoutSeconds,
     );
   }
 
@@ -118,6 +130,7 @@ class AgentSettings {
         'provider': providerId,
         'model': model,
         if (baseUri != null) 'baseUri': baseUri.toString(),
+        if (timeoutSeconds != null) 'timeoutSeconds': timeoutSeconds,
       };
 
   factory AgentSettings.fromJson(Map<String, Object?> json) {
@@ -130,16 +143,22 @@ class AgentSettings {
     final baseUri = rawBase is String && rawBase.trim().isNotEmpty
         ? Uri.tryParse(rawBase)
         : null;
+    final rawTimeout = json['timeoutSeconds'];
+    final timeoutSeconds = rawTimeout is int
+        ? rawTimeout
+        : (rawTimeout is String ? int.tryParse(rawTimeout) : null);
     return AgentSettings(
       providerId: provider.id,
       model: model,
       baseUri: baseUri,
+      timeoutSeconds:
+          timeoutSeconds != null && timeoutSeconds > 0 ? timeoutSeconds : null,
     );
   }
 
   @override
   String toString() =>
-      'AgentSettings(provider: $providerId, model: $model, baseUri: $baseUri)';
+      'AgentSettings(provider: $providerId, model: $model, baseUri: $baseUri, timeoutSeconds: $timeoutSeconds)';
 }
 
 /// Default per-user configuration directory for the desktop app.

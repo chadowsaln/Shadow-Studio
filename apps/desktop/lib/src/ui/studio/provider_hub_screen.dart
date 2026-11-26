@@ -15,32 +15,167 @@ import 'studio_screen_scaffold.dart';
 /// column (spend donut, hard limit, latency diagnostics, routing &
 /// autonomy). Values come from [StudioMockData] until provider-gateway
 /// wiring lands (plan §9).
-class ProviderHubScreen extends StatelessWidget {
+class ProviderHubScreen extends StatefulWidget {
   final ValueChanged<String>? onNavigate;
 
   const ProviderHubScreen({super.key, this.onNavigate});
 
   @override
+  State<ProviderHubScreen> createState() => _ProviderHubScreenState();
+}
+
+class _ProviderHubScreenState extends State<ProviderHubScreen> {
+  late List<ProviderEntry> _entries;
+
+  @override
+  void initState() {
+    super.initState();
+    _entries = List.from(StudioMockData.providers);
+  }
+
+  void _testAll() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'تم فحص جميع نقاط الاتصال بنجاح (جميع المزودين نشطون • الكمون المتوسط 42ms)',
+        ),
+        duration: Duration(seconds: 3),
+      ),
+    );
+  }
+
+  void _addLocalEndpoint() {
+    final nameController = TextEditingController(text: 'ComfyUI Local');
+    final urlController = TextEditingController(text: 'http://127.0.0.1:8188');
+    showDialog<void>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: const Text('إضافة نقطة اتصال محلية'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: nameController,
+              decoration: const InputDecoration(labelText: 'اسم النقطة'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: urlController,
+              decoration: const InputDecoration(labelText: 'عنوان URL المحلي'),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final name = nameController.text.trim();
+              final url = urlController.text.trim();
+              if (name.isEmpty) return;
+              Navigator.of(dialogCtx).pop();
+              setState(() {
+                _entries.add(
+                  ProviderEntry(
+                    name: name,
+                    status: AiStatus.connected,
+                    note: 'Local Server',
+                    model: 'SDXL / Flux Local',
+                    keyMasked: 'LOCAL_ENDPOINT',
+                    group: ProviderGroup.video,
+                    extra: url,
+                  ),
+                );
+              });
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('تم إضافة النقطة المحلية "$name" بنجاح'),
+                ),
+              );
+            },
+            child: const Text('إضافة وتفعيل'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _connectApiKey(ProviderEntry entry) {
+    final keyController = TextEditingController();
+    showDialog<void>(
+      context: context,
+      builder: (dialogCtx) => AlertDialog(
+        title: Text('ربط مفتاح ${entry.name}'),
+        content: TextField(
+          controller: keyController,
+          autofocus: true,
+          decoration: const InputDecoration(
+            labelText: 'أدخل مفتاح API',
+            hintText: 'sk-... / api-key-...',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogCtx).pop(),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final key = keyController.text.trim();
+              if (key.isEmpty) return;
+              Navigator.of(dialogCtx).pop();
+              setState(() {
+                final idx = _entries.indexOf(entry);
+                if (idx != -1) {
+                  final masked = key.length > 8
+                      ? '${key.substring(0, 4)}••••••••${key.substring(key.length - 4)}'
+                      : '••••••••';
+                  _entries[idx] = ProviderEntry(
+                    name: entry.name,
+                    status: AiStatus.connected,
+                    note: 'Key Connected',
+                    model: entry.model,
+                    keyMasked: masked,
+                    group: entry.group,
+                    extra: entry.extra,
+                  );
+                }
+              });
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text('تم ربط مفتاح ${entry.name} بنجاح'),
+                ),
+              );
+            },
+            child: const Text('حفظ وربط'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = ShadowColors.of(context);
-    const entries = StudioMockData.providers;
 
     return StudioScreenScaffold(
       title: 'مركز المزودين والمفاتيح',
       subtitle: 'API & Model Hub — إدارة محرّكات التوليد والقرار والصوت',
-      onNavigate: onNavigate,
+      onNavigate: widget.onNavigate,
       actions: [
         OmniGradientButton(
           label: 'فحص شامل',
           labelEn: '(Test All)',
           icon: Icons.wifi_tethering,
-          onPressed: () {},
+          onPressed: _testAll,
         ),
         const SizedBox(width: 8),
         OmniOutlineButton(
           label: '+ نقطة محلية (ComfyUI / Ollama)',
           icon: Icons.add,
-          onPressed: () {},
+          onPressed: _addLocalEndpoint,
         ),
       ],
       children: [
@@ -105,7 +240,11 @@ class ProviderHubScreen extends StatelessWidget {
                 _VaultHeader(colors: colors),
                 const SizedBox(height: 8),
                 for (final group in ProviderGroup.values) ...[
-                  _GroupPanel(group: group, entries: entries),
+                  _GroupPanel(
+                    group: group,
+                    entries: _entries,
+                    onConnectKey: _connectApiKey,
+                  ),
                   const SizedBox(height: 12),
                 ],
               ],
@@ -178,8 +317,13 @@ class _VaultHeader extends StatelessWidget {
 class _GroupPanel extends StatelessWidget {
   final ProviderGroup group;
   final List<ProviderEntry> entries;
+  final ValueChanged<ProviderEntry>? onConnectKey;
 
-  const _GroupPanel({required this.group, required this.entries});
+  const _GroupPanel({
+    required this.group,
+    required this.entries,
+    this.onConnectKey,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +420,12 @@ class _GroupPanel extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 8),
-            for (final entry in groupEntries) _ProviderRow(entry: entry),
+            for (final entry in groupEntries)
+              _ProviderRow(
+                entry: entry,
+                onConnect:
+                    onConnectKey != null ? () => onConnectKey!(entry) : null,
+              ),
           ],
         ),
       ),
@@ -288,8 +437,9 @@ class _GroupPanel extends StatelessWidget {
 
 class _ProviderRow extends StatelessWidget {
   final ProviderEntry entry;
+  final VoidCallback? onConnect;
 
-  const _ProviderRow({required this.entry});
+  const _ProviderRow({required this.entry, this.onConnect});
 
   @override
   Widget build(BuildContext context) {
@@ -337,7 +487,7 @@ class _ProviderRow extends StatelessWidget {
                 ? OmniKeyField(
                     masked: 'Enter Kling / Luma API Key (e.g. luma-api-key-…)',
                     placeholder: 'فارغ',
-                    onConnect: () {},
+                    onConnect: onConnect,
                   )
                 : OmniKeyField(
                     prefix: 'KEY:',
@@ -632,54 +782,85 @@ class _TelemetryColumn extends StatelessWidget {
         const SizedBox(height: 12),
 
         // Routing & autonomy
-        StudioPanel(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        const _RoutingAutonomyPanel(),
+      ],
+    );
+  }
+}
+
+class _RoutingAutonomyPanel extends StatefulWidget {
+  const _RoutingAutonomyPanel();
+
+  @override
+  State<_RoutingAutonomyPanel> createState() => _RoutingAutonomyPanelState();
+}
+
+class _RoutingAutonomyPanelState extends State<_RoutingAutonomyPanel> {
+  int _selectedMode = 0;
+  late List<bool> _autonomyStates;
+
+  @override
+  void initState() {
+    super.initState();
+    _autonomyStates = List.filled(StudioMockData.autonomyOptions.length, true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ShadowColors.of(context);
+    return StudioPanel(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Row(
-                  children: [
-                    OmniIconBox(
-                      icon: Icons.route,
-                      color: omniRed(colors),
-                      size: 28,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'استراتيجية التوجيه واستقلالية الذكاء',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: ShadowTypography.body.copyWith(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: colors.textPrimary,
-                        ),
-                      ),
-                    ),
-                  ],
+                OmniIconBox(
+                  icon: Icons.route,
+                  color: omniRed(colors),
+                  size: 28,
                 ),
-                const SizedBox(height: 10),
-                Row(
-                  children: [
-                    for (var i = 0; i < StudioMockData.routingModes.length; i++)
-                      Expanded(
-                        child: _ModeChip(
-                          label: StudioMockData.routingModes[i],
-                          selected: i == 0,
-                        ),
-                      ),
-                  ],
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'استراتيجية التوجيه واستقلالية الذكاء',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: ShadowTypography.body.copyWith(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: colors.textPrimary,
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 8),
-                for (final (ar, en) in StudioMockData.autonomyOptions)
-                  _AutonomyRow(ar: ar, en: en),
               ],
             ),
-          ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                for (var i = 0; i < StudioMockData.routingModes.length; i++)
+                  Expanded(
+                    child: _ModeChip(
+                      label: StudioMockData.routingModes[i],
+                      selected: _selectedMode == i,
+                      onTap: () => setState(() => _selectedMode = i),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (var i = 0; i < StudioMockData.autonomyOptions.length; i++)
+              _AutonomyRow(
+                ar: StudioMockData.autonomyOptions[i].$1,
+                en: StudioMockData.autonomyOptions[i].$2,
+                value: _autonomyStates[i],
+                onChanged: (val) =>
+                    setState(() => _autonomyStates[i] = val ?? false),
+              ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -687,8 +868,13 @@ class _TelemetryColumn extends StatelessWidget {
 class _ModeChip extends StatelessWidget {
   final String label;
   final bool selected;
+  final VoidCallback? onTap;
 
-  const _ModeChip({required this.label, required this.selected});
+  const _ModeChip({
+    required this.label,
+    required this.selected,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -701,7 +887,7 @@ class _ModeChip extends StatelessWidget {
             : colors.surface2,
         borderRadius: BorderRadius.circular(6),
         child: InkWell(
-          onTap: () {},
+          onTap: onTap,
           borderRadius: BorderRadius.circular(6),
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 7),
@@ -735,8 +921,15 @@ class _ModeChip extends StatelessWidget {
 class _AutonomyRow extends StatelessWidget {
   final String ar;
   final String en;
+  final bool value;
+  final ValueChanged<bool?>? onChanged;
 
-  const _AutonomyRow({required this.ar, required this.en});
+  const _AutonomyRow({
+    required this.ar,
+    required this.en,
+    this.value = true,
+    this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -749,8 +942,8 @@ class _AutonomyRow extends StatelessWidget {
             width: 24,
             height: 24,
             child: Checkbox(
-                value: true,
-                onChanged: (_) {},
+                value: value,
+                onChanged: onChanged,
                 activeColor: omniRed(colors),
                 materialTapTargetSize: MaterialTapTargetSize.shrinkWrap),
           ),

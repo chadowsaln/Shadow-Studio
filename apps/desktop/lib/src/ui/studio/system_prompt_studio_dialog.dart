@@ -36,6 +36,22 @@ class _SystemPromptStudioDialogState extends State<SystemPromptStudioDialog> {
   late final TextEditingController _testController;
   bool _running = false;
   String _streamedResponse = '';
+  int _selectedTemplateIndex = 0;
+
+  static const _promptTemplates = <(String, String)>[
+    (
+      'Cyberpunk Director',
+      'أنت مدير مونتاج (Cyberpunk Director) متخصص في الإيقاع السريع والتناقض اللوني النيوني. ركز على القطع الحاد مع الإيقاع الإلكتروني وتأثيرات Glitch والانتقالات الخاطفة.',
+    ),
+    (
+      'Cinematic Realism',
+      'أنت مخرج سينمائي واقعي (Cinematic Realism). ركز على اللقطات التأسيسية الطويلة، والانتقالات الناعمة المبنية على حركة الكاميرا والعمق البصري الطبيعي بدون مؤثرات صارخة.',
+    ),
+    (
+      'Fast Reels',
+      'أنت خبير مونتاج الفيديوهات القصيرة (Fast Reels 9:16). اجذب انتباه المشاهد في أول ثانيتين، مع قطع كل 1-2 ثانية متزامن مع دقات الموسيقى واستخدام نصوص بارزة.',
+    ),
+  ];
 
   @override
   void initState() {
@@ -193,13 +209,26 @@ class _SystemPromptStudioDialogState extends State<SystemPromptStudioDialog> {
                               spacing: 6,
                               runSpacing: 6,
                               children: [
-                                OmniMonoChip(
-                                  text: 'Cyberpunk Director',
-                                  color: omniRed(colors),
-                                  filled: true,
-                                ),
-                                const OmniMonoChip(text: 'Cinematic Realism'),
-                                const OmniMonoChip(text: 'Fast Reels'),
+                                for (var i = 0;
+                                    i < _promptTemplates.length;
+                                    i++)
+                                  InkWell(
+                                    onTap: () {
+                                      setState(() {
+                                        _selectedTemplateIndex = i;
+                                        _promptController.text =
+                                            _promptTemplates[i].$2;
+                                      });
+                                    },
+                                    borderRadius: BorderRadius.circular(4),
+                                    child: OmniMonoChip(
+                                      text: _promptTemplates[i].$1,
+                                      color: _selectedTemplateIndex == i
+                                          ? omniRed(colors)
+                                          : null,
+                                      filled: _selectedTemplateIndex == i,
+                                    ),
+                                  ),
                               ],
                             ),
                             const SizedBox(height: 8),

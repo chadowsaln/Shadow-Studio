@@ -63,5 +63,6 @@ class AddTrackCommand implements EditCommand {
   int get hashCode => track.hashCode;
 
   @override
-  String toString() => 'AddTrackCommand(${track.name}, id: ${track.id}, pos: ${track.position})';
+  String toString() =>
+      'AddTrackCommand(${track.name}, id: ${track.id}, pos: ${track.position})';
 }

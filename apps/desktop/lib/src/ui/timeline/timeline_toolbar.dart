@@ -77,6 +77,18 @@ class TimelineToolbar extends StatelessWidget {
                 : null,
           ),
 
+          // Ripple Delete Selected Clip
+          IconButton(
+            icon: const Icon(Icons.delete_sweep_outlined, size: 16),
+            color: controller.selectedClipId != null
+                ? colors.danger
+                : colors.textMuted,
+            tooltip: 'Ripple Delete (Shift+Delete)',
+            onPressed: controller.selectedClipId != null
+                ? () => controller.rippleDeleteSelectedClip()
+                : null,
+          ),
+
           const Spacer(),
 
           // Fit to timeline

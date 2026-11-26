@@ -201,22 +201,19 @@ void main() {
       final adapter = CoreEditingServiceAdapter(editing);
       final tool = TimelineEditTool(adapter);
 
-      final result = await tool.execute(
-        _ctx(revision: 1),
-        <String, Object?>{
-          'operations': <Object?>[
-            <String, Object?>{
-              'type': 'add_clip',
-              'target': 'track_v1',
-              'payload': <String, Object?>{
-                'assetId': 'asset_intro',
-                'startTick': 0,
-                'durationTicks': 30000000,
-              },
+      final result = await tool.execute(_ctx(revision: 1), <String, Object?>{
+        'operations': <Object?>[
+          <String, Object?>{
+            'type': 'add_clip',
+            'target': 'track_v1',
+            'payload': <String, Object?>{
+              'assetId': 'asset_intro',
+              'startTick': 0,
+              'durationTicks': 30000000,
             },
-          ],
-        },
-      );
+          },
+        ],
+      });
 
       expect(result.success, isTrue);
       expect(result.data['revision'], 2);
@@ -226,22 +223,19 @@ void main() {
 
     test('rejects a stale revision without applying edits', () async {
       final tool = TimelineEditTool(CoreEditingServiceAdapter(editing));
-      final result = await tool.execute(
-        _ctx(revision: 0),
-        <String, Object?>{
-          'operations': <Object?>[
-            <String, Object?>{
-              'type': 'add_clip',
-              'target': 'track_v1',
-              'payload': <String, Object?>{
-                'assetId': 'asset_intro',
-                'startTick': 0,
-                'durationTicks': 10,
-              },
+      final result = await tool.execute(_ctx(revision: 0), <String, Object?>{
+        'operations': <Object?>[
+          <String, Object?>{
+            'type': 'add_clip',
+            'target': 'track_v1',
+            'payload': <String, Object?>{
+              'assetId': 'asset_intro',
+              'startTick': 0,
+              'durationTicks': 10,
             },
-          ],
-        },
-      );
+          },
+        ],
+      });
       expect(result.success, isFalse);
       expect(result.errorCode, ShadowErrorCode.editRevisionMismatch);
       expect(editing.currentDocument.tracks.single.clips, isEmpty);
@@ -251,23 +245,20 @@ void main() {
       final adapter = CoreEditingServiceAdapter(editing);
       final tool = TimelineEditTool(adapter);
 
-      final added = await tool.execute(
-        _ctx(revision: 1),
-        <String, Object?>{
-          'operations': <Object?>[
-            <String, Object?>{
-              'type': 'add_clip',
-              'target': 'track_v1',
-              'payload': <String, Object?>{
-                'clipId': 'clip_a',
-                'assetId': 'asset_intro',
-                'startTick': 0,
-                'durationTicks': 10000000,
-              },
+      final added = await tool.execute(_ctx(revision: 1), <String, Object?>{
+        'operations': <Object?>[
+          <String, Object?>{
+            'type': 'add_clip',
+            'target': 'track_v1',
+            'payload': <String, Object?>{
+              'clipId': 'clip_a',
+              'assetId': 'asset_intro',
+              'startTick': 0,
+              'durationTicks': 10000000,
             },
-          ],
-        },
-      );
+          },
+        ],
+      });
       expect(added.success, isTrue);
       final revision = added.data['revision'] as int;
 
@@ -293,10 +284,9 @@ void main() {
 
     test('rejects malformed operations', () async {
       final tool = TimelineEditTool(CoreEditingServiceAdapter(editing));
-      final result = await tool.execute(
-        _ctx(revision: 1),
-        <String, Object?>{'operations': <Object?>[]},
-      );
+      final result = await tool.execute(_ctx(revision: 1), <String, Object?>{
+        'operations': <Object?>[],
+      });
       expect(result.success, isFalse);
       expect(result.errorCode, ShadowErrorCode.toolInvalidArgs);
     });

@@ -67,7 +67,8 @@ void main() {
       expect(forwardResult.document.tracks[2].position, equals(2));
 
       // Execute inverse
-      final inverseResult = forwardResult.inverse.execute(forwardResult.document);
+      final inverseResult =
+          forwardResult.inverse.execute(forwardResult.document);
       expect(inverseResult.document, equals(baseDoc));
     });
 
@@ -80,7 +81,8 @@ void main() {
       expect(forwardResult.document.tracks[0].position, equals(0));
 
       // Execute inverse
-      final inverseResult = forwardResult.inverse.execute(forwardResult.document);
+      final inverseResult =
+          forwardResult.inverse.execute(forwardResult.document);
       expect(inverseResult.document, equals(baseDoc));
     });
 
@@ -101,7 +103,8 @@ void main() {
       expect(forwardResult.document.tracks[0].clips[0].id, equals(clip.id));
 
       // Execute inverse
-      final inverseResult = forwardResult.inverse.execute(forwardResult.document);
+      final inverseResult =
+          forwardResult.inverse.execute(forwardResult.document);
       expect(inverseResult.document, equals(baseDoc));
     });
 
@@ -126,11 +129,14 @@ void main() {
       expect(forwardResult.document.tracks[0].clips, isEmpty);
 
       // Execute inverse
-      final inverseResult = forwardResult.inverse.execute(forwardResult.document);
+      final inverseResult =
+          forwardResult.inverse.execute(forwardResult.document);
       expect(inverseResult.document, equals(docWithClip));
     });
 
-    test('MoveClipCommand within same track and inverse restores exact previous document', () {
+    test(
+        'MoveClipCommand within same track and inverse restores exact previous document',
+        () {
       final clip = Clip.video(
         id: UuidV7.generate(),
         assetId: sampleVideoAsset.id,
@@ -151,14 +157,18 @@ void main() {
       );
 
       final forwardResult = cmd.execute(docWithClip);
-      expect(forwardResult.document.tracks[0].clips[0].timelineStartTicks, equals(4000000));
+      expect(forwardResult.document.tracks[0].clips[0].timelineStartTicks,
+          equals(4000000));
 
       // Execute inverse
-      final inverseResult = forwardResult.inverse.execute(forwardResult.document);
+      final inverseResult =
+          forwardResult.inverse.execute(forwardResult.document);
       expect(inverseResult.document, equals(docWithClip));
     });
 
-    test('MoveClipCommand across tracks and inverse restores exact previous document', () {
+    test(
+        'MoveClipCommand across tracks and inverse restores exact previous document',
+        () {
       // Add another video track
       final track2 = Track(
         id: UuidV7.generate(),
@@ -188,12 +198,20 @@ void main() {
       );
 
       final forwardResult = cmd.execute(docWithClip);
-      expect(forwardResult.document.findTrack(docWithClip.tracks[0].id)!.clips, isEmpty);
-      expect(forwardResult.document.findTrack(track2.id)!.clips.length, equals(1));
-      expect(forwardResult.document.findTrack(track2.id)!.clips[0].timelineStartTicks, equals(5000000));
+      expect(forwardResult.document.findTrack(docWithClip.tracks[0].id)!.clips,
+          isEmpty);
+      expect(
+          forwardResult.document.findTrack(track2.id)!.clips.length, equals(1));
+      expect(
+          forwardResult.document
+              .findTrack(track2.id)!
+              .clips[0]
+              .timelineStartTicks,
+          equals(5000000));
 
       // Execute inverse
-      final inverseResult = forwardResult.inverse.execute(forwardResult.document);
+      final inverseResult =
+          forwardResult.inverse.execute(forwardResult.document);
       expect(inverseResult.document, equals(docWithClip));
     });
 
@@ -226,7 +244,8 @@ void main() {
       expect(trimmedClip.sourceInTicks, equals(1500000));
 
       // Execute inverse
-      final inverseResult = forwardResult.inverse.execute(forwardResult.document);
+      final inverseResult =
+          forwardResult.inverse.execute(forwardResult.document);
       expect(inverseResult.document, equals(docWithClip));
     });
 
@@ -271,11 +290,14 @@ void main() {
       expect(clips[1].sourceInTicks, equals(4000000));
 
       // Execute inverse (JoinClipCommand)
-      final inverseResult = forwardResult.inverse.execute(forwardResult.document);
+      final inverseResult =
+          forwardResult.inverse.execute(forwardResult.document);
       expect(inverseResult.document, equals(docWithClip));
     });
 
-    test('AddAssetCommand and RemoveAssetCommand inverses restore exact document', () {
+    test(
+        'AddAssetCommand and RemoveAssetCommand inverses restore exact document',
+        () {
       final newAsset = Asset(
         id: UuidV7.generate(),
         kind: AssetKind.image,
@@ -294,9 +316,12 @@ void main() {
       // Direct remove command and inverse
       final directRemoveCmd = RemoveAssetCommand(assetId: sampleAudioAsset.id);
       final directRemoveResult = directRemoveCmd.execute(baseDoc);
-      expect(directRemoveResult.document.assets.containsKey(sampleAudioAsset.id), isFalse);
+      expect(
+          directRemoveResult.document.assets.containsKey(sampleAudioAsset.id),
+          isFalse);
 
-      final restoreAssetResult = directRemoveResult.inverse.execute(directRemoveResult.document);
+      final restoreAssetResult =
+          directRemoveResult.inverse.execute(directRemoveResult.document);
       expect(restoreAssetResult.document, equals(baseDoc));
     });
   });

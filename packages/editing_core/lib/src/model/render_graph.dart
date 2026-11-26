@@ -57,7 +57,8 @@ class RenderGraph {
       ),
       backgroundRgba: (json['background_rgba'] as String?) ?? '#000000FF',
       tracks: rawTracks
-          .map((t) => RenderGraphTrack.fromJson((t as Map).cast<String, Object?>()))
+          .map((t) =>
+              RenderGraphTrack.fromJson((t as Map).cast<String, Object?>()))
           .toList(),
     );
   }

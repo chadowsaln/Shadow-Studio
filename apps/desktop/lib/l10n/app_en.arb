@@ -131,5 +131,37 @@
   "pause": "Pause",
   "@pause": {
     "description": "Pause action"
+  },
+  "montageStudio": "Montage & Motion Studio",
+  "@montageStudio": {
+    "description": "Studio tab for templates and motion"
+  },
+  "templatesTab": "Templates",
+  "@templatesTab": {
+    "description": "Templates subtab"
+  },
+  "motionTab": "Motion Graphics",
+  "@motionTab": {
+    "description": "Motion graphics subtab"
+  },
+  "montageSuiteTab": "Montage Science",
+  "@montageSuiteTab": {
+    "description": "Montage suite subtab"
+  },
+  "auditTab": "AI Rhythm Audit",
+  "@auditTab": {
+    "description": "AI audit subtab"
+  },
+  "autoCutSilence": "Auto-Cut Silence",
+  "@autoCutSilence": {
+    "description": "Auto-cut silence feature"
+  },
+  "audioDucking": "Audio Ducking",
+  "@audioDucking": {
+    "description": "Audio ducking feature"
+  },
+  "colorGrading": "Cinematic Color Grade",
+  "@colorGrading": {
+    "description": "Color grading presets"
   }
 }

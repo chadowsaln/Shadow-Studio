@@ -49,7 +49,8 @@ class SetClipEffectsCommand implements EditCommand {
     final seen = <String>{};
     for (final effect in effects) {
       if (effect.effectKey.trim().isEmpty) {
-        throw ShadowError.invalidOperation('Effect id "${effect.id}" has an empty key');
+        throw ShadowError.invalidOperation(
+            'Effect id "${effect.id}" has an empty key');
       }
       if (!seen.add(effect.id)) {
         throw ShadowError.invalidOperation(

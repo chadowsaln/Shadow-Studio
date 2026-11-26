@@ -184,6 +184,15 @@ void main() {
           'media_probe',
           'media_analysis',
           'timeline_edit',
+          'search_templates',
+          'apply_template',
+          'generate_motion_graphics',
+          'apply_color_grade',
+          'auto_cut_silence',
+          'apply_audio_ducking',
+          'generate_subtitles',
+          'reframe_canvas',
+          'get_montage_suggestions',
         ]),
       );
     });

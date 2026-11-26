@@ -47,5 +47,6 @@ class RangeTicks {
   int get hashCode => Object.hash(startTicks, durationTicks);
 
   @override
-  String toString() => 'RangeTicks([$startTicks, $endTicks), duration: $durationTicks)';
+  String toString() =>
+      'RangeTicks([$startTicks, $endTicks), duration: $durationTicks)';
 }

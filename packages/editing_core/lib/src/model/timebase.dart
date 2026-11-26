@@ -11,7 +11,7 @@ class Timebase {
   final int fpsNum;
   final int fpsDen;
   final int sampleRate; // 44100, 48000, 96000
-  final int channels;   // 1 to 8
+  final int channels; // 1 to 8
 
   const Timebase({
     this.ticksPerSecond = standardTicksPerSecond,
@@ -22,12 +22,14 @@ class Timebase {
   })  : assert(ticksPerSecond == 1000000, 'ticksPerSecond must be 1,000,000'),
         assert(fpsNum >= 1, 'fpsNum must be >= 1'),
         assert(fpsDen >= 1, 'fpsDen must be >= 1'),
-        assert(sampleRate == 44100 || sampleRate == 48000 || sampleRate == 96000,
+        assert(
+            sampleRate == 44100 || sampleRate == 48000 || sampleRate == 96000,
             'sampleRate must be 44100, 48000, or 96000'),
         assert(channels >= 1 && channels <= 8, 'channels must be 1 to 8');
 
   /// Standard 30 fps (30/1).
-  factory Timebase.fps30({int sampleRate = 48000, int channels = 2}) => Timebase(
+  factory Timebase.fps30({int sampleRate = 48000, int channels = 2}) =>
+      Timebase(
         fpsNum: 30,
         fpsDen: 1,
         sampleRate: sampleRate,
@@ -35,7 +37,8 @@ class Timebase {
       );
 
   /// NTSC standard 29.97 fps (30000/1001).
-  factory Timebase.ntsc2997({int sampleRate = 48000, int channels = 2}) => Timebase(
+  factory Timebase.ntsc2997({int sampleRate = 48000, int channels = 2}) =>
+      Timebase(
         fpsNum: 30000,
         fpsDen: 1001,
         sampleRate: sampleRate,
@@ -43,7 +46,8 @@ class Timebase {
       );
 
   /// Standard 60 fps (60/1).
-  factory Timebase.fps60({int sampleRate = 48000, int channels = 2}) => Timebase(
+  factory Timebase.fps60({int sampleRate = 48000, int channels = 2}) =>
+      Timebase(
         fpsNum: 60,
         fpsDen: 1,
         sampleRate: sampleRate,
@@ -51,7 +55,8 @@ class Timebase {
       );
 
   /// Cinematic 24 fps (24/1).
-  factory Timebase.fps24({int sampleRate = 48000, int channels = 2}) => Timebase(
+  factory Timebase.fps24({int sampleRate = 48000, int channels = 2}) =>
+      Timebase(
         fpsNum: 24,
         fpsDen: 1,
         sampleRate: sampleRate,
@@ -83,7 +88,8 @@ class Timebase {
 
   factory Timebase.fromJson(Map<String, Object?> json) {
     return Timebase(
-      ticksPerSecond: (json['ticks_per_second'] as int?) ?? standardTicksPerSecond,
+      ticksPerSecond:
+          (json['ticks_per_second'] as int?) ?? standardTicksPerSecond,
       fpsNum: json['fps_num'] as int,
       fpsDen: json['fps_den'] as int,
       sampleRate: (json['sample_rate'] as int?) ?? 48000,
@@ -103,8 +109,10 @@ class Timebase {
           channels == other.channels;
 
   @override
-  int get hashCode => Object.hash(ticksPerSecond, fpsNum, fpsDen, sampleRate, channels);
+  int get hashCode =>
+      Object.hash(ticksPerSecond, fpsNum, fpsDen, sampleRate, channels);
 
   @override
-  String toString() => 'Timebase($fpsNum/$fpsDen fps, ${sampleRate}Hz, ${channels}ch)';
+  String toString() =>
+      'Timebase($fpsNum/$fpsDen fps, ${sampleRate}Hz, ${channels}ch)';
 }

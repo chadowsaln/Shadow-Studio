@@ -11,6 +11,9 @@ class CoreEditingServiceAdapter implements EditingService {
 
   final core.EditingService _core;
 
+  /// Underlying pure Dart editing service with direct document state access.
+  core.EditingService get coreService => _core;
+
   @override
   int get revision => _core.revision;
 
@@ -70,7 +73,10 @@ class CoreEditingServiceAdapter implements EditingService {
     return graph.toJson();
   }
 
-  EditOutcome _mapOutcome(core.EditOutcome outcome, List<EditOperation> applied) {
+  EditOutcome _mapOutcome(
+    core.EditOutcome outcome,
+    List<EditOperation> applied,
+  ) {
     if (outcome is core.EditSuccess) {
       return EditOutcome(
         revision: outcome.revision,
@@ -98,7 +104,8 @@ class CoreEditingServiceAdapter implements EditingService {
           clip: core.Clip(
             id: payload['clipId'] as String? ?? core.UuidV7.generate(),
             assetId:
-                payload['assetId'] as String? ?? payload['assetPath'] as String?,
+                payload['assetId'] as String? ??
+                payload['assetPath'] as String?,
             kind: _clipKind(payload['kind'] as String?),
             timelineStartTicks: _int(payload['startTick'], 'startTick'),
             durationTicks: _int(payload['durationTicks'], 'durationTicks'),
@@ -112,8 +119,10 @@ class CoreEditingServiceAdapter implements EditingService {
           trackId: _trackFor(payload['clipId'] as String, operation.target),
           clipId: payload['clipId'] as String,
           newTimelineStartTicks:
-              payload['startTick'] as int? ?? _clip(payload['clipId'] as String).timelineStartTicks,
-          newDurationTicks: payload['durationTicks'] as int? ??
+              payload['startTick'] as int? ??
+              _clip(payload['clipId'] as String).timelineStartTicks,
+          newDurationTicks:
+              payload['durationTicks'] as int? ??
               _durationFromInOut(payload, operation),
           newSourceInTicks: payload['inTick'] as int? ?? 0,
         );
@@ -148,6 +157,43 @@ class CoreEditingServiceAdapter implements EditingService {
             kind: _trackKind(payload['kind'] as String?),
             position: payload['position'] as int? ?? 0,
             name: payload['name'] as String? ?? operation.target,
+          ),
+        );
+
+      case 'ripple_delete':
+        final clipId = payload['clipId'] as String? ?? operation.target;
+        return core.RippleDeleteClipCommand(
+          trackId: _trackFor(clipId, operation.target),
+          clipId: clipId,
+          rippleAllTracks: payload['rippleAllTracks'] as bool? ?? false,
+        );
+
+      case 'set_track_gain':
+        return core.SetTrackAudioCommand(
+          trackId: operation.target,
+          gainMb: _int(payload['gainMb'], 'gainMb'),
+        );
+
+      case 'set_clip_gain':
+        final clipId = payload['clipId'] as String? ?? operation.target;
+        return core.SetClipAudioCommand(
+          trackId: _trackFor(clipId, operation.target),
+          clipId: clipId,
+          gainMb: _int(payload['gainMb'], 'gainMb'),
+        );
+
+      case 'add_text':
+        return core.AddTextLayerCommand(
+          trackId: operation.target,
+          layer: core.TextLayer(
+            id: payload['layerId'] as String? ?? core.UuidV7.generate(),
+            text: payload['text'] as String?,
+            subtitle: payload['subtitle'] as bool? ?? false,
+            fontKey: payload['fontKey'] as String? ?? 'Cairo-Bold',
+            fontSizePx: payload['fontSizePx'] as int? ?? 44,
+            colorHex: payload['colorHex'] as String? ?? '#FFFFFF',
+            startTicks: _int(payload['startTick'], 'startTick'),
+            durationTicks: _int(payload['durationTicks'], 'durationTicks'),
           ),
         );
 
@@ -194,7 +240,10 @@ class CoreEditingServiceAdapter implements EditingService {
     );
   }
 
-  int _durationFromInOut(Map<String, Object?> payload, EditOperation operation) {
+  int _durationFromInOut(
+    Map<String, Object?> payload,
+    EditOperation operation,
+  ) {
     final inTick = payload['inTick'] as int?;
     final outTick = payload['outTick'] as int?;
     if (inTick != null && outTick != null) {

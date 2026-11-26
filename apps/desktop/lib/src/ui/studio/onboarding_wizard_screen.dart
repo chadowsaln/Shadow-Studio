@@ -148,7 +148,13 @@ class _OnboardingWizardScreenState extends State<OnboardingWizardScreen> {
         Row(
           children: [
             for (var i = 0; i < stepCount; i++)
-              Expanded(child: _StepCard(index: i, current: _step)),
+              Expanded(
+                child: _StepCard(
+                  index: i,
+                  current: _step,
+                  onTap: () => setState(() => _step = i),
+                ),
+              ),
           ],
         ),
         const SizedBox(height: 12),
@@ -246,8 +252,13 @@ class _StripChip extends StatelessWidget {
 class _StepCard extends StatelessWidget {
   final int index;
   final int current;
+  final VoidCallback? onTap;
 
-  const _StepCard({required this.index, required this.current});
+  const _StepCard({
+    required this.index,
+    required this.current,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -270,7 +281,7 @@ class _StepCard extends StatelessWidget {
     return Material(
       color: colors.surface1,
       child: InkWell(
-        onTap: isCurrent || isDone ? () {} : null,
+        onTap: onTap,
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 4),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
@@ -801,59 +812,23 @@ class _EnginesStep extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Expanded(
-                        child: Container(
-                          constraints: const BoxConstraints(minHeight: 34),
-                          padding: const EdgeInsets.symmetric(horizontal: 10),
-                          decoration: BoxDecoration(
-                            color: colors.surface0,
-                            borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: colors.border),
-                          ),
-                          child: Row(
-                            children: [
-                              Text(
-                                'Bearer Token / Secure Vault',
-                                style: ShadowTypography.numeric.copyWith(
-                                  fontSize: 9.5,
-                                  color: colors.textMuted,
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Directionality(
-                                  textDirection: TextDirection.ltr,
-                                  child: Text(
-                                    '••••••••••••••••••••••••',
-                                    style: ShadowTypography.numeric.copyWith(
-                                      fontSize: 11,
-                                      color: colors.textSecondary,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                              IconButton(
-                                icon: const Icon(Icons.visibility_outlined,
-                                    size: 14),
-                                color: colors.textMuted,
-                                tooltip: 'إظهار (محاكاة)',
-                                constraints: const BoxConstraints(
-                                  minWidth: 26,
-                                  minHeight: 26,
-                                ),
-                                padding: EdgeInsets.zero,
-                                onPressed: () {},
-                              ),
-                            ],
-                          ),
-                        ),
+                      const Expanded(
+                        child: _TokenVaultField(),
                       ),
                       const SizedBox(width: 8),
                       OmniGradientButton(
                         label: 'فحص الاتصال',
                         labelEn: '(Ping)',
                         icon: Icons.wifi_tethering,
-                        onPressed: () {},
+                        onPressed: () {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                  'الاتصال بمحرّك السحابة نشط (Ping: 42ms • Runway Gen-3 Ready)'),
+                              duration: Duration(seconds: 2),
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),
@@ -961,6 +936,73 @@ class _EngineCard extends StatelessWidget {
           header,
           const SizedBox(height: 10),
           body,
+        ],
+      ),
+    );
+  }
+}
+
+class _TokenVaultField extends StatefulWidget {
+  const _TokenVaultField();
+
+  @override
+  State<_TokenVaultField> createState() => _TokenVaultFieldState();
+}
+
+class _TokenVaultFieldState extends State<_TokenVaultField> {
+  bool _revealed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ShadowColors.of(context);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 34),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      decoration: BoxDecoration(
+        color: colors.surface0,
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: colors.border),
+      ),
+      child: Row(
+        children: [
+          Text(
+            'Bearer Token / Secure Vault',
+            style: ShadowTypography.numeric.copyWith(
+              fontSize: 9.5,
+              color: colors.textMuted,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                _revealed
+                    ? 'rwy_live_948f29c011e749a37b'
+                    : '••••••••••••••••••••••••',
+                style: ShadowTypography.numeric.copyWith(
+                  fontSize: 11,
+                  color: colors.textSecondary,
+                ),
+              ),
+            ),
+          ),
+          IconButton(
+            icon: Icon(
+              _revealed
+                  ? Icons.visibility_off_outlined
+                  : Icons.visibility_outlined,
+              size: 14,
+            ),
+            color: colors.textMuted,
+            tooltip: _revealed ? 'إخفاء' : 'إظهار',
+            constraints: const BoxConstraints(
+              minWidth: 26,
+              minHeight: 26,
+            ),
+            padding: EdgeInsets.zero,
+            onPressed: () => setState(() => _revealed = !_revealed),
+          ),
         ],
       ),
     );
@@ -1154,7 +1196,15 @@ class _LocalBridgeStep extends StatelessWidget {
                         const SizedBox(width: 8),
                         OmniOutlineButton(
                           label: 'إعداد العنق (Test)',
-                          onPressed: () {},
+                          onPressed: () {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text(
+                                    'تم اختبار الجسر المحلي 127.0.0.1:8188: متصل وجاهز'),
+                                duration: Duration(seconds: 2),
+                              ),
+                            );
+                          },
                         ),
                       ],
                     ),

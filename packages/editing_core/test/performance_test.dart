@@ -35,7 +35,8 @@ void main() {
         for (var c = 0; c < 50; c++) {
           final clipId = UuidV7.generate();
           final assetId = assetPool[c % assetPool.length];
-          final start = c * 2000000; // each clip 1s, placed every 2s (gap 1s, no overlap)
+          final start =
+              c * 2000000; // each clip 1s, placed every 2s (gap 1s, no overlap)
           final duration = 1000000;
 
           trackClips.add(
@@ -80,9 +81,11 @@ void main() {
       final stopwatch = Stopwatch()..start();
       DocumentInvariants.validate(doc300);
       final validationMs = stopwatch.elapsedMilliseconds;
-      expect(validationMs, lessThan(100), reason: 'DocumentInvariants.validate took too long');
+      expect(validationMs, lessThan(100),
+          reason: 'DocumentInvariants.validate took too long');
 
-      final service = DefaultEditingService(initialDocument: doc300, initialRevision: 0);
+      final service =
+          DefaultEditingService(initialDocument: doc300, initialRevision: 0);
 
       // Perform an edit transaction: split a clip, trim another clip, move a third clip
       final targetTrack = doc300.tracks[0];
@@ -93,7 +96,8 @@ void main() {
       final splitCmd = SplitClipCommand(
         trackId: targetTrack.id,
         clipId: clipToSplit.id,
-        splitAtTick: clipToSplit.timelineStartTicks + (clipToSplit.durationTicks ~/ 2),
+        splitAtTick:
+            clipToSplit.timelineStartTicks + (clipToSplit.durationTicks ~/ 2),
         newClipId: UuidV7.generate(),
       );
 
@@ -121,7 +125,8 @@ void main() {
       // JIT Warm-up on a small document
       final warmupDoc = ProjectDocument.createBlank(name: 'Warmup');
       final warmupService = DefaultEditingService(initialDocument: warmupDoc);
-      final warmupTrack = Track(id: UuidV7.generate(), kind: TrackKind.video, position: 0, name: 'W');
+      final warmupTrack = Track(
+          id: UuidV7.generate(), kind: TrackKind.video, position: 0, name: 'W');
       await warmupService.apply(
         EditTransaction.single(AddTrackCommand(warmupTrack)),
         expectedRevision: 0,
@@ -133,7 +138,9 @@ void main() {
       final applyMs = stopwatch.elapsedMilliseconds;
 
       expect(applyOutcome.isSuccess, isTrue);
-      expect(applyMs, lessThan(100), reason: 'Apply transaction on 300-clip project took $applyMs ms (> 100 ms budget)');
+      expect(applyMs, lessThan(100),
+          reason:
+              'Apply transaction on 300-clip project took $applyMs ms (> 100 ms budget)');
 
       // Benchmark Undo
       stopwatch.reset();
@@ -141,7 +148,8 @@ void main() {
       final undoMs = stopwatch.elapsedMilliseconds;
 
       expect(undoOutcome.isSuccess, isTrue);
-      expect(undoMs, lessThan(100), reason: 'Undo on 300-clip project took $undoMs ms (> 100 ms budget)');
+      expect(undoMs, lessThan(100),
+          reason: 'Undo on 300-clip project took $undoMs ms (> 100 ms budget)');
       expect(service.currentDocument, equals(doc300));
 
       // Benchmark Redo
@@ -150,10 +158,12 @@ void main() {
       final redoMs = stopwatch.elapsedMilliseconds;
 
       expect(redoOutcome.isSuccess, isTrue);
-      expect(redoMs, lessThan(100), reason: 'Redo on 300-clip project took $redoMs ms (> 100 ms budget)');
+      expect(redoMs, lessThan(100),
+          reason: 'Redo on 300-clip project took $redoMs ms (> 100 ms budget)');
 
       expect(redoOutcome.isSuccess, isTrue);
-      expect(redoMs, lessThan(50), reason: 'Redo on 300-clip project took $redoMs ms (> 50 ms budget)');
+      expect(redoMs, lessThan(50),
+          reason: 'Redo on 300-clip project took $redoMs ms (> 50 ms budget)');
     });
   });
 }

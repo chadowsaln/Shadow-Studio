@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:editing_core/editing_core.dart' as core;
 import 'package:flutter/material.dart';
+import 'package:media_core/media_core.dart';
 
 import '../../controller/editor_controller.dart';
 import '../../theme/shadow_colors.dart';
@@ -251,6 +252,11 @@ class _ClipWidgetState extends State<ClipWidget> {
     final readout = _dragReadout;
     final isDragging = _gesture != _ClipGesture.none;
 
+    final asset = _clip.assetId != null
+        ? _controller.mediaLibrary.registry.getById(_clip.assetId!)
+        : null;
+    final waveform = asset?.waveformData;
+
     return Positioned(
       left: _previewLeft,
       top: 4,
@@ -325,6 +331,18 @@ class _ClipWidgetState extends State<ClipWidget> {
                             color: stripeColor.withValues(alpha: 0.85),
                           ),
                         ),
+                        // Background audio waveform display if asset has waveform data
+                        if (waveform != null && waveform.peaks.isNotEmpty)
+                          Positioned.fill(
+                            child: CustomPaint(
+                              painter: _WaveformPainter(
+                                waveform: waveform,
+                                sourceInTicks: _clip.sourceInTicks,
+                                durationTicks: _clip.durationTicks,
+                                color: stripeColor.withValues(alpha: 0.35),
+                              ),
+                            ),
+                          ),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(14, 6, 10, 4),
                           child: Row(
@@ -434,6 +452,7 @@ class _ClipWidgetState extends State<ClipWidget> {
             'clip-trim-${isStart ? 'start' : 'end'}-${_clip.id}',
           ),
           behavior: HitTestBehavior.opaque,
+          onTapDown: _handleTapDown,
           onHorizontalDragStart: (_) {
             _controller.selectClip(_clip.id, trackId: widget.track.id);
             _beginGesture(gesture);
@@ -503,4 +522,58 @@ class _DragReadout extends StatelessWidget {
       ),
     );
   }
+}
+
+class _WaveformPainter extends CustomPainter {
+  final WaveformData waveform;
+  final int sourceInTicks;
+  final int durationTicks;
+  final Color color;
+
+  const _WaveformPainter({
+    required this.waveform,
+    required this.sourceInTicks,
+    required this.durationTicks,
+    required this.color,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (waveform.peaks.isEmpty || size.width <= 0 || size.height <= 0) return;
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round;
+
+    final startSec = sourceInTicks / 1000000.0;
+    final durSec = durationTicks / 1000000.0;
+    final startIdx = (startSec * waveform.samplesPerSecond).round();
+    final count = (durSec * waveform.samplesPerSecond).round();
+    if (count <= 0) return;
+
+    final midY = size.height / 2;
+    final maxAmp = size.height * 0.42;
+    final stepX = size.width / count;
+
+    for (int i = 0; i < count; i++) {
+      final sampleIdx = startIdx + i;
+      if (sampleIdx < 0 || sampleIdx >= waveform.peaks.length) continue;
+      final peak = waveform.peaks[sampleIdx].clamp(0.0, 1.0);
+      if (peak < 0.02) continue;
+      final x = i * stepX;
+      final amp = peak * maxAmp;
+      canvas.drawLine(
+        Offset(x, midY - amp),
+        Offset(x, midY + amp),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _WaveformPainter oldDelegate) =>
+      oldDelegate.sourceInTicks != sourceInTicks ||
+      oldDelegate.durationTicks != durationTicks ||
+      oldDelegate.color != color ||
+      oldDelegate.waveform != waveform;
 }

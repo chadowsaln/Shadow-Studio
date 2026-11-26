@@ -65,7 +65,8 @@ void main() {
         'V1',
         clips: [
           _videoClip(id: 'c1', assetId: video.id, start: 0, duration: 3000000),
-          _videoClip(id: 'c2', assetId: video.id, start: 3000000, duration: 3000000),
+          _videoClip(
+              id: 'c2', assetId: video.id, start: 3000000, duration: 3000000),
         ],
       );
       doc = _doc(tracks: [track], assets: {video.id: video});
@@ -92,7 +93,8 @@ void main() {
       expect(undone.document.tracks.single.transitions, isEmpty);
     });
 
-    test('rejects unknown kinds, non-adjacent clips and over-long durations', () {
+    test('rejects unknown kinds, non-adjacent clips and over-long durations',
+        () {
       expect(
         () => AddTransitionCommand(
           trackId: 'V1',
@@ -185,7 +187,8 @@ void main() {
         durationTicks: 2000000,
       );
 
-      final result = AddTextLayerCommand(trackId: 'O1', layer: cue).execute(doc);
+      final result =
+          AddTextLayerCommand(trackId: 'O1', layer: cue).execute(doc);
       expect(result.document.tracks.single.textLayers, hasLength(1));
       expect(result.document.tracks.single.textLayers.single.subtitle, isTrue);
 
@@ -435,7 +438,8 @@ void main() {
   });
 
   group('ResolveGraph with new features', () {
-    test('rasterized text layers reach the graph, pending ones are skipped', () {
+    test('rasterized text layers reach the graph, pending ones are skipped',
+        () {
       final service = DefaultEditingService(
         initialDocument: _doc(
           tracks: [
@@ -475,13 +479,15 @@ void main() {
         ),
       ).execute(service.currentDocument);
 
-      final service2 = DefaultEditingService(initialDocument: withPending.document);
+      final service2 =
+          DefaultEditingService(initialDocument: withPending.document);
       final graph = service2.resolveGraph(
         revision: service2.revision,
         range: RangeTicks(startTicks: 0, durationTicks: 5000000),
       );
 
-      final overlay = graph.tracks.firstWhere((t) => t.kind == TrackKind.overlay);
+      final overlay =
+          graph.tracks.firstWhere((t) => t.kind == TrackKind.overlay);
       expect(overlay.textLayers, isEmpty);
       expect(graph.toJson()['tracks'], isA<List<Object?>>());
     });

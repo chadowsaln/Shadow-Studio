@@ -10,11 +10,13 @@ import '../../utils/timecode_formatter.dart';
 class StatusBar extends StatelessWidget {
   final EditorController controller;
   final AgentSessionController agentSession;
+  final VoidCallback? onOpenLogs;
 
   const StatusBar({
     super.key,
     required this.controller,
     required this.agentSession,
+    this.onOpenLogs,
   });
 
   @override
@@ -97,6 +99,31 @@ class StatusBar extends StatelessWidget {
             '${controller.pixelsPerSecond.round()} px/s',
             style:
                 ShadowTypography.caption.copyWith(color: colors.textSecondary),
+          ),
+          const SizedBox(width: 16),
+          Container(width: 1, height: 12, color: colors.border),
+          const SizedBox(width: 16),
+
+          // Console Logs Trigger
+          InkWell(
+            onTap: onOpenLogs,
+            borderRadius: BorderRadius.circular(3),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+              child: Row(
+                children: [
+                  Icon(Icons.terminal, size: 12, color: colors.accent),
+                  const SizedBox(width: 4),
+                  Text(
+                    'Logs',
+                    style: ShadowTypography.caption.copyWith(
+                      color: colors.textSecondary,
+                      fontSize: 10,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
 
           const Spacer(),

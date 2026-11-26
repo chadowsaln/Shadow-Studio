@@ -16,7 +16,7 @@ class Param {
     required this.type,
     required this.value,
     this.keyframes = const [],
-  })  : assert(
+  }) : assert(
           type == 'int' ||
               type == 'ppm' ||
               type == 'color' ||
@@ -64,5 +64,6 @@ class Param {
       );
 
   @override
-  String toString() => 'Param(name: $name, type: $type, val: $value, kfs: ${keyframes.length})';
+  String toString() =>
+      'Param(name: $name, type: $type, val: $value, kfs: ${keyframes.length})';
 }

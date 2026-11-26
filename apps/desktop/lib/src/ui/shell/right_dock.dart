@@ -6,8 +6,10 @@ import '../../theme/shadow_colors.dart';
 import '../../theme/shadow_typography.dart';
 import '../ai/ai_panel.dart';
 import '../inspector/inspector_panel.dart';
+import '../logs/logs_panel.dart';
+import '../studio/templates_motion_panel.dart';
 
-/// Right-side dock hosting the Inspector and AI Agent surfaces.
+/// Right-side dock hosting the Inspector, AI Agent, and Console Logs surfaces.
 class RightDock extends StatelessWidget {
   const RightDock({
     super.key,
@@ -54,6 +56,24 @@ class RightDock extends StatelessWidget {
                     onTap: () => onTabChanged(1),
                   ),
                 ),
+                Container(width: 1, color: colors.border),
+                Expanded(
+                  child: _DockTab(
+                    label: 'Logs',
+                    icon: Icons.terminal,
+                    selected: index == 2,
+                    onTap: () => onTabChanged(2),
+                  ),
+                ),
+                Container(width: 1, color: colors.border),
+                Expanded(
+                  child: _DockTab(
+                    label: 'Montage',
+                    icon: Icons.dashboard_customize,
+                    selected: index == 3,
+                    onTap: () => onTabChanged(3),
+                  ),
+                ),
               ],
             ),
           ),
@@ -63,6 +83,8 @@ class RightDock extends StatelessWidget {
               children: [
                 InspectorPanel(controller: controller),
                 AiPanel(session: session),
+                LogsPanel(logger: controller.logger),
+                TemplatesMotionPanel(controller: controller),
               ],
             ),
           ),
@@ -92,6 +114,7 @@ class _DockTab extends StatelessWidget {
       onTap: onTap,
       child: Container(
         alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 4),
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
@@ -102,18 +125,24 @@ class _DockTab extends StatelessWidget {
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               icon,
-              size: 14,
+              size: 13,
               color: selected ? colors.accent : colors.textSecondary,
             ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: ShadowTypography.caption.copyWith(
-                color: selected ? colors.textPrimary : colors.textSecondary,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label,
+                overflow: TextOverflow.ellipsis,
+                maxLines: 1,
+                style: ShadowTypography.caption.copyWith(
+                  color: selected ? colors.textPrimary : colors.textSecondary,
+                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                  fontSize: 11,
+                ),
               ),
             ),
           ],

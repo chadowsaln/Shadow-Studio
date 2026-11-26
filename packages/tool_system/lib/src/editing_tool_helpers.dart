@@ -28,7 +28,9 @@ abstract interface class EnvironmentInfoService {
 
 /// Port for media metadata/probe cache. No native probing in tool layer.
 abstract interface class MediaMetadataService {
-  Future<Map<String, Object?>>? getCachedMetadata(String workspaceRelativeOrAbsolutePath);
+  Future<Map<String, Object?>>? getCachedMetadata(
+    String workspaceRelativeOrAbsolutePath,
+  );
   Future<List<Map<String, Object?>>> scanMedia({
     required String workspaceRoot,
     String? directory,
@@ -57,10 +59,12 @@ class LocalEnvironmentInfoService implements EnvironmentInfoService {
       'platform': Platform.operatingSystem,
       'isDesktop': Platform.isLinux || Platform.isWindows || Platform.isMacOS,
       'supportsLocalFiles': true,
-      'mediaWorkerAvailable': false, // unknown without native bridge; reported honestly
+      'mediaWorkerAvailable':
+          false, // unknown without native bridge; reported honestly
       'codecs': const <String>[],
       'gpu': const <String, Object?>{'available': false},
-      'note': 'Capability probe is static in tool layer; native media engine not queried.',
+      'note':
+          'Capability probe is static in tool layer; native media engine not queried.',
     };
   }
 }
@@ -69,7 +73,23 @@ class LocalEnvironmentInfoService implements EnvironmentInfoService {
 class FileSystemMediaMetadataService implements MediaMetadataService {
   const FileSystemMediaMetadataService();
 
-  static const _mediaExts = {'.mp4', '.mov', '.mkv', '.avi', '.webm', '.mp3', '.wav', '.aac', '.flac', '.m4a', '.png', '.jpg', '.jpeg', '.webp', '.gif'};
+  static const _mediaExts = {
+    '.mp4',
+    '.mov',
+    '.mkv',
+    '.avi',
+    '.webm',
+    '.mp3',
+    '.wav',
+    '.aac',
+    '.flac',
+    '.m4a',
+    '.png',
+    '.jpg',
+    '.jpeg',
+    '.webp',
+    '.gif',
+  };
 
   @override
   Future<Map<String, Object?>>? getCachedMetadata(String path) async {
@@ -100,7 +120,10 @@ class FileSystemMediaMetadataService implements MediaMetadataService {
   }
 
   @override
-  Future<List<Map<String, Object?>>> scanMedia({required String workspaceRoot, String? directory}) async {
+  Future<List<Map<String, Object?>>> scanMedia({
+    required String workspaceRoot,
+    String? directory,
+  }) async {
     final root = Directory(directory ?? workspaceRoot);
     if (!await root.exists()) return const <Map<String, Object?>>[];
     final results = <Map<String, Object?>>[];
@@ -111,13 +134,17 @@ class FileSystemMediaMetadataService implements MediaMetadataService {
       final stat = await ent.stat();
       results.add(<String, Object?>{
         'path': ent.path,
-        'name': ent.uri.pathSegments.isNotEmpty ? ent.uri.pathSegments.last : ent.path,
+        'name': ent.uri.pathSegments.isNotEmpty
+            ? ent.uri.pathSegments.last
+            : ent.path,
         'extension': ext,
         'sizeBytes': stat.size,
         'modified': stat.modified.toUtc().toIso8601String(),
       });
     }
-    results.sort((a, b) => (a['name'] as String).compareTo(b['name'] as String));
+    results.sort(
+      (a, b) => (a['name'] as String).compareTo(b['name'] as String),
+    );
     return results;
   }
 

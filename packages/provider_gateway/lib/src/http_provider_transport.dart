@@ -43,12 +43,13 @@ class HttpClientProviderTransport implements ProviderTransport {
       }
 
       final response = await request.close().timeout(timeout);
-      if (response.statusCode >= 400) {
+      if (response.statusCode < 200 || response.statusCode >= 300) {
         final text = await _readAll(response).timeout(timeout);
         throw ProviderGatewayException(
           code: _codeForStatus(response.statusCode),
           message:
-              _shortMessage(text) ?? 'Provider returned ${response.statusCode}',
+              _shortMessage(text) ??
+              'Provider returned HTTP ${response.statusCode}',
           retryable: _isRetryableStatus(response.statusCode),
           statusCode: response.statusCode,
         );
@@ -176,6 +177,9 @@ class HttpClientProviderTransport implements ProviderTransport {
   static String _codeForStatus(int status) {
     if (status == 401 || status == 403) return ShadowErrorCode.providerAuth;
     if (status == 429) return ShadowErrorCode.providerRateLimit;
+    if (status >= 300 && status < 400) {
+      return ShadowErrorCode.providerUnsupported;
+    }
     if (status == 400 || status == 404 || status == 422) {
       return ShadowErrorCode.providerUnsupported;
     }

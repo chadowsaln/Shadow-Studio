@@ -111,7 +111,11 @@ class _AppShellState extends State<AppShell> {
     }
     if (event.logicalKey == LogicalKeyboardKey.delete ||
         event.logicalKey == LogicalKeyboardKey.backspace) {
-      widget.controller.deleteSelectedClip();
+      if (isShift) {
+        widget.controller.rippleDeleteSelectedClip();
+      } else {
+        widget.controller.deleteSelectedClip();
+      }
       return KeyEventResult.handled;
     }
     if (isCtrl && event.logicalKey == LogicalKeyboardKey.keyZ) {
@@ -136,6 +140,10 @@ class _AppShellState extends State<AppShell> {
     }
     if (isCtrl && isShift && event.logicalKey == LogicalKeyboardKey.keyA) {
       _setRightDock(1);
+      return KeyEventResult.handled;
+    }
+    if (isCtrl && isShift && event.logicalKey == LogicalKeyboardKey.keyL) {
+      _setRightDock(2);
       return KeyEventResult.handled;
     }
     if (isCtrl &&
@@ -298,6 +306,7 @@ class _AppShellState extends State<AppShell> {
                   StatusBar(
                     controller: widget.controller,
                     agentSession: widget.agentSession,
+                    onOpenLogs: () => _setRightDock(2),
                   ),
                 ],
               ),
@@ -329,21 +338,51 @@ class _AppShellState extends State<AppShell> {
                 controller: widget.controller)));
         break;
       case 3:
-        Navigator.of(context).push(
-            MaterialPageRoute<void>(builder: (_) => const ProviderHubScreen()));
+        Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (_) => ProviderHubScreen(
+                  onNavigate: _handleStudioNavigation,
+                )));
+        break;
+    }
+  }
+
+  void _handleStudioNavigation(String destination) {
+    switch (destination) {
+      case 'editor':
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        if (_showProjects) {
+          setState(() => _showProjects = false);
+        }
+        break;
+      case 'launcher':
+        Navigator.of(context).popUntil((route) => route.isFirst);
+        if (!_showProjects) {
+          setState(() => _showProjects = true);
+        }
+        break;
+      case 'ingest':
+        _openWorkspace(0);
+        break;
+      case 'assets':
+        _openWorkspace(1);
+        break;
+      case 'render':
+        _openWorkspace(2);
+        break;
+      case 'providers':
+        _openWorkspace(3);
         break;
     }
   }
 
   void _openProject(String projectName) {
-    if (projectName == 'ep12_demo.ssproj' || projectName == 'ep12_project') {
-      setState(() => _showProjects = false);
-      return;
-    }
+    widget.controller.newProject(name: projectName);
+    setState(() => _showProjects = false);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-          content:
-              Text('المشروع "$projectName" تجريبي وغير متوفر كملف محلي بعد.')),
+        content: Text('تم فتح المشروع "$projectName" بنجاح'),
+        duration: const Duration(seconds: 2),
+      ),
     );
   }
 }

@@ -8,8 +8,8 @@ class ProjectProfile {
   final int width;
   final int height;
   final String pixelFormat; // 'yuv420p', 'yuv422p', 'yuv444p', 'rgba'
-  final String colorSpace;  // 'bt709', 'bt2020', 'srgb'
-  final bool interlaced;    // Must be false per RenderGraph contract
+  final String colorSpace; // 'bt709', 'bt2020', 'srgb'
+  final bool interlaced; // Must be false per RenderGraph contract
 
   const ProjectProfile({
     required this.width,
@@ -93,7 +93,8 @@ class ProjectProfile {
           interlaced == other.interlaced;
 
   @override
-  int get hashCode => Object.hash(width, height, pixelFormat, colorSpace, interlaced);
+  int get hashCode =>
+      Object.hash(width, height, pixelFormat, colorSpace, interlaced);
 
   @override
   String toString() =>

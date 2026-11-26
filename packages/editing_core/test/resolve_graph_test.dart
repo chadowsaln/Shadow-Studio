@@ -59,7 +59,8 @@ void main() {
                 value: 0,
                 keyframes: [
                   Keyframe(atTicks: 0, value: 0, easing: 'linear'),
-                  Keyframe(atTicks: 2000000, value: 500000, easing: 'ease_in_out'),
+                  Keyframe(
+                      atTicks: 2000000, value: 500000, easing: 'ease_in_out'),
                 ],
               ),
             ],
@@ -89,8 +90,10 @@ void main() {
 
       final textLayer = TextLayer(
         id: '0198f3b5-0001-7000-8000-0000000000d1',
-        rasterUri: 'file:///home/user/.cache/shadow-studio/derived/4f/4f9c2d1e8a7b.rgba',
-        rasterHash: '4f9c2d1e8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d',
+        rasterUri:
+            'file:///home/user/.cache/shadow-studio/derived/4f/4f9c2d1e8a7b.rgba',
+        rasterHash:
+            '4f9c2d1e8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d',
         rasterWidth: 1200,
         rasterHeight: 180,
         startTicks: 1000000,
@@ -165,7 +168,8 @@ void main() {
       );
     });
 
-    test('revision mismatch throws EDIT_REVISION_MISMATCH with zero mutation', () {
+    test('revision mismatch throws EDIT_REVISION_MISMATCH with zero mutation',
+        () {
       expect(
         () => service.resolveGraph(
           revision: 217,
@@ -181,7 +185,8 @@ void main() {
       );
     });
 
-    test('invalid range bounds throw AssertionError on RangeTicks creation', () {
+    test('invalid range bounds throw AssertionError on RangeTicks creation',
+        () {
       expect(
         () => RangeTicks(startTicks: -100, durationTicks: 10000000),
         throwsA(isA<AssertionError>()),
@@ -193,7 +198,8 @@ void main() {
       );
     });
 
-    test('resolves full timeline range matching RenderGraph schema and bounds', () {
+    test('resolves full timeline range matching RenderGraph schema and bounds',
+        () {
       final graph = service.resolveGraph(
         revision: 218,
         range: const RangeTicks(startTicks: 0, durationTicks: 10000000),
@@ -215,7 +221,10 @@ void main() {
       final vClip1 = vTrack.clips![0];
       expect(vClip1.id, equals('0198f3b3-0001-7000-8000-0000000000a1'));
       expect(vClip1.sourceUri, equals('file:///media/user/broll/intro-4k.mp4'));
-      expect(vClip1.sourceHash, equals('9f2c1d4e5a6b7c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f'));
+      expect(
+          vClip1.sourceHash,
+          equals(
+              '9f2c1d4e5a6b7c8d9e0f1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f'));
       expect(vClip1.effects.length, equals(1));
       expect(vClip1.effects[0].effectKey, equals('shadow.blur.gaussian'));
 
@@ -238,7 +247,8 @@ void main() {
       expect(aClip.fadeOutTicks, equals(400000));
     });
 
-    test('sub-range slicing correctly clamps clips and scales source offsets', () {
+    test('sub-range slicing correctly clamps clips and scales source offsets',
+        () {
       // Sub-range: 2,000,000 to 5,000,000 (duration: 3,000,000)
       // videoClip1 was [0, 4,000,000) with sourceIn = 500,000
       // Inside sub-range: [2,000,000, 4,000,000), sliced duration = 2,000,000
@@ -274,7 +284,9 @@ void main() {
       expect(ac.sourceInTicks, equals(2000000));
     });
 
-    test('sub-range completely excluding clips leaves tracks empty without error', () {
+    test(
+        'sub-range completely excluding clips leaves tracks empty without error',
+        () {
       // Sub-range: 15,000,000 to 18,000,000 (beyond document duration)
       final graph = service.resolveGraph(
         revision: 218,

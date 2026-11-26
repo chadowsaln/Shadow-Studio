@@ -348,6 +348,27 @@ void main() {
       expect(out.result.success, isFalse);
       expect(out.result.errorCode, ShadowErrorCode.agentCancelled);
     });
+
+    test(
+      'scan_media executes and output conforms to schema with media and count',
+      () async {
+        final media = MockMediaMetadataService();
+        final registry = ToolRegistry()..register(ScanMediaTool(media));
+        final exec = ToolExecutor(
+          registry: registry,
+          permissions: AllowAllPermissions(),
+        );
+        final audit = RecordingAuditSink();
+        final out = await exec.executeCall(
+          toolName: 'scan_media',
+          arguments: {},
+          context: ctx(workspace: tmp.path, audit: audit),
+        );
+        expect(out.result.success, isTrue);
+        expect(out.result.data['media'], isA<List<Object?>>());
+        expect(out.result.data['count'], isA<int>());
+      },
+    );
   });
 
   group('Editing tools & revision consistency', () {

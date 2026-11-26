@@ -24,11 +24,12 @@ class MediaProbeTool implements AgentTool {
     MediaWorker? worker,
     this.ffmpegBinary = 'ffmpeg',
     this.ffprobeBinary = 'ffprobe',
-  }) : _worker = worker ??
-            FfmpegMediaWorker(
-              ffmpegBinary: ffmpegBinary,
-              ffprobeBinary: ffprobeBinary,
-            );
+  }) : _worker =
+           worker ??
+           FfmpegMediaWorker(
+             ffmpegBinary: ffmpegBinary,
+             ffprobeBinary: ffprobeBinary,
+           );
 
   final MediaWorker _worker;
   final String ffmpegBinary;
@@ -77,10 +78,9 @@ class MediaProbeTool implements AgentTool {
     final path = resolveWorkspacePath(raw, context.workspaceRoot);
     try {
       final probe = await _worker.probe(path);
-      return ToolResult.ok(data: <String, Object?>{
-        'path': path,
-        'probe': probe.toJson(),
-      });
+      return ToolResult.ok(
+        data: <String, Object?>{'path': path, 'probe': probe.toJson()},
+      );
     } on MediaException catch (error) {
       return ToolResult.failure(
         code: _codeFor(error),
@@ -141,11 +141,12 @@ class MediaAnalysisTool implements AgentTool {
     this.blackMinDurationSeconds = 0.1,
     this.blackPixelThreshold = 0.1,
     this.waveformSamplesPerSecond = 10,
-  }) : _worker = worker ??
-            FfmpegMediaWorker(
-              ffmpegBinary: ffmpegBinary,
-              ffprobeBinary: 'ffprobe',
-            );
+  }) : _worker =
+           worker ??
+           FfmpegMediaWorker(
+             ffmpegBinary: ffmpegBinary,
+             ffprobeBinary: 'ffprobe',
+           );
 
   final MediaWorker _worker;
   final String ffmpegBinary;
@@ -221,23 +222,20 @@ class MediaAnalysisTool implements AgentTool {
     if (probe.hasVideo) {
       context.cancel.throwIfCancelled();
       try {
-        final result = await Process.run(
-          ffmpegBinary,
-          <String>[
-            '-hide_banner',
-            '-nostats',
-            '-i',
-            path,
-            '-map',
-            '0:v:0',
-            '-vf',
-            "select='gt(scene,$sceneThreshold)',showinfo",
-            '-an',
-            '-f',
-            'null',
-            '-',
-          ],
-        );
+        final result = await Process.run(ffmpegBinary, <String>[
+          '-hide_banner',
+          '-nostats',
+          '-i',
+          path,
+          '-map',
+          '0:v:0',
+          '-vf',
+          "select='gt(scene,$sceneThreshold)',showinfo",
+          '-an',
+          '-f',
+          'null',
+          '-',
+        ]);
         scenes.addAll(parseSceneTimestamps(result.stderr.toString()));
       } on ProcessException {
         warnings.add('scene detection unavailable');
@@ -245,23 +243,20 @@ class MediaAnalysisTool implements AgentTool {
 
       context.cancel.throwIfCancelled();
       try {
-        final result = await Process.run(
-          ffmpegBinary,
-          <String>[
-            '-hide_banner',
-            '-nostats',
-            '-i',
-            path,
-            '-map',
-            '0:v:0',
-            '-vf',
-            'blackdetect=d=$blackMinDurationSeconds:pix_th=$blackPixelThreshold',
-            '-an',
-            '-f',
-            'null',
-            '-',
-          ],
-        );
+        final result = await Process.run(ffmpegBinary, <String>[
+          '-hide_banner',
+          '-nostats',
+          '-i',
+          path,
+          '-map',
+          '0:v:0',
+          '-vf',
+          'blackdetect=d=$blackMinDurationSeconds:pix_th=$blackPixelThreshold',
+          '-an',
+          '-f',
+          'null',
+          '-',
+        ]);
         blackSegments.addAll(parseBlackSegments(result.stderr.toString()));
       } on ProcessException {
         warnings.add('black segment detection unavailable');
@@ -272,23 +267,20 @@ class MediaAnalysisTool implements AgentTool {
     if (probe.hasAudio) {
       context.cancel.throwIfCancelled();
       try {
-        final result = await Process.run(
-          ffmpegBinary,
-          <String>[
-            '-hide_banner',
-            '-nostats',
-            '-i',
-            path,
-            '-map',
-            '0:a:0',
-            '-af',
-            'volumedetect',
-            '-vn',
-            '-f',
-            'null',
-            '-',
-          ],
-        );
+        final result = await Process.run(ffmpegBinary, <String>[
+          '-hide_banner',
+          '-nostats',
+          '-i',
+          path,
+          '-map',
+          '0:a:0',
+          '-af',
+          'volumedetect',
+          '-vn',
+          '-f',
+          'null',
+          '-',
+        ]);
         volume = parseVolume(result.stderr.toString());
       } on ProcessException {
         warnings.add('loudness analysis unavailable');
@@ -319,7 +311,9 @@ class MediaAnalysisTool implements AgentTool {
       waveformSamples: waveformSamples,
       warnings: warnings,
     );
-    return ToolResult.ok(data: <String, Object?>{'analysis': analysis.toJson()});
+    return ToolResult.ok(
+      data: <String, Object?>{'analysis': analysis.toJson()},
+    );
   }
 
   /// Parses `showinfo` stderr lines into `{index, time_seconds, time_ticks}`.
@@ -366,12 +360,12 @@ class MediaAnalysisTool implements AgentTool {
   /// Parses `volumedetect` stderr into mean/max dB values.
   @visibleForTesting
   static Map<String, Object?>? parseVolume(String stderr) {
-    final mean = RegExp(r'mean_volume:\s*(-?[0-9.]+)\s*dB')
-        .firstMatch(stderr)
-        ?.group(1);
-    final max = RegExp(r'max_volume:\s*(-?[0-9.]+)\s*dB')
-        .firstMatch(stderr)
-        ?.group(1);
+    final mean = RegExp(
+      r'mean_volume:\s*(-?[0-9.]+)\s*dB',
+    ).firstMatch(stderr)?.group(1);
+    final max = RegExp(
+      r'max_volume:\s*(-?[0-9.]+)\s*dB',
+    ).firstMatch(stderr)?.group(1);
     if (mean == null && max == null) return null;
     return <String, Object?>{
       'mean_db': double.tryParse(mean ?? ''),

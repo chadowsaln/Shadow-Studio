@@ -106,4 +106,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pause => 'Pause';
+
+  @override
+  String get montageStudio => 'Montage & Motion Studio';
+
+  @override
+  String get templatesTab => 'Templates';
+
+  @override
+  String get motionTab => 'Motion Graphics';
+
+  @override
+  String get montageSuiteTab => 'Montage Science';
+
+  @override
+  String get auditTab => 'AI Rhythm Audit';
+
+  @override
+  String get autoCutSilence => 'Auto-Cut Silence';
+
+  @override
+  String get audioDucking => 'Audio Ducking';
+
+  @override
+  String get colorGrading => 'Cinematic Color Grade';
 }

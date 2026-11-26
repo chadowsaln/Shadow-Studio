@@ -107,5 +107,6 @@ class ShadowError implements Exception {
           message == other.message;
 
   @override
-  int get hashCode => Object.hash(code, category, retryable, correlationId, message);
+  int get hashCode =>
+      Object.hash(code, category, retryable, correlationId, message);
 }

@@ -57,7 +57,9 @@ void main() {
       expect(DocumentInvariants.check(doc), isEmpty);
     });
 
-    test('rejects overlapping clips on the same track with EDIT_INVALID_OPERATION', () {
+    test(
+        'rejects overlapping clips on the same track with EDIT_INVALID_OPERATION',
+        () {
       final doc = ProjectDocument(
         name: 'Overlapping',
         profile: ProjectProfile.hd1080p(),
@@ -131,7 +133,8 @@ void main() {
         throwsA(
           isA<ShadowError>()
               .having((e) => e.code, 'code', 'EDIT_INVALID_OPERATION')
-              .having((e) => e.details['violations'].toString(), 'violations', contains('exceeds asset')),
+              .having((e) => e.details['violations'].toString(), 'violations',
+                  contains('exceeds asset')),
         ),
       );
     });
@@ -149,7 +152,9 @@ void main() {
       );
     });
 
-    test('rejects asset kind not matching track kind with EDIT_INVALID_OPERATION', () {
+    test(
+        'rejects asset kind not matching track kind with EDIT_INVALID_OPERATION',
+        () {
       // Audio asset on Video track
       final docBadVideo = ProjectDocument(
         name: 'Mismatched Audio on Video',
@@ -178,7 +183,8 @@ void main() {
       expect(
         () => DocumentInvariants.validate(docBadVideo),
         throwsA(
-          isA<ShadowError>().having((e) => e.code, 'code', 'EDIT_INVALID_OPERATION'),
+          isA<ShadowError>()
+              .having((e) => e.code, 'code', 'EDIT_INVALID_OPERATION'),
         ),
       );
 
@@ -209,7 +215,8 @@ void main() {
       expect(
         () => DocumentInvariants.validate(docBadAudio),
         throwsA(
-          isA<ShadowError>().having((e) => e.code, 'code', 'EDIT_INVALID_OPERATION'),
+          isA<ShadowError>()
+              .having((e) => e.code, 'code', 'EDIT_INVALID_OPERATION'),
         ),
       );
     });
@@ -259,12 +266,14 @@ void main() {
         throwsA(
           isA<ShadowError>()
               .having((e) => e.code, 'code', 'EDIT_INVALID_OPERATION')
-              .having((e) => e.message, 'message', contains('Duplicate clip ID')),
+              .having(
+                  (e) => e.message, 'message', contains('Duplicate clip ID')),
         ),
       );
     });
 
-    test('rejects transitions not on cut boundary or exceeding duration limit', () {
+    test('rejects transitions not on cut boundary or exceeding duration limit',
+        () {
       final clip1 = Clip.video(
         id: UuidV7.generate(),
         assetId: videoAsset.id,
@@ -310,7 +319,8 @@ void main() {
         throwsA(
           isA<ShadowError>()
               .having((e) => e.code, 'code', 'EDIT_INVALID_OPERATION')
-              .having((e) => e.details['violations'].toString(), 'violations', contains('not on boundary')),
+              .having((e) => e.details['violations'].toString(), 'violations',
+                  contains('not on boundary')),
         ),
       );
 
@@ -347,7 +357,8 @@ void main() {
         throwsA(
           isA<ShadowError>()
               .having((e) => e.code, 'code', 'EDIT_INVALID_OPERATION')
-              .having((e) => e.details['violations'].toString(), 'violations', contains('exceeds half')),
+              .having((e) => e.details['violations'].toString(), 'violations',
+                  contains('exceeds half')),
         ),
       );
     });

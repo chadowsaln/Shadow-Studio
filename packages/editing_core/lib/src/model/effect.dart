@@ -56,5 +56,6 @@ class Effect {
       );
 
   @override
-  String toString() => 'Effect(id: $id, key: $effectKey, params: ${params.length})';
+  String toString() =>
+      'Effect(id: $id, key: $effectKey, params: ${params.length})';
 }

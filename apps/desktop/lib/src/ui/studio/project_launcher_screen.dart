@@ -1,3 +1,4 @@
+import 'package:editing_core/editing_core.dart';
 import 'package:flutter/material.dart';
 
 import '../ai/widgets/section_header.dart';
@@ -8,6 +9,7 @@ import 'studio_data.dart';
 import 'studio_screen_scaffold.dart';
 import 'provider_hub_screen.dart';
 import 'studio_utility_screen.dart';
+import 'system_prompt_studio_dialog.dart';
 import '../../controller/editor_controller.dart';
 
 /// Project Launcher (Stitch S3 → plan P4.1.2).
@@ -194,19 +196,21 @@ class ProjectLauncherScreen extends StatelessWidget {
         const SizedBox(height: 12),
 
         // ── AI Auto-Project command bar ──────────────────────────────────
-        const StudioPanel(
+        StudioPanel(
           child: Padding(
-            padding: EdgeInsets.all(12),
+            padding: const EdgeInsets.all(12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AiSectionHeader(
+                const AiSectionHeader(
                   title: 'توليد مشروع من وصف نصي',
                   label: 'AI Auto-Project',
                   icon: Icons.auto_awesome,
                 ),
-                SizedBox(height: 10),
-                _AutoProjectBar(),
+                const SizedBox(height: 10),
+                _AutoProjectBar(
+                  onGenerate: (prompt) => _handleAutoProject(context, prompt),
+                ),
               ],
             ),
           ),
@@ -246,7 +250,7 @@ class ProjectLauncherScreen extends StatelessWidget {
                 for (final p in StudioMockData.pathways)
                   _PathwayCard(
                     pathway: p,
-                    onTap: () => _showComingSoon(context, p.action),
+                    onTap: () => _handlePathwayTap(context, p),
                   ),
               ],
             );
@@ -288,9 +292,14 @@ class ProjectLauncherScreen extends StatelessWidget {
                     for (final project in data)
                       _RecentProjectCard(
                         project: project,
-                        onOpen: onOpenProject != null
-                            ? () => onOpenProject!(project.name)
-                            : () => _showComingSoon(context, project.name),
+                        onOpen: () {
+                          if (onOpenProject != null) {
+                            onOpenProject!(project.name);
+                          } else {
+                            controller?.newProject(name: project.name);
+                            onOpenStudio?.call();
+                          }
+                        },
                       ),
                   ],
                 ),
@@ -302,7 +311,9 @@ class ProjectLauncherScreen extends StatelessWidget {
                 children: [
                   projects,
                   const SizedBox(height: 12),
-                  const _TelemetryRail(),
+                  _TelemetryRail(
+                    onSuggestionTap: (s) => _handleSuggestionTap(context, s),
+                  ),
                 ],
               );
             }
@@ -311,13 +322,98 @@ class ProjectLauncherScreen extends StatelessWidget {
               children: [
                 Expanded(child: projects),
                 const SizedBox(width: 12),
-                const SizedBox(width: 300, child: _TelemetryRail()),
+                SizedBox(
+                  width: 300,
+                  child: _TelemetryRail(
+                    onSuggestionTap: (s) => _handleSuggestionTap(context, s),
+                  ),
+                ),
               ],
             );
           },
         ),
       ],
     );
+  }
+
+  void _handleAutoProject(BuildContext context, String prompt) {
+    final projectName =
+        prompt.length > 25 ? '${prompt.substring(0, 25)}...' : prompt;
+
+    TemplateDefinition template;
+    final lower = prompt.toLowerCase();
+    if (lower.contains('reel') ||
+        lower.contains('vertical') ||
+        lower.contains('9:16') ||
+        lower.contains('beat')) {
+      template = BuiltInTemplates.reelsFastPaced;
+    } else if (lower.contains('trailer') ||
+        lower.contains('cinematic') ||
+        lower.contains('feature')) {
+      template = BuiltInTemplates.cinematicTrailer;
+    } else if (lower.contains('podcast') || lower.contains('interview')) {
+      template = BuiltInTemplates.podcastHighlights;
+    } else if (lower.contains('product') || lower.contains('explainer')) {
+      template = BuiltInTemplates.productExplainer;
+    } else {
+      template =
+          BuiltInTemplates.find(prompt) ?? BuiltInTemplates.youtubeTechVlog;
+    }
+
+    controller?.loadTemplateProject(template, projectName: projectName);
+    onOpenProject?.call(projectName);
+    onOpenStudio?.call();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+            'تم إنشاء مشروع بالذكاء الاصطناعي وفق قالب: ${template.nameAr}'),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+  }
+
+  void _handlePathwayTap(BuildContext context, Pathway p) {
+    switch (p.action) {
+      case 'Ingest Project':
+        if (onOpenIngest != null) {
+          onOpenIngest!();
+        } else {
+          _navigate(context, 'ingest');
+        }
+        break;
+      case 'Full Gen Script':
+        _handleAutoProject(context, 'Full Generative Feature Script V3');
+        break;
+      case 'Auto-Beat Sync':
+        _handleAutoProject(context, 'Reels_Vertical_AutoBeat_9:16');
+        break;
+      case 'Master Timeline':
+        _createProject(context);
+        break;
+      default:
+        _showComingSoon(context, p.action);
+    }
+  }
+
+  void _handleSuggestionTap(BuildContext context, QuickSuggestion s) {
+    if (s.title.contains('Prompt')) {
+      showDialog<void>(
+        context: context,
+        builder: (_) => const SystemPromptStudioDialog(),
+      );
+    } else if (s.title.contains('LUT')) {
+      if (onOpenAssets != null) {
+        onOpenAssets!();
+      } else {
+        _navigate(context, 'assets');
+      }
+    } else {
+      if (onOpenIngest != null) {
+        onOpenIngest!();
+      } else {
+        _navigate(context, 'ingest');
+      }
+    }
   }
 
   void _showComingSoon(BuildContext context, String action) {
@@ -342,7 +438,12 @@ class ProjectLauncherScreen extends StatelessWidget {
             autofocus: true,
             decoration: const InputDecoration(labelText: 'اسم المشروع'),
             onSubmitted: (_) {
+              final name = nameController.text.trim().isEmpty
+                  ? 'مشروع جديد'
+                  : nameController.text.trim();
               Navigator.of(dialogContext).pop();
+              controller?.newProject(name: name);
+              onOpenProject?.call(name);
               onOpenStudio?.call();
             },
           ),
@@ -353,7 +454,12 @@ class ProjectLauncherScreen extends StatelessWidget {
             ),
             FilledButton.icon(
               onPressed: () {
+                final name = nameController.text.trim().isEmpty
+                    ? 'مشروع جديد'
+                    : nameController.text.trim();
                 Navigator.of(dialogContext).pop();
+                controller?.newProject(name: name);
+                onOpenProject?.call(name);
                 onOpenStudio?.call();
               },
               icon: const Icon(Icons.create_new_folder_outlined),
@@ -368,14 +474,34 @@ class ProjectLauncherScreen extends StatelessWidget {
   void _navigate(BuildContext context, String destination) {
     if (destination == 'editor') {
       Navigator.of(context).popUntil((route) => route.isFirst);
+      onOpenStudio?.call();
       return;
     }
-    if (destination == 'launcher') return;
+    if (destination == 'launcher') {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      return;
+    }
     if (destination == 'providers') {
+      if (onOpenProviders != null) {
+        onOpenProviders!();
+        return;
+      }
       Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) =>
             ProviderHubScreen(onNavigate: (next) => _navigate(context, next)),
       ));
+      return;
+    }
+    if (destination == 'ingest' && onOpenIngest != null) {
+      onOpenIngest!();
+      return;
+    }
+    if (destination == 'assets' && onOpenAssets != null) {
+      onOpenAssets!();
+      return;
+    }
+    if (destination == 'render' && onOpenRender != null) {
+      onOpenRender!();
       return;
     }
     if ((destination == 'ingest' ||
@@ -573,7 +699,8 @@ class _HeroStatusChip extends StatelessWidget {
 // ── AI Auto-Project command bar ──────────────────────────────────────────
 
 class _AutoProjectBar extends StatefulWidget {
-  const _AutoProjectBar();
+  final ValueChanged<String>? onGenerate;
+  const _AutoProjectBar({this.onGenerate});
 
   @override
   State<_AutoProjectBar> createState() => _AutoProjectBarState();
@@ -582,6 +709,13 @@ class _AutoProjectBar extends StatefulWidget {
 class _AutoProjectBarState extends State<_AutoProjectBar> {
   final TextEditingController _controller = TextEditingController();
   int _suggestionIndex = -1;
+
+  void _submit() {
+    final text = _controller.text.trim();
+    if (text.isNotEmpty) {
+      widget.onGenerate?.call(text);
+    }
+  }
 
   @override
   void dispose() {
@@ -602,7 +736,7 @@ class _AutoProjectBarState extends State<_AutoProjectBar> {
             OmniGradientButton(
               label: '(AI Auto-Project) توليد مشروع ذكي',
               icon: Icons.bolt,
-              onPressed: filled ? () {} : null,
+              onPressed: filled ? _submit : null,
             ),
             const SizedBox(width: 8),
             const OmniMonoChip(text: 'Cinema Master 16:9'),
@@ -612,6 +746,7 @@ class _AutoProjectBarState extends State<_AutoProjectBar> {
                 controller: _controller,
                 minLines: 1,
                 maxLines: 3,
+                onSubmitted: (_) => _submit(),
                 onChanged: (_) => setState(() {}),
                 style: ShadowTypography.body.copyWith(
                   fontSize: 12,
@@ -636,7 +771,9 @@ class _AutoProjectBarState extends State<_AutoProjectBar> {
                           tooltip: 'تفريغ',
                           onPressed: () {
                             _controller.clear();
-                            setState(() {});
+                            setState(() {
+                              _suggestionIndex = -1;
+                            });
                           },
                         )
                       : null,
@@ -677,8 +814,11 @@ class _AutoProjectBarState extends State<_AutoProjectBar> {
                 selected: _suggestionIndex == i,
                 onTap: () {
                   setState(() {
-                    _suggestionIndex = _suggestionIndex == i ? -1 : i;
                     if (_suggestionIndex == i) {
+                      _suggestionIndex = -1;
+                      _controller.clear();
+                    } else {
+                      _suggestionIndex = i;
                       _controller.text =
                           'مثال جاهز: ${StudioMockData.autoProjectSuggestions[i]}';
                     }
@@ -978,7 +1118,8 @@ class _MiniAction extends StatelessWidget {
 // ── Telemetry rail (auxiliary column) ────────────────────────────────────
 
 class _TelemetryRail extends StatelessWidget {
-  const _TelemetryRail();
+  final ValueChanged<QuickSuggestion>? onSuggestionTap;
+  const _TelemetryRail({this.onSuggestionTap});
 
   @override
   Widget build(BuildContext context) {
@@ -1183,7 +1324,12 @@ class _TelemetryRail extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 for (final s in StudioMockData.quickSuggestions)
-                  _SuggestionRow(suggestion: s),
+                  _SuggestionRow(
+                    suggestion: s,
+                    onTap: onSuggestionTap != null
+                        ? () => onSuggestionTap!(s)
+                        : null,
+                  ),
               ],
             ),
           ),
@@ -1228,14 +1374,15 @@ class _TelemetryRail extends StatelessWidget {
 
 class _SuggestionRow extends StatelessWidget {
   final QuickSuggestion suggestion;
+  final VoidCallback? onTap;
 
-  const _SuggestionRow({required this.suggestion});
+  const _SuggestionRow({required this.suggestion, this.onTap});
 
   @override
   Widget build(BuildContext context) {
     final colors = ShadowColors.of(context);
     return InkWell(
-      onTap: () {},
+      onTap: onTap,
       borderRadius: BorderRadius.circular(6),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),

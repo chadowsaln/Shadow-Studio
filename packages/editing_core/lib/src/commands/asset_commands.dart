@@ -20,7 +20,8 @@ class AddAssetCommand implements EditCommand {
       );
     }
 
-    final updatedAssets = Map<String, Asset>.of(document.assets)..[asset.id] = asset;
+    final updatedAssets = Map<String, Asset>.of(document.assets)
+      ..[asset.id] = asset;
     final newDoc = document.copyWith(assets: updatedAssets);
     final inverse = RemoveAssetCommand(assetId: asset.id, removedAsset: asset);
 
@@ -74,7 +75,8 @@ class RemoveAssetCommand implements EditCommand {
       }
     }
 
-    final updatedAssets = Map<String, Asset>.of(document.assets)..remove(assetId);
+    final updatedAssets = Map<String, Asset>.of(document.assets)
+      ..remove(assetId);
     final newDoc = document.copyWith(assets: updatedAssets);
     final inverse = AddAssetCommand(targetAsset);
 

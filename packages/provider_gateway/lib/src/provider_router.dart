@@ -25,7 +25,7 @@ class ProviderRouter {
     CredentialStore? credentialStore,
     EgressConsentService? egressConsent,
     ProviderBudgetAccounting? accounting,
-    Duration defaultTimeout = const Duration(seconds: 60),
+    Duration defaultTimeout = const Duration(seconds: 120),
   }) : _providers = {for (final p in providers) p.id: p},
        _credentialResolver = ProviderCredentialResolver(
          credentialStore ?? InMemoryCredentialStore(),

@@ -106,4 +106,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pause => 'إيقاف مؤقت';
+
+  @override
+  String get montageStudio => 'استوديو المونتاج والموشن';
+
+  @override
+  String get templatesTab => 'قوالب المونتاج';
+
+  @override
+  String get motionTab => 'موشن جرافيك';
+
+  @override
+  String get montageSuiteTab => 'علم وأدوات المونتاج';
+
+  @override
+  String get auditTab => 'تدقيق الإيقاع الذكي';
+
+  @override
+  String get autoCutSilence => 'تفريغ الصمت التلقائي';
+
+  @override
+  String get audioDucking => 'خفض الموسيقى الذكي';
+
+  @override
+  String get colorGrading => 'تصحيح وتلوين سينمائي';
 }
