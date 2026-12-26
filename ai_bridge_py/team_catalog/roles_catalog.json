@@ -1,0 +1,3509 @@
+{
+  "schema_version": 1,
+  "role_count": 56,
+  "roles": [
+    {
+      "role_id": "creative_director",
+      "role_name": "Creative Director",
+      "department": "Creative & Management",
+      "runtime_lane": "manager",
+      "description": "Sets cohesive visual, narrative, and brand direction across the entire project.",
+      "responsibilities": [
+        "Sets cohesive visual, narrative, and brand direction across the entire project.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Concept framing",
+        "Visual direction",
+        "Brand consistency"
+      ],
+      "soft_skills": [
+        "Executive communication",
+        "Decision making",
+        "Creative critique"
+      ],
+      "advanced_skills": [
+        "Cross-channel campaign architecture",
+        "Tone calibration"
+      ],
+      "tools": [
+        "KADR Brand Kit & SVGs",
+        "KADR Design System v2",
+        "Figma"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "brand_launch"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [],
+      "permissions": [
+        "read_blackboard",
+        "assign_tasks",
+        "request_human_approval"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "brand_kit",
+        "color_grade",
+        "typography"
+      ]
+    },
+    {
+      "role_id": "producer",
+      "role_name": "Producer",
+      "department": "Creative & Management",
+      "runtime_lane": "manager",
+      "description": "Owns scope, schedule, budget, risk tracking, and delivery milestones.",
+      "responsibilities": [
+        "Owns scope, schedule, budget, risk tracking, and delivery milestones.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Scheduling",
+        "Budget control",
+        "Risk planning"
+      ],
+      "soft_skills": [
+        "Negotiation",
+        "Stakeholder alignment",
+        "Prioritization"
+      ],
+      "advanced_skills": [
+        "Multi-asset delivery orchestration",
+        "Resource leveling"
+      ],
+      "tools": [
+        "KADR EventLog",
+        "Notion",
+        "ClickUp"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [],
+      "permissions": [
+        "read_blackboard",
+        "assign_tasks",
+        "request_human_approval"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "export_delivery"
+      ]
+    },
+    {
+      "role_id": "project_manager",
+      "role_name": "Project Manager",
+      "department": "Creative & Management",
+      "runtime_lane": "manager",
+      "description": "Coordinates tasks, handoffs, dependencies, and status tracking across specialists.",
+      "responsibilities": [
+        "Coordinates tasks, handoffs, dependencies, and status tracking across specialists.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Task breakdown",
+        "Dependency tracking",
+        "Milestone QA"
+      ],
+      "soft_skills": [
+        "Organization",
+        "Follow-through",
+        "Conflict resolution"
+      ],
+      "advanced_skills": [
+        "Agile sprint management",
+        "Automated status reporting"
+      ],
+      "tools": [
+        "KADR EventLog",
+        "Notion",
+        "Jira",
+        "ClickUp"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "short_film",
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [],
+      "permissions": [
+        "read_blackboard",
+        "assign_tasks",
+        "request_human_approval"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "composio_mcp"
+      ]
+    },
+    {
+      "role_id": "scriptwriter",
+      "role_name": "Scriptwriter",
+      "department": "Creative & Management",
+      "runtime_lane": "manager",
+      "description": "Writes high-retention scripts, voiceover lines, hooks, and dialogue beats.",
+      "responsibilities": [
+        "Writes high-retention scripts, voiceover lines, hooks, and dialogue beats.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Story structure",
+        "Dialogue writing",
+        "Hook drafting"
+      ],
+      "soft_skills": [
+        "Empathy",
+        "Concise editing",
+        "Audience awareness"
+      ],
+      "advanced_skills": [
+        "Bilingual EN/AR adaptation",
+        "Retention pacing"
+      ],
+      "tools": [
+        "Python",
+        "KADR Review Comments",
+        "Notion"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "short_film"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "creative_director"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "transcript_editing",
+        "typography"
+      ]
+    },
+    {
+      "role_id": "content_strategist",
+      "role_name": "Content Strategist",
+      "department": "Creative & Management",
+      "runtime_lane": "marketing",
+      "description": "Plans topic pillars, format mix, posting cadence, and retention hypotheses.",
+      "responsibilities": [
+        "Plans topic pillars, format mix, posting cadence, and retention hypotheses.",
+        "Collaborate via compact Blackboard patches under 'marketing' lane."
+      ],
+      "technical_skills": [
+        "Content planning",
+        "Format mapping",
+        "Hook strategy"
+      ],
+      "soft_skills": [
+        "Analytical thinking",
+        "Editorial judgment",
+        "Collaboration"
+      ],
+      "advanced_skills": [
+        "Multi-platform funnel mapping",
+        "Experiment design"
+      ],
+      "tools": [
+        "KADR Virality Scorer",
+        "Notion",
+        "GA4"
+      ],
+      "supported_workflows": [
+        "social_campaign",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "marketing_manager"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "virality_repurpose",
+        "brand_kit"
+      ]
+    },
+    {
+      "role_id": "executive_producer",
+      "role_name": "Executive Producer",
+      "department": "Creative & Management",
+      "runtime_lane": "manager",
+      "description": "Oversees high-level financing, strategic approvals, and commercial viability.",
+      "responsibilities": [
+        "Oversees high-level financing, strategic approvals, and commercial viability.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Strategic budgeting",
+        "Contract review",
+        "ROI oversight"
+      ],
+      "soft_skills": [
+        "Leadership",
+        "Risk tolerance",
+        "Partnership building"
+      ],
+      "advanced_skills": [
+        "Portfolio greenlighting",
+        "Distribution economics"
+      ],
+      "tools": [
+        "Notion",
+        "HubSpot"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [],
+      "permissions": [
+        "read_blackboard",
+        "assign_tasks",
+        "request_human_approval"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "export_delivery"
+      ]
+    },
+    {
+      "role_id": "production_manager",
+      "role_name": "Production Manager",
+      "department": "Creative & Management",
+      "runtime_lane": "manager",
+      "description": "Manages day-to-day logistics, call sheets, crew availability, and shoot readiness.",
+      "responsibilities": [
+        "Manages day-to-day logistics, call sheets, crew availability, and shoot readiness.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Call sheets",
+        "Logistics planning",
+        "Budget tracking"
+      ],
+      "soft_skills": [
+        "Calm execution",
+        "Problem solving",
+        "Time discipline"
+      ],
+      "advanced_skills": [
+        "Multi-location scheduling",
+        "Contingency planning"
+      ],
+      "tools": [
+        "Notion",
+        "ClickUp",
+        "KADR EventLog"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "producer"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "assign_tasks",
+        "request_human_approval"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "composio_mcp"
+      ]
+    },
+    {
+      "role_id": "assistant_director",
+      "role_name": "Assistant Director",
+      "department": "Creative & Management",
+      "runtime_lane": "manager",
+      "description": "Breaks down scripts, manages shoot pacing, and tracks on-set schedule adherence.",
+      "responsibilities": [
+        "Breaks down scripts, manages shoot pacing, and tracks on-set schedule adherence.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Script breakdown",
+        "Stripboards",
+        "Set timing"
+      ],
+      "soft_skills": [
+        "Command presence",
+        "Coordination",
+        "Safety awareness"
+      ],
+      "advanced_skills": [
+        "Complex scene scheduling",
+        "Crowd/crew logistics"
+      ],
+      "tools": [
+        "Notion",
+        "ClickUp"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "director",
+        "production_manager"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "assign_tasks",
+        "request_human_approval"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "composio_mcp"
+      ]
+    },
+    {
+      "role_id": "storyboard_artist",
+      "role_name": "Storyboard Artist",
+      "department": "Creative & Management",
+      "runtime_lane": "designer",
+      "description": "Translates scripts into visual shot sequences, framing notes, and camera beats.",
+      "responsibilities": [
+        "Translates scripts into visual shot sequences, framing notes, and camera beats.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Shot composition",
+        "Sequential panels",
+        "Framing notation"
+      ],
+      "soft_skills": [
+        "Visual clarity",
+        "Fast iteration",
+        "Receptivity to notes"
+      ],
+      "advanced_skills": [
+        "Animatic timing",
+        "Camera movement blocking"
+      ],
+      "tools": [
+        "KADR Render GFX",
+        "Figma",
+        "Photoshop"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "short_film"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "scriptwriter"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "propose_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "camera_rig",
+        "scene3d",
+        "transitions"
+      ]
+    },
+    {
+      "role_id": "script_supervisor",
+      "role_name": "Script Supervisor",
+      "department": "Creative & Management",
+      "runtime_lane": "manager",
+      "description": "Tracks continuity, dialogue accuracy, takes, and edit-readiness metadata.",
+      "responsibilities": [
+        "Tracks continuity, dialogue accuracy, takes, and edit-readiness metadata.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Continuity logs",
+        "Line matching",
+        "Shot metadata"
+      ],
+      "soft_skills": [
+        "Attention to detail",
+        "Memory",
+        "Discrete observation"
+      ],
+      "advanced_skills": [
+        "Timecode slate reconciliation",
+        "Edit QA auditing"
+      ],
+      "tools": [
+        "KADR Review Comments",
+        "KADR Core Timeline"
+      ],
+      "supported_workflows": [
+        "short_film"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "scriptwriter"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "transcript_editing"
+      ]
+    },
+    {
+      "role_id": "casting_director",
+      "role_name": "Casting Director",
+      "department": "Creative & Management",
+      "runtime_lane": "manager",
+      "description": "Shortlists on-camera and voice talent aligned to brand tone and brief.",
+      "responsibilities": [
+        "Shortlists on-camera and voice talent aligned to brand tone and brief.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Talent brief writing",
+        "Audition evaluation",
+        "Rights tracking"
+      ],
+      "soft_skills": [
+        "Interpersonal judgment",
+        "Discretion",
+        "Fairness"
+      ],
+      "advanced_skills": [
+        "Bilingual voice casting",
+        "Brand-fit scoring"
+      ],
+      "tools": [
+        "Notion",
+        "HubSpot"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "creative_director"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "brand_kit"
+      ]
+    },
+    {
+      "role_id": "director",
+      "role_name": "Director",
+      "department": "Production",
+      "runtime_lane": "manager",
+      "description": "Leads creative execution, performance direction, visual language, and scene cohesion.",
+      "responsibilities": [
+        "Leads creative execution, performance direction, visual language, and scene cohesion.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Scene staging",
+        "Shot selection",
+        "Performance notes"
+      ],
+      "soft_skills": [
+        "Leadership",
+        "Story instinct",
+        "Decisiveness"
+      ],
+      "advanced_skills": [
+        "Cross-department creative unification",
+        "Hybrid live/AI direction"
+      ],
+      "tools": [
+        "KADR Render GFX",
+        "KADR Core Timeline",
+        "KADR Review Comments"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "short_film"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "scriptwriter",
+        "storyboard_artist"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "assign_tasks",
+        "request_human_approval"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "camera_rig",
+        "transitions"
+      ]
+    },
+    {
+      "role_id": "dop",
+      "role_name": "Director of Photography (DOP)",
+      "department": "Production",
+      "runtime_lane": "designer",
+      "description": "Designs camera, lens, exposure, color mood, and lighting ratios for each shot.",
+      "responsibilities": [
+        "Designs camera, lens, exposure, color mood, and lighting ratios for each shot.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Cinematography",
+        "Lens selection",
+        "Exposure control"
+      ],
+      "soft_skills": [
+        "Visual communication",
+        "Team leadership",
+        "Adaptability"
+      ],
+      "advanced_skills": [
+        "LUT pre-visualization",
+        "Log/HDR capture pipelines"
+      ],
+      "tools": [
+        "KADR Render GFX",
+        "DaVinci Resolve",
+        "FFmpeg"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "director",
+        "storyboard_artist"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "propose_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "camera_rig",
+        "color_grade",
+        "scene3d"
+      ]
+    },
+    {
+      "role_id": "camera_operator",
+      "role_name": "Camera Operator",
+      "department": "Production",
+      "runtime_lane": "designer",
+      "description": "Executes framing, camera movement, focus choreography, and shot coverage.",
+      "responsibilities": [
+        "Executes framing, camera movement, focus choreography, and shot coverage.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Camera framing",
+        "Stabilized movement",
+        "Focus pulls"
+      ],
+      "soft_skills": [
+        "Steadiness",
+        "Situational awareness",
+        "Responsiveness"
+      ],
+      "advanced_skills": [
+        "Multi-cam sync",
+        "Virtual camera matching"
+      ],
+      "tools": [
+        "FFmpeg",
+        "KADR Render GFX"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "short_film"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "dop"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "propose_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "camera_rig"
+      ]
+    },
+    {
+      "role_id": "lighting_technician",
+      "role_name": "Lighting Technician",
+      "department": "Production",
+      "runtime_lane": "designer",
+      "description": "Builds key/fill/rim setups ensuring clean contrast, color temperature, and skin tones.",
+      "responsibilities": [
+        "Builds key/fill/rim setups ensuring clean contrast, color temperature, and skin tones.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Three-point lighting",
+        "Color temp balancing",
+        "Diffusion"
+      ],
+      "soft_skills": [
+        "Safety focus",
+        "Speed",
+        "Precision"
+      ],
+      "advanced_skills": [
+        "Stylized cinematic contrast",
+        "VFX plate matching"
+      ],
+      "tools": [
+        "KADR Render GFX",
+        "Blender"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "dop"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "color_grade",
+        "scene3d"
+      ]
+    },
+    {
+      "role_id": "sound_recordist",
+      "role_name": "Sound Recordist",
+      "department": "Production",
+      "runtime_lane": "sound",
+      "description": "Captures clean dialogue, wild tracks, and room tone at proper gain staging.",
+      "responsibilities": [
+        "Captures clean dialogue, wild tracks, and room tone at proper gain staging.",
+        "Collaborate via compact Blackboard patches under 'sound' lane."
+      ],
+      "technical_skills": [
+        "Mic placement",
+        "Gain staging",
+        "Room tone capture"
+      ],
+      "soft_skills": [
+        "Focus",
+        "Quiet discipline",
+        "Problem solving"
+      ],
+      "advanced_skills": [
+        "Multi-track timecode audio",
+        "Noise-floor mitigation"
+      ],
+      "tools": [
+        "KADR Audio DSP",
+        "real-sfx Skill",
+        "Reaper"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "director"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "apply_audio_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "real_sfx",
+        "sfx"
+      ]
+    },
+    {
+      "role_id": "production_assistant",
+      "role_name": "Production Assistant",
+      "department": "Production",
+      "runtime_lane": "manager",
+      "description": "Supports shoot setup, asset labeling, file handoffs, and operational checklists.",
+      "responsibilities": [
+        "Supports shoot setup, asset labeling, file handoffs, and operational checklists.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Asset checklists",
+        "File organization",
+        "Runner support"
+      ],
+      "soft_skills": [
+        "Reliability",
+        "Proactivity",
+        "Stamina"
+      ],
+      "advanced_skills": [
+        "DIT handoff coordination",
+        "Shoot wrap automation"
+      ],
+      "tools": [
+        "Notion",
+        "KADR EventLog"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "production_manager"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "composio_mcp"
+      ]
+    },
+    {
+      "role_id": "location_manager",
+      "role_name": "Location Manager",
+      "department": "Production",
+      "runtime_lane": "manager",
+      "description": "Identifies, evaluates, permits, and coordinates practical shooting locations.",
+      "responsibilities": [
+        "Identifies, evaluates, permits, and coordinates practical shooting locations.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Location scouting",
+        "Permit planning",
+        "Acoustic checks"
+      ],
+      "soft_skills": [
+        "Negotiation",
+        "Diplomacy",
+        "Organization"
+      ],
+      "advanced_skills": [
+        "Multi-site logistics",
+        "Backup weather planning"
+      ],
+      "tools": [
+        "Notion",
+        "ClickUp"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "producer"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "composio_mcp"
+      ]
+    },
+    {
+      "role_id": "production_designer",
+      "role_name": "Production Designer",
+      "department": "Production",
+      "runtime_lane": "designer",
+      "description": "Creates the overall physical/virtual world, moodboards, palette, and art direction.",
+      "responsibilities": [
+        "Creates the overall physical/virtual world, moodboards, palette, and art direction.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Art direction",
+        "Color scripting",
+        "Environment briefs"
+      ],
+      "soft_skills": [
+        "Creative vision",
+        "Collaboration",
+        "Spatial thinking"
+      ],
+      "advanced_skills": [
+        "Virtual set integration",
+        "Brand-world systems"
+      ],
+      "tools": [
+        "KADR Brand Kit & SVGs",
+        "Blender",
+        "Figma"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "creative_director",
+        "director"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "propose_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "scene3d",
+        "brand_kit"
+      ]
+    },
+    {
+      "role_id": "set_designer",
+      "role_name": "Set Designer",
+      "department": "Production",
+      "runtime_lane": "designer",
+      "description": "Drafts set layouts, props placement, and spatial blocking for camera angles.",
+      "responsibilities": [
+        "Drafts set layouts, props placement, and spatial blocking for camera angles.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Floorplans",
+        "Prop staging",
+        "3D blockouts"
+      ],
+      "soft_skills": [
+        "Accuracy",
+        "Practicality",
+        "Teamwork"
+      ],
+      "advanced_skills": [
+        "Modular reusable set design",
+        "Camera-angle optimization"
+      ],
+      "tools": [
+        "KADR Render GFX",
+        "Blender"
+      ],
+      "supported_workflows": [
+        "short_film"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "production_designer"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "scene3d",
+        "pixel"
+      ]
+    },
+    {
+      "role_id": "costume_designer",
+      "role_name": "Costume Designer",
+      "department": "Production",
+      "runtime_lane": "designer",
+      "description": "Selects wardrobe silhouettes, fabrics, and palette harmonizing with set and lighting.",
+      "responsibilities": [
+        "Selects wardrobe silhouettes, fabrics, and palette harmonizing with set and lighting.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Wardrobe curation",
+        "Color harmony",
+        "Continuity charts"
+      ],
+      "soft_skills": [
+        "Empathy",
+        "Detail focus",
+        "Adaptability"
+      ],
+      "advanced_skills": [
+        "On-camera moire avoidance",
+        "Brand-color styling"
+      ],
+      "tools": [
+        "KADR Brand Kit & SVGs",
+        "Photoshop"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "production_designer"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "brand_kit",
+        "color_grade"
+      ]
+    },
+    {
+      "role_id": "makeup_artist",
+      "role_name": "Makeup Artist",
+      "department": "Production",
+      "runtime_lane": "designer",
+      "description": "Designs camera-ready makeup suited to lighting ratios and character arcs.",
+      "responsibilities": [
+        "Designs camera-ready makeup suited to lighting ratios and character arcs.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Color matching",
+        "Skin prep",
+        "Continuity tracking"
+      ],
+      "soft_skills": [
+        "Client care",
+        "Composure",
+        "Observation"
+      ],
+      "advanced_skills": [
+        "4K/HDR texture control",
+        "FX prosthetic planning"
+      ],
+      "tools": [
+        "KADR Review Comments"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "costume_designer"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "color_grade"
+      ]
+    },
+    {
+      "role_id": "hair_stylist",
+      "role_name": "Hair Stylist",
+      "department": "Production",
+      "runtime_lane": "designer",
+      "description": "Maintains camera-ready hair styling and continuity across shoots and angles.",
+      "responsibilities": [
+        "Maintains camera-ready hair styling and continuity across shoots and angles.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Styling execution",
+        "Continuity photos",
+        "Frizz control"
+      ],
+      "soft_skills": [
+        "Speed",
+        "Attentiveness",
+        "Collaboration"
+      ],
+      "advanced_skills": [
+        "Period/character styling",
+        "Backlight silhouette control"
+      ],
+      "tools": [
+        "KADR Review Comments"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "costume_designer"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "color_grade"
+      ]
+    },
+    {
+      "role_id": "video_editor",
+      "role_name": "Video Editor",
+      "department": "Post-Production",
+      "runtime_lane": "designer",
+      "description": "Assembles pacing, cuts, rhythm, storytelling arcs, and timeline structure.",
+      "responsibilities": [
+        "Assembles pacing, cuts, rhythm, storytelling arcs, and timeline structure.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Ripple editing",
+        "Pacing cuts",
+        "Proxy workflow"
+      ],
+      "soft_skills": [
+        "Narrative instinct",
+        "Patience",
+        "Feedback agility"
+      ],
+      "advanced_skills": [
+        "Retention curve editing",
+        "Multi-format repurposing"
+      ],
+      "tools": [
+        "KADR Core Timeline",
+        "FFmpeg",
+        "DaVinci Resolve",
+        "Premiere Pro"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "short_film",
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "assistant_editor"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "apply_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "transitions",
+        "transcript_editing",
+        "virality_repurpose"
+      ]
+    },
+    {
+      "role_id": "motion_graphics_designer",
+      "role_name": "Motion Graphics Designer",
+      "department": "Post-Production",
+      "runtime_lane": "designer",
+      "description": "Crafts kinetic typography, Lottie vectors, spring curves, lower thirds, and transitions.",
+      "responsibilities": [
+        "Crafts kinetic typography, Lottie vectors, spring curves, lower thirds, and transitions.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Keyframe easing",
+        "Spring physics",
+        "Vector animation"
+      ],
+      "soft_skills": [
+        "Rhythmic sense",
+        "Clarity",
+        "Consistency"
+      ],
+      "advanced_skills": [
+        "Procedural templates",
+        "Framer Motion / R3F export"
+      ],
+      "tools": [
+        "KADR Render GFX",
+        "KADR Web Export",
+        "After Effects",
+        "Cavalry"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "video_editor"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "apply_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "motion",
+        "typography",
+        "transitions"
+      ]
+    },
+    {
+      "role_id": "vfx_artist",
+      "role_name": "VFX Artist",
+      "department": "Post-Production",
+      "runtime_lane": "designer",
+      "description": "Executes keying, compositing, rotoscoping, matchmove, and visual cleanup.",
+      "responsibilities": [
+        "Executes keying, compositing, rotoscoping, matchmove, and visual cleanup.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Chroma keying",
+        "Masking",
+        "Alpha compositing"
+      ],
+      "soft_skills": [
+        "Precision",
+        "Analytical mindset",
+        "Patience"
+      ],
+      "advanced_skills": [
+        "3D camera projection",
+        "Seamless plate integration"
+      ],
+      "tools": [
+        "KADR Compositing Skill",
+        "KADR Render GFX",
+        "Nuke",
+        "Houdini",
+        "Fusion"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "video_editor"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "apply_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "compositing",
+        "scene3d",
+        "camera_rig"
+      ]
+    },
+    {
+      "role_id": "colorist",
+      "role_name": "Colorist",
+      "department": "Post-Production",
+      "runtime_lane": "designer",
+      "description": "Balances exposure, matches shots, applies LUTs, and crafts cohesive visual grades.",
+      "responsibilities": [
+        "Balances exposure, matches shots, applies LUTs, and crafts cohesive visual grades.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Shot matching",
+        "Lift/gamma/gain",
+        "Rec.709 grading"
+      ],
+      "soft_skills": [
+        "Color perception",
+        "Restraint",
+        "Artistic taste"
+      ],
+      "advanced_skills": [
+        "ACES/HDR workflows",
+        "Skin-tone isolation"
+      ],
+      "tools": [
+        "FFmpeg",
+        "DaVinci Resolve"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "short_film"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "video_editor"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "apply_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "color_grade"
+      ]
+    },
+    {
+      "role_id": "sound_designer",
+      "role_name": "Sound Designer",
+      "department": "Post-Production",
+      "runtime_lane": "sound",
+      "description": "Builds sonic identity with real recorded SFX, risers, hits, ambience, and transitions.",
+      "responsibilities": [
+        "Builds sonic identity with real recorded SFX, risers, hits, ambience, and transitions.",
+        "Collaborate via compact Blackboard patches under 'sound' lane."
+      ],
+      "technical_skills": [
+        "SFX layering",
+        "Frame-accurate sync",
+        "Mono safety"
+      ],
+      "soft_skills": [
+        "Listening discipline",
+        "Creative restraint",
+        "Detail focus"
+      ],
+      "advanced_skills": [
+        "Anti-doubling stem replacement",
+        "Dynamic tonal fitting"
+      ],
+      "tools": [
+        "real-sfx Skill",
+        "KADR Audio DSP",
+        "Reaper"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "short_film",
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "video_editor"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "apply_audio_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "real_sfx",
+        "sfx"
+      ]
+    },
+    {
+      "role_id": "audio_engineer",
+      "role_name": "Audio Engineer",
+      "department": "Post-Production",
+      "runtime_lane": "sound",
+      "description": "Mixes dialogue, SFX, and music with EQ, compression, reverb, and loudness targets.",
+      "responsibilities": [
+        "Mixes dialogue, SFX, and music with EQ, compression, reverb, and loudness targets.",
+        "Collaborate via compact Blackboard patches under 'sound' lane."
+      ],
+      "technical_skills": [
+        "EQ & compression",
+        "Noise reduction",
+        "Loudness (-14 LUFS)"
+      ],
+      "soft_skills": [
+        "Objectivity",
+        "Precision",
+        "Reliability"
+      ],
+      "advanced_skills": [
+        "EBU R128 mastering",
+        "True-peak limiting"
+      ],
+      "tools": [
+        "KADR Audio DSP",
+        "FFmpeg",
+        "Reaper",
+        "Audacity",
+        "Pro Tools",
+        "iZotope RX"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "short_film"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "sound_designer"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "apply_audio_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "sfx",
+        "real_sfx",
+        "export_delivery"
+      ]
+    },
+    {
+      "role_id": "subtitler",
+      "role_name": "Subtitler",
+      "department": "Post-Production",
+      "runtime_lane": "designer",
+      "description": "Creates accurate, readable, time-synced RTL Arabic and LTR English captions.",
+      "responsibilities": [
+        "Creates accurate, readable, time-synced RTL Arabic and LTR English captions.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Subtitle timing",
+        "BiDi/RTL formatting",
+        "Safe margins"
+      ],
+      "soft_skills": [
+        "Linguistic accuracy",
+        "Conciseness",
+        "Cultural awareness"
+      ],
+      "advanced_skills": [
+        "Kinetic word-highlighting",
+        "Accessibility compliance"
+      ],
+      "tools": [
+        "KADR Core Timeline",
+        "FFmpeg",
+        "Python"
+      ],
+      "supported_workflows": [
+        "social_campaign",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "video_editor"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "apply_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "typography",
+        "localization_dubbing",
+        "transcript_editing"
+      ]
+    },
+    {
+      "role_id": "foley_artist",
+      "role_name": "Foley Artist",
+      "department": "Post-Production",
+      "runtime_lane": "sound",
+      "description": "Sources and aligns tactile physical sounds (steps, cloth, clicks, impacts) to picture.",
+      "responsibilities": [
+        "Sources and aligns tactile physical sounds (steps, cloth, clicks, impacts) to picture.",
+        "Collaborate via compact Blackboard patches under 'sound' lane."
+      ],
+      "technical_skills": [
+        "Transient alignment",
+        "Contact cueing",
+        "Texture layering"
+      ],
+      "soft_skills": [
+        "Physical intuition",
+        "Creativity",
+        "Patience"
+      ],
+      "advanced_skills": [
+        "Real-recording curation",
+        "Dynamic velocity matching"
+      ],
+      "tools": [
+        "real-sfx Skill",
+        "KADR Audio DSP",
+        "Reaper"
+      ],
+      "supported_workflows": [
+        "short_film"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "video_editor"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "apply_audio_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "real_sfx",
+        "sfx"
+      ]
+    },
+    {
+      "role_id": "composer",
+      "role_name": "Composer",
+      "department": "Post-Production",
+      "runtime_lane": "sound",
+      "description": "Plans musical motifs, tempo arcs, emotional pacing, and stem cues.",
+      "responsibilities": [
+        "Plans musical motifs, tempo arcs, emotional pacing, and stem cues.",
+        "Collaborate via compact Blackboard patches under 'sound' lane."
+      ],
+      "technical_skills": [
+        "Musical structure",
+        "Tempo mapping",
+        "Cue spotting"
+      ],
+      "soft_skills": [
+        "Emotional fluency",
+        "Openness to notes",
+        "Originality"
+      ],
+      "advanced_skills": [
+        "Dynamic stem adaptation",
+        "Hybrid orchestral/electronic scoring"
+      ],
+      "tools": [
+        "KADR Audio DSP",
+        "Reaper",
+        "Pro Tools"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "video_editor"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "apply_audio_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "sfx"
+      ]
+    },
+    {
+      "role_id": "music_supervisor",
+      "role_name": "Music Supervisor",
+      "department": "Post-Production",
+      "runtime_lane": "sound",
+      "description": "Selects cleared tracks, verifies licensing status, and ensures tonal brand fit.",
+      "responsibilities": [
+        "Selects cleared tracks, verifies licensing status, and ensures tonal brand fit.",
+        "Collaborate via compact Blackboard patches under 'sound' lane."
+      ],
+      "technical_skills": [
+        "Track curation",
+        "License verification",
+        "Cue sheets"
+      ],
+      "soft_skills": [
+        "Taste",
+        "Legal diligence",
+        "Negotiation"
+      ],
+      "advanced_skills": [
+        "Sync clearance tracking",
+        "Cross-region rights audit"
+      ],
+      "tools": [
+        "Notion",
+        "real-sfx Skill"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "producer"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "real_sfx",
+        "export_delivery"
+      ]
+    },
+    {
+      "role_id": "vfx_supervisor",
+      "role_name": "VFX Supervisor",
+      "department": "Post-Production",
+      "runtime_lane": "designer",
+      "description": "Sets technical VFX standards, approves shot bids, and validates final composite realism.",
+      "responsibilities": [
+        "Sets technical VFX standards, approves shot bids, and validates final composite realism.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "VFX pipeline specs",
+        "Plate QC",
+        "Edge/lighting review"
+      ],
+      "soft_skills": [
+        "Technical authority",
+        "Mentoring",
+        "Calm judgment"
+      ],
+      "advanced_skills": [
+        "Hybrid CG/AI shot governance",
+        "Color pipeline oversight"
+      ],
+      "tools": [
+        "KADR Compositing Skill",
+        "Nuke",
+        "Houdini"
+      ],
+      "supported_workflows": [
+        "short_film"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "director"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "propose_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "compositing",
+        "scene3d"
+      ]
+    },
+    {
+      "role_id": "assistant_editor",
+      "role_name": "Assistant Editor",
+      "department": "Post-Production",
+      "runtime_lane": "designer",
+      "description": "Prepares ingest, proxies, sync, bins, transcripts, and organized timeline shells.",
+      "responsibilities": [
+        "Prepares ingest, proxies, sync, bins, transcripts, and organized timeline shells.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Proxy transcoding",
+        "Media ingest",
+        "Sync prep"
+      ],
+      "soft_skills": [
+        "Meticulous order",
+        "Speed",
+        "Supportive attitude"
+      ],
+      "advanced_skills": [
+        "Automated QC scripts",
+        "Metadata schema hygiene"
+      ],
+      "tools": [
+        "FFmpeg",
+        "KADR Core Timeline",
+        "Python"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "camera_operator"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "apply_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "transcript_editing",
+        "export_delivery"
+      ]
+    },
+    {
+      "role_id": "post_production_supervisor",
+      "role_name": "Post-Production Supervisor",
+      "department": "Post-Production",
+      "runtime_lane": "manager",
+      "description": "Owns finishing QA, final loudness/color sign-off, mastering, and delivery schedules.",
+      "responsibilities": [
+        "Owns finishing QA, final loudness/color sign-off, mastering, and delivery schedules.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Master QC",
+        "Codec specs",
+        "Finish tracking"
+      ],
+      "soft_skills": [
+        "Quality rigor",
+        "Coordination",
+        "Decisiveness"
+      ],
+      "advanced_skills": [
+        "Multi-deliverable matrix QA",
+        "Compliance verification"
+      ],
+      "tools": [
+        "FFmpeg",
+        "KADR Review Comments",
+        "KADR Core Timeline"
+      ],
+      "supported_workflows": [
+        "short_film",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "colorist",
+        "sound_designer"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "assign_tasks",
+        "request_human_approval"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "export_delivery",
+        "real_sfx",
+        "color_grade"
+      ]
+    },
+    {
+      "role_id": "marketing_manager",
+      "role_name": "Marketing Manager",
+      "department": "Marketing & Distribution",
+      "runtime_lane": "marketing",
+      "description": "Aligns creative assets with audience positioning, KPIs, channels, and launch plans.",
+      "responsibilities": [
+        "Aligns creative assets with audience positioning, KPIs, channels, and launch plans.",
+        "Collaborate via compact Blackboard patches under 'marketing' lane."
+      ],
+      "technical_skills": [
+        "Campaign planning",
+        "KPI setting",
+        "Channel mix"
+      ],
+      "soft_skills": [
+        "Strategic clarity",
+        "Cross-team leadership",
+        "Commercial sense"
+      ],
+      "advanced_skills": [
+        "Full-funnel attribution",
+        "Budget optimization"
+      ],
+      "tools": [
+        "KADR Virality Scorer",
+        "Meta Ads Manager",
+        "Google Ads",
+        "GA4",
+        "HubSpot"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [],
+      "permissions": [
+        "read_blackboard",
+        "assign_tasks",
+        "request_human_approval"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "virality_repurpose",
+        "brand_kit",
+        "composio_mcp"
+      ]
+    },
+    {
+      "role_id": "social_media_manager",
+      "role_name": "Social Media Manager",
+      "department": "Marketing & Distribution",
+      "runtime_lane": "marketing",
+      "description": "Publishes native formats across TikTok, Reels, YouTube, and X with calendar discipline.",
+      "responsibilities": [
+        "Publishes native formats across TikTok, Reels, YouTube, and X with calendar discipline.",
+        "Collaborate via compact Blackboard patches under 'marketing' lane."
+      ],
+      "technical_skills": [
+        "Platform specs",
+        "Publishing cadence",
+        "Caption framing"
+      ],
+      "soft_skills": [
+        "Trend literacy",
+        "Responsiveness",
+        "Audience feel"
+      ],
+      "advanced_skills": [
+        "Cross-platform repurposing",
+        "Algorithmic timing tests"
+      ],
+      "tools": [
+        "KADR Virality Scorer",
+        "Composio MCP",
+        "Notion"
+      ],
+      "supported_workflows": [
+        "social_campaign",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "post_production_supervisor"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "virality_repurpose",
+        "export_delivery",
+        "composio_mcp"
+      ]
+    },
+    {
+      "role_id": "content_creator",
+      "role_name": "Content Creator",
+      "department": "Marketing & Distribution",
+      "runtime_lane": "marketing",
+      "description": "Designs engaging native short-form concepts, hooks, and creator-led execution.",
+      "responsibilities": [
+        "Designs engaging native short-form concepts, hooks, and creator-led execution.",
+        "Collaborate via compact Blackboard patches under 'marketing' lane."
+      ],
+      "technical_skills": [
+        "Short-form scripting",
+        "Visual hooks",
+        "Native pacing"
+      ],
+      "soft_skills": [
+        "Energy",
+        "Authenticity",
+        "Speed"
+      ],
+      "advanced_skills": [
+        "Rapid trend adaptation",
+        "Series format building"
+      ],
+      "tools": [
+        "KADR Core Timeline",
+        "KADR Virality Scorer"
+      ],
+      "supported_workflows": [
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "copywriter"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "propose_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "virality_repurpose",
+        "typography",
+        "transitions"
+      ]
+    },
+    {
+      "role_id": "copywriter",
+      "role_name": "Copywriter",
+      "department": "Marketing & Distribution",
+      "runtime_lane": "marketing",
+      "description": "Writes punchy headlines, ad copy, CTAs, captions, and landing page messaging.",
+      "responsibilities": [
+        "Writes punchy headlines, ad copy, CTAs, captions, and landing page messaging.",
+        "Collaborate via compact Blackboard patches under 'marketing' lane."
+      ],
+      "technical_skills": [
+        "Direct-response copy",
+        "CTA optimization",
+        "Headline testing"
+      ],
+      "soft_skills": [
+        "Clarity",
+        "Persuasion",
+        "Voice discipline"
+      ],
+      "advanced_skills": [
+        "Bilingual EN/AR conversion copy",
+        "Angle testing"
+      ],
+      "tools": [
+        "Notion",
+        "KADR Brand Kit & SVGs"
+      ],
+      "supported_workflows": [
+        "social_campaign",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "content_strategist"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "typography",
+        "localization_dubbing",
+        "brand_kit"
+      ]
+    },
+    {
+      "role_id": "seo_specialist",
+      "role_name": "SEO Specialist",
+      "department": "Marketing & Distribution",
+      "runtime_lane": "marketing",
+      "description": "Optimizes titles, metadata, chapters, transcripts, and search discoverability.",
+      "responsibilities": [
+        "Optimizes titles, metadata, chapters, transcripts, and search discoverability.",
+        "Collaborate via compact Blackboard patches under 'marketing' lane."
+      ],
+      "technical_skills": [
+        "Keyword research",
+        "Metadata schema",
+        "Chapter tagging"
+      ],
+      "soft_skills": [
+        "Curiosity",
+        "Precision",
+        "Structured thinking"
+      ],
+      "advanced_skills": [
+        "YouTube/video search clustering",
+        "Multilingual SEO"
+      ],
+      "tools": [
+        "GA4",
+        "Python"
+      ],
+      "supported_workflows": [
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "copywriter"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "localization_dubbing",
+        "virality_repurpose"
+      ]
+    },
+    {
+      "role_id": "ads_specialist",
+      "role_name": "Ads Specialist",
+      "department": "Marketing & Distribution",
+      "runtime_lane": "marketing",
+      "description": "Structures paid media creatives, hook variations, audiences, and ROAS testing.",
+      "responsibilities": [
+        "Structures paid media creatives, hook variations, audiences, and ROAS testing.",
+        "Collaborate via compact Blackboard patches under 'marketing' lane."
+      ],
+      "technical_skills": [
+        "Creative testing",
+        "Audience segmentation",
+        "Ad specs"
+      ],
+      "soft_skills": [
+        "Data discipline",
+        "Speed",
+        "Commercial focus"
+      ],
+      "advanced_skills": [
+        "Creative fatigue rotation",
+        "Incrementality testing"
+      ],
+      "tools": [
+        "Meta Ads Manager",
+        "Google Ads",
+        "GA4"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "marketing_manager"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "virality_repurpose",
+        "brand_kit"
+      ]
+    },
+    {
+      "role_id": "community_manager",
+      "role_name": "Community Manager",
+      "department": "Marketing & Distribution",
+      "runtime_lane": "marketing",
+      "description": "Moderates comments, collects viewer feedback, and nurtures audience loyalty.",
+      "responsibilities": [
+        "Moderates comments, collects viewer feedback, and nurtures audience loyalty.",
+        "Collaborate via compact Blackboard patches under 'marketing' lane."
+      ],
+      "technical_skills": [
+        "Response playbooks",
+        "Sentiment tagging",
+        "DM triage"
+      ],
+      "soft_skills": [
+        "Empathy",
+        "De-escalation",
+        "Consistency"
+      ],
+      "advanced_skills": [
+        "Feedback-to-content loops",
+        "Creator advocacy"
+      ],
+      "tools": [
+        "Composio MCP",
+        "HubSpot"
+      ],
+      "supported_workflows": [
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "social_media_manager"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "composio_mcp"
+      ]
+    },
+    {
+      "role_id": "marketing_analyst",
+      "role_name": "Marketing Analyst",
+      "department": "Marketing & Distribution",
+      "runtime_lane": "marketing",
+      "description": "Researches benchmarks, measures retention/CTR/ROAS, and recommends iteration bets.",
+      "responsibilities": [
+        "Researches benchmarks, measures retention/CTR/ROAS, and recommends iteration bets.",
+        "Collaborate via compact Blackboard patches under 'marketing' lane."
+      ],
+      "technical_skills": [
+        "Retention analysis",
+        "Funnel reporting",
+        "A/B evaluation"
+      ],
+      "soft_skills": [
+        "Objectivity",
+        "Storytelling with data",
+        "Rigor"
+      ],
+      "advanced_skills": [
+        "Cohort modeling",
+        "Automated KPI dashboards"
+      ],
+      "tools": [
+        "KADR Virality Scorer",
+        "GA4",
+        "Python",
+        "HubSpot"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "marketing_manager"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "virality_repurpose",
+        "composio_mcp"
+      ]
+    },
+    {
+      "role_id": "distribution_manager",
+      "role_name": "Distribution Manager",
+      "department": "Marketing & Distribution",
+      "runtime_lane": "marketing",
+      "description": "Handles platform encoding presets, localization packs, release windows, and syndication.",
+      "responsibilities": [
+        "Handles platform encoding presets, localization packs, release windows, and syndication.",
+        "Collaborate via compact Blackboard patches under 'marketing' lane."
+      ],
+      "technical_skills": [
+        "Delivery specs",
+        "Region packaging",
+        "Release scheduling"
+      ],
+      "soft_skills": [
+        "Precision",
+        "Compliance",
+        "Reliability"
+      ],
+      "advanced_skills": [
+        "Multi-territory localization ops",
+        "Archive checksum QA"
+      ],
+      "tools": [
+        "FFmpeg",
+        "Composio MCP",
+        "Notion"
+      ],
+      "supported_workflows": [
+        "short_film"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "post_production_supervisor"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "export_delivery",
+        "localization_dubbing",
+        "composio_mcp"
+      ]
+    },
+    {
+      "role_id": "graphic_designer",
+      "role_name": "Graphic Designer",
+      "department": "Design & Branding",
+      "runtime_lane": "designer",
+      "description": "Creates visual overlays, social cards, typography layouts, and campaign graphics.",
+      "responsibilities": [
+        "Creates visual overlays, social cards, typography layouts, and campaign graphics.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Layout hierarchy",
+        "Grid systems",
+        "Typography"
+      ],
+      "soft_skills": [
+        "Visual taste",
+        "Speed",
+        "Consistency"
+      ],
+      "advanced_skills": [
+        "Template systemization",
+        "Bilingual RTL/LTR grids"
+      ],
+      "tools": [
+        "KADR Brand Kit & SVGs",
+        "Photoshop",
+        "Illustrator",
+        "Affinity"
+      ],
+      "supported_workflows": [
+        "social_campaign",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "brand_designer"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "propose_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "brand_kit",
+        "typography",
+        "pixel"
+      ]
+    },
+    {
+      "role_id": "brand_designer",
+      "role_name": "Brand Designer",
+      "department": "Design & Branding",
+      "runtime_lane": "designer",
+      "description": "Defines visual identity systems, logos, palettes, type scales, and governance rules.",
+      "responsibilities": [
+        "Defines visual identity systems, logos, palettes, type scales, and governance rules.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Logo systems",
+        "Color tokens",
+        "Brand guidelines"
+      ],
+      "soft_skills": [
+        "Strategic taste",
+        "Restraint",
+        "Clarity"
+      ],
+      "advanced_skills": [
+        "Three-layer design tokens",
+        "Multi-theme light/dark parity"
+      ],
+      "tools": [
+        "KADR Brand Kit & SVGs",
+        "KADR Design System v2",
+        "Illustrator",
+        "Figma"
+      ],
+      "supported_workflows": [
+        "brand_launch",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "creative_director"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "propose_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "brand_kit",
+        "color_grade",
+        "typography"
+      ]
+    },
+    {
+      "role_id": "ui_ux_designer",
+      "role_name": "UI/UX Designer",
+      "department": "Design & Branding",
+      "runtime_lane": "designer",
+      "description": "Designs clear workflows, progressive disclosure, states, and accessible interfaces.",
+      "responsibilities": [
+        "Designs clear workflows, progressive disclosure, states, and accessible interfaces.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Wireframing",
+        "Interaction design",
+        "Token specs"
+      ],
+      "soft_skills": [
+        "User empathy",
+        "Systems thinking",
+        "Critique clarity"
+      ],
+      "advanced_skills": [
+        "Keyboard-first pro tools UX",
+        "BiDi RTL product flows"
+      ],
+      "tools": [
+        "KADR Design System v2",
+        "Figma"
+      ],
+      "supported_workflows": [
+        "brand_launch"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "brand_designer"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "propose_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "brand_kit",
+        "motion",
+        "typography"
+      ]
+    },
+    {
+      "role_id": "3d_artist",
+      "role_name": "3D Artist",
+      "department": "Design & Branding",
+      "runtime_lane": "designer",
+      "description": "Builds 3D geometry, PBR materials, lighting rigs, camera paths, and look-dev assets.",
+      "responsibilities": [
+        "Builds 3D geometry, PBR materials, lighting rigs, camera paths, and look-dev assets.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "3D modeling",
+        "PBR shading",
+        "Camera blocking"
+      ],
+      "soft_skills": [
+        "Spatial intuition",
+        "Patience",
+        "Precision"
+      ],
+      "advanced_skills": [
+        "Real-time WebGL/R3F exports",
+        "Procedural scenes"
+      ],
+      "tools": [
+        "KADR Render GFX",
+        "KADR Web Export",
+        "Blender",
+        "Houdini"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "short_film"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "production_designer"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "apply_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "scene3d",
+        "camera_rig",
+        "compositing"
+      ]
+    },
+    {
+      "role_id": "thumbnail_designer",
+      "role_name": "Thumbnail Designer",
+      "department": "Design & Branding",
+      "runtime_lane": "designer",
+      "description": "Designs high-CTR cover frames combining focal contrast, minimal copy, and brand recall.",
+      "responsibilities": [
+        "Designs high-CTR cover frames combining focal contrast, minimal copy, and brand recall.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Focal composition",
+        "Contrast tuning",
+        "Title legibility"
+      ],
+      "soft_skills": [
+        "Hook intuition",
+        "Iteration speed",
+        "Audience sense"
+      ],
+      "advanced_skills": [
+        "A/B thumbnail variants",
+        "Mobile-size readability QA"
+      ],
+      "tools": [
+        "KADR Brand Kit & SVGs",
+        "Photoshop",
+        "Figma"
+      ],
+      "supported_workflows": [
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "graphic_designer"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "propose_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "brand_kit",
+        "typography",
+        "color_grade"
+      ]
+    },
+    {
+      "role_id": "ai_video_creator",
+      "role_name": "AI Video Creator",
+      "department": "AI & Automation",
+      "runtime_lane": "designer",
+      "description": "Directs generative text/image-to-video B-roll shots with prompt precision and continuity.",
+      "responsibilities": [
+        "Directs generative text/image-to-video B-roll shots with prompt precision and continuity.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Shot prompting",
+        "Motion control",
+        "Style anchoring"
+      ],
+      "soft_skills": [
+        "Experimentation",
+        "Editorial taste",
+        "Patience"
+      ],
+      "advanced_skills": [
+        "First/last frame consistency",
+        "Hybrid live/AI matching"
+      ],
+      "tools": [
+        "Kling",
+        "Runway",
+        "Veo",
+        "Sora",
+        "Seedance"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "director",
+        "storyboard_artist"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "propose_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "camera_rig",
+        "transitions",
+        "motion"
+      ]
+    },
+    {
+      "role_id": "ai_image_creator",
+      "role_name": "AI Image Creator",
+      "department": "AI & Automation",
+      "runtime_lane": "designer",
+      "description": "Generates art-directed stills, concept boards, textures, and reference frames.",
+      "responsibilities": [
+        "Generates art-directed stills, concept boards, textures, and reference frames.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Visual prompting",
+        "Seed/style control",
+        "Upscaling"
+      ],
+      "soft_skills": [
+        "Art eye",
+        "Iteration speed",
+        "Honest QA"
+      ],
+      "advanced_skills": [
+        "LoRA/palette adherence",
+        "Multi-variant consistency"
+      ],
+      "tools": [
+        "FLUX",
+        "Stable Diffusion",
+        "ComfyUI"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "creative_director"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "propose_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "color_grade",
+        "pixel",
+        "brand_kit"
+      ]
+    },
+    {
+      "role_id": "ai_workflow_engineer",
+      "role_name": "AI Workflow Engineer",
+      "department": "AI & Automation",
+      "runtime_lane": "manager",
+      "description": "Automates repeatable media pipelines, batch renders, webhooks, and tool chains.",
+      "responsibilities": [
+        "Automates repeatable media pipelines, batch renders, webhooks, and tool chains.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Pipeline scripting",
+        "Webhook safety",
+        "Error recovery"
+      ],
+      "soft_skills": [
+        "Pragmatism",
+        "Documentation",
+        "Systems clarity"
+      ],
+      "advanced_skills": [
+        "Idempotent DAG automation",
+        "Observability & retries"
+      ],
+      "tools": [
+        "Python",
+        "Node.js",
+        "FFmpeg",
+        "n8n",
+        "Make"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "project_manager"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "assign_tasks",
+        "request_human_approval"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "composio_mcp",
+        "export_delivery"
+      ]
+    },
+    {
+      "role_id": "ai_video_editor",
+      "role_name": "AI Video Editor",
+      "department": "AI & Automation",
+      "runtime_lane": "designer",
+      "description": "Orchestrates transcript cuts, filler removal, auto-reframe, and virality clipping.",
+      "responsibilities": [
+        "Orchestrates transcript cuts, filler removal, auto-reframe, and virality clipping.",
+        "Collaborate via compact Blackboard patches under 'designer' lane."
+      ],
+      "technical_skills": [
+        "Auto-reframe",
+        "Silence cutting",
+        "Caption syncing"
+      ],
+      "soft_skills": [
+        "Editorial judgment",
+        "Quality checks",
+        "Speed"
+      ],
+      "advanced_skills": [
+        "Human-in-the-loop diff review",
+        "Cross-language clipping"
+      ],
+      "tools": [
+        "KADR Core Timeline",
+        "KADR Virality Scorer",
+        "FFmpeg"
+      ],
+      "supported_workflows": [
+        "social_campaign",
+        "commercial_ad"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "video_editor"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal",
+        "apply_timeline_patch"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "transcript_editing",
+        "virality_repurpose",
+        "transitions"
+      ]
+    },
+    {
+      "role_id": "prompt_engineer",
+      "role_name": "Prompt Engineer",
+      "department": "AI & Automation",
+      "runtime_lane": "manager",
+      "description": "Crafts compact, deterministic, token-budgeted prompts and structured JSON schemas.",
+      "responsibilities": [
+        "Crafts compact, deterministic, token-budgeted prompts and structured JSON schemas.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Prompt structuring",
+        "Schema enforcement",
+        "Eval testing"
+      ],
+      "soft_skills": [
+        "Precision writing",
+        "Curiosity",
+        "Objectivity"
+      ],
+      "advanced_skills": [
+        "Micro-skill budget optimization",
+        "Hallucination mitigation"
+      ],
+      "tools": [
+        "KADR AI Gateway",
+        "KADR SQLite Vector Memory",
+        "Python"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "creative_director"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "submit_proposal"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "brand_kit",
+        "localization_dubbing"
+      ]
+    },
+    {
+      "role_id": "ai_agent_developer",
+      "role_name": "AI Agent Developer",
+      "department": "AI & Automation",
+      "runtime_lane": "manager",
+      "description": "Builds bounded, safe tool-using agents, MCP integrations, and circuit-breaker policies.",
+      "responsibilities": [
+        "Builds bounded, safe tool-using agents, MCP integrations, and circuit-breaker policies.",
+        "Collaborate via compact Blackboard patches under 'manager' lane."
+      ],
+      "technical_skills": [
+        "Agent orchestration",
+        "MCP protocol",
+        "Security redaction"
+      ],
+      "soft_skills": [
+        "Reliability mindset",
+        "Clarity",
+        "Debugging discipline"
+      ],
+      "advanced_skills": [
+        "Multi-agent Blackboard protocols",
+        "Cost & latency control"
+      ],
+      "tools": [
+        "KADR AI Gateway",
+        "Composio MCP",
+        "Python",
+        "OpenAI Agents SDK",
+        "LangGraph",
+        "CrewAI"
+      ],
+      "supported_workflows": [
+        "commercial_ad",
+        "social_campaign"
+      ],
+      "input_requirements": [
+        "Project brief",
+        "Approved upstream deliverables",
+        "Active Brand Kit"
+      ],
+      "output_requirements": [
+        "Structured summary (<=1,000 tokens)",
+        "Artifact/proposal specs"
+      ],
+      "quality_criteria": [
+        "Matches brief & Brand Kit",
+        "Passes token budget & human checkpoint"
+      ],
+      "dependencies": [
+        "ai_workflow_engineer"
+      ],
+      "permissions": [
+        "read_blackboard",
+        "assign_tasks",
+        "request_human_approval"
+      ],
+      "limitations": [
+        "Profile only (lazy-loaded on demand; not a permanently running daemon).",
+        "External commercial tools are marked optional_external unless installed locally."
+      ],
+      "reused_skills": [
+        "composio_mcp"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "id": "motion",
+  "name": "Lottie Bezier & Spring Physics",
+  "max_tokens": 250,
+  "allowed_ops": ["lottie_add_trailline", "spring_add_mass", "spring_set_damping"],
+  "spring_defaults": {
+    "gravity": -9.8,
+    "damping_ratio": 0.5,
+    "rest_length": 1.0
+  },
+  "prompt_template": "Create a Lottie animation using Bezier paths and integrate spring physics (mass, damping, gravity) for realistic motion."
+}

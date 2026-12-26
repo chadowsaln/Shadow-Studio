@@ -1,0 +1,13 @@
+{
+  "id": "transitions",
+  "name": "Editorial Transitions & Beat-Synced Cuts",
+  "max_tokens": 220,
+  "allowed_ops": ["add_transition", "ripple_trim", "snap_cut_to_beat", "set_speed_ramp"],
+  "transition_defaults": {
+    "duration_ms": 280,
+    "easing": "cubic_out",
+    "prefer_hard_cut": true,
+    "max_speed_ramp_x": 3.0
+  },
+  "prompt_template": "Design clean editorial transitions (hard cuts, whip pans, match cuts, cross-dissolves) and speed ramps snapped to audio beats without visual clutter."
+}

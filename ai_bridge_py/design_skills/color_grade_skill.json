@@ -1,0 +1,14 @@
+{
+  "id": "color_grade",
+  "name": "Color Grading, LUTs & Film Emulation",
+  "max_tokens": 250,
+  "allowed_ops": ["apply_lut", "set_lift_gamma_gain", "set_contrast", "set_saturation", "set_halation"],
+  "grade_defaults": {
+    "color_space": "Rec.709",
+    "contrast": 1.08,
+    "saturation": 1.04,
+    "temperature_kelvin": 5600,
+    "halation_intensity": 0.12
+  },
+  "prompt_template": "Apply balanced color grading using Rec.709 or a target LUT; adjust lift/gamma/gain, contrast, saturation, and subtle film halation while preserving skin tones."
+}

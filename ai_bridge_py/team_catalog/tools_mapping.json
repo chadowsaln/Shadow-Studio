@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "availability_legend": {
+    "available_locally": "Installed and callable on this host environment",
+    "integrated_in_repo": "Implemented directly inside Shadow-Studio / KADR",
+    "optional_external": "Reference capability only; not installed or bundled"
+  },
+  "categories": {
+    "video_editing": [
+      { "tool": "FFmpeg", "status": "available_locally", "notes": "/usr/bin/ffmpeg + /usr/bin/ffprobe detected" },
+      { "tool": "KADR Core Timeline", "status": "integrated_in_repo", "notes": "engine_rust/core/src/timeline.rs + OutOfCoreChunkPipeline" },
+      { "tool": "DaVinci Resolve", "status": "optional_external", "notes": "External NLE; export XML/EDL planned" },
+      { "tool": "Premiere Pro", "status": "optional_external", "notes": "External NLE; not installed" }
+    ],
+    "motion_graphics": [
+      { "tool": "KADR Render GFX", "status": "integrated_in_repo", "notes": "engine_rust/render_gfx (Lottie, Spring, Scene3D, Pixel Craft)" },
+      { "tool": "KADR Web Export", "status": "integrated_in_repo", "notes": "engine_rust/export_web (Framer Motion / R3F TSX)" },
+      { "tool": "After Effects", "status": "optional_external", "notes": "External motion suite; not installed" },
+      { "tool": "Blender", "status": "optional_external", "notes": "External 3D/motion suite; not installed" },
+      { "tool": "Fusion", "status": "optional_external", "notes": "External node compositor; not installed" },
+      { "tool": "Cavalry", "status": "optional_external", "notes": "External 2D procedural motion tool; not installed" }
+    ],
+    "vfx": [
+      { "tool": "KADR Compositing Skill", "status": "integrated_in_repo", "notes": "ai_bridge_py/design_skills/compositing_skill.json (spec)" },
+      { "tool": "Nuke", "status": "optional_external", "notes": "External film compositor; not installed" },
+      { "tool": "Houdini", "status": "optional_external", "notes": "External FX simulation suite; not installed" }
+    ],
+    "audio": [
+      { "tool": "KADR Audio DSP", "status": "integrated_in_repo", "notes": "engine_rust/audio_dsp (3-band EQ, Comp, Reverb, SFX)" },
+      { "tool": "real-sfx Skill", "status": "available_locally", "notes": "~/.agents/skills/real-sfx + CC0 uisfx library" },
+      { "tool": "Reaper", "status": "optional_external", "notes": "External DAW; not installed" },
+      { "tool": "Audacity", "status": "optional_external", "notes": "External audio editor; not installed" },
+      { "tool": "Pro Tools", "status": "optional_external", "notes": "External studio DAW; not installed" },
+      { "tool": "iZotope RX", "status": "optional_external", "notes": "External audio repair suite; not installed" }
+    ],
+    "design": [
+      { "tool": "KADR Brand Kit & SVGs", "status": "integrated_in_repo", "notes": "engine_rust/core/src/saas.rs + docs/brand/*.svg" },
+      { "tool": "KADR Design System v2", "status": "integrated_in_repo", "notes": "docs/design_system_v2.md (Silver Room / Carbon Room)" },
+      { "tool": "Photoshop", "status": "optional_external", "notes": "External raster editor; not installed" },
+      { "tool": "Illustrator", "status": "optional_external", "notes": "External vector suite; not installed" },
+      { "tool": "Figma", "status": "optional_external", "notes": "External UI design tool; optional via MCP" },
+      { "tool": "Affinity", "status": "optional_external", "notes": "External design suite; not installed" }
+    ],
+    "ai_video": [
+      { "tool": "Kling", "status": "optional_external", "notes": "External video generation API" },
+      { "tool": "Runway", "status": "optional_external", "notes": "External video generation API" },
+      { "tool": "Veo", "status": "optional_external", "notes": "External video generation API" },
+      { "tool": "Sora", "status": "optional_external", "notes": "External video generation API" },
+      { "tool": "Seedance", "status": "optional_external", "notes": "External video generation API" }
+    ],
+    "ai_image": [
+      { "tool": "FLUX", "status": "optional_external", "notes": "External image generation model/API" },
+      { "tool": "Stable Diffusion", "status": "optional_external", "notes": "External local/cloud image model" },
+      { "tool": "ComfyUI", "status": "optional_external", "notes": "External node workflow engine" }
+    ],
+    "automation": [
+      { "tool": "Python", "status": "available_locally", "notes": "/usr/bin/python3 detected" },
+      { "tool": "Node.js", "status": "available_locally", "notes": "node detected on PATH" },
+      { "tool": "n8n", "status": "optional_external", "notes": "External workflow automation" },
+      { "tool": "Make", "status": "optional_external", "notes": "External workflow automation" }
+    ],
+    "ai_agents": [
+      { "tool": "KADR AI Gateway", "status": "integrated_in_repo", "notes": "engine_rust/ai_gateway (Circuit Breaker + redaction)" },
+      { "tool": "Composio MCP", "status": "integrated_in_repo", "notes": "engine_rust/ai_gateway/src/mcp.rs (requires API key)" },
+      { "tool": "KADR SQLite Vector Memory", "status": "integrated_in_repo", "notes": "ai_bridge_py/state_memory.py" },
+      { "tool": "OpenAI Agents SDK", "status": "optional_external", "notes": "External SDK; not installed" },
+      { "tool": "LangGraph", "status": "optional_external", "notes": "External orchestration framework" },
+      { "tool": "CrewAI", "status": "optional_external", "notes": "External multi-agent framework" }
+    ],
+    "marketing": [
+      { "tool": "KADR Virality Scorer", "status": "integrated_in_repo", "notes": "engine_rust/core/src/saas.rs::score_timeline_for_shorts" },
+      { "tool": "Meta Ads Manager", "status": "optional_external", "notes": "External ad platform; optional via Composio MCP" },
+      { "tool": "Google Ads", "status": "optional_external", "notes": "External ad platform; optional via Composio MCP" },
+      { "tool": "GA4", "status": "optional_external", "notes": "External analytics platform" },
+      { "tool": "HubSpot", "status": "optional_external", "notes": "External CRM platform" }
+    ],
+    "project_management": [
+      { "tool": "KADR Review Comments", "status": "integrated_in_repo", "notes": "engine_rust/core/src/saas.rs::ReviewComment" },
+      { "tool": "KADR EventLog", "status": "integrated_in_repo", "notes": "engine_rust/core/src/command.rs (Undo/Redo)" },
+      { "tool": "Notion", "status": "optional_external", "notes": "External PM tool; optional via Composio MCP" },
+      { "tool": "ClickUp", "status": "optional_external", "notes": "External PM tool; optional via Composio MCP" },
+      { "tool": "Jira", "status": "optional_external", "notes": "External PM tool; optional via Composio MCP" }
+    ]
+  }
+}

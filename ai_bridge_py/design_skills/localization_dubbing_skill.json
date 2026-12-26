@@ -1,0 +1,18 @@
+{
+  "id": "localization_dubbing",
+  "name": "AI Voice Translation, Dubbing & Lip-Sync Prep",
+  "max_tokens": 250,
+  "allowed_ops": [
+    "translate_transcript",
+    "prepare_dubbing_track",
+    "align_lip_sync_markers",
+    "export_bidi_subtitles"
+  ],
+  "localization_defaults": {
+    "source_lang": "auto",
+    "target_langs": ["ar", "en"],
+    "preserve_voice_timbre": true,
+    "rtl_caption_layout": true
+  },
+  "prompt_template": "Localize videos for global SaaS distribution: translate scripts accurately while matching spoken pacing, align dubbing & lip-sync cues, and format RTL Arabic / LTR English subtitles."
+}

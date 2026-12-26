@@ -1,0 +1,19 @@
+{
+  "id": "composio_mcp",
+  "name": "Composio Remote MCP Tool Bridge",
+  "max_tokens": 240,
+  "allowed_ops": [
+    "mcp_initialize",
+    "mcp_list_tools",
+    "mcp_call_tool",
+    "redact_secret_headers"
+  ],
+  "mcp_defaults": {
+    "url": "https://connect.composio.dev/mcp",
+    "transport": "streamable_http",
+    "auth_header": "x-consumer-api-key",
+    "accept_headers": ["application/json", "text/event-stream"],
+    "protocol_version": "2024-11-05"
+  },
+  "prompt_template": "Connect to Composio remote MCP (https://connect.composio.dev/mcp) via Streamable HTTP JSON-RPC using x-consumer-api-key or Authorization: Bearer. Discover tools with tools/list, call external integrations with tools/call, and never log credentials."
+}

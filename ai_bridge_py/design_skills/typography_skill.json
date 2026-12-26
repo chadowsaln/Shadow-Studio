@@ -1,0 +1,14 @@
+{
+  "id": "typography",
+  "name": "Kinetic Typography & RTL/Arabic Captions",
+  "max_tokens": 250,
+  "allowed_ops": ["add_title_layer", "set_caption_timing", "set_font_style", "set_bidi_direction"],
+  "typography_defaults": {
+    "direction": "auto",
+    "safe_margin_pct": 8,
+    "max_chars_per_line": 36,
+    "max_lines": 2,
+    "stroke_px": 2
+  },
+  "prompt_template": "Create readable kinetic titles and time-synced captions supporting both RTL Arabic and LTR English; respect safe margins, contrast, and beat-aligned reveals."
+}

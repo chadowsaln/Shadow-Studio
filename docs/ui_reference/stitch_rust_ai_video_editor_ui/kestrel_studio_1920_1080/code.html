@@ -1,0 +1,625 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, initial-scale=1.0">
+  <title>Kestrel Rust Studio — 1920×1080</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface-base': '#0B0F17',
+        'surface-panel': '#131A26',
+        'surface-hover': '#1E293B',
+        'border-crisp': '#2A3547',
+        'primary': '#0284C7',
+        'on-primary': '#131313',
+        'primary-container': '#003351',
+        'on-primary-container': '#93CCFF',
+        'telemetry-green': '#10B981',
+        'telemetry-container': '#003824',
+        'on-telemetry-container': '#4EDEA3',
+        'on-surface': '#EEF0FC',
+        'on-surface-muted': '#8D909B',
+        'on-surface-dim': '#737781',
+        'warning': '#F09637',
+        'error': '#FF5449',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit-xs': '4px',
+        'unit-sm': '8px',
+        'unit-md': '12px',
+        'unit-lg': '16px',
+        'unit-xl': '24px',
+        'unit-2xl': '32px',
+      },
+      fontFamily: {
+        'title': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-lg': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-xs': ['10px', { lineHeight: '12px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'snap': '75ms',
+        'panel-switch': '120ms',
+      },
+      transitionDelay: {
+        'snap': '0ms',
+        'panel-switch': '0ms',
+      },
+      transitionTimingFunction: {
+        'snap': 'ease-out',
+        'panel-switch': 'ease-out',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-size: 16px; }
+    .pixel-grid-overlay {
+      background-image: linear-gradient(to right, rgba(2, 132, 199, 0.22) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(2, 132, 199, 0.22) 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+  </style>
+</head>
+<body class="bg-surface-base text-on-surface antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="min-h-[1024px] w-full bg-surface-base text-on-surface flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- ZONE 1: Top Telemetry & Mode Bar (44px) -->
+    <header class="h-[44px] shrink-0 bg-surface-panel border-b border-border-crisp px-unit-lg flex items-center justify-between gap-unit-lg">
+      <!-- Left: App Title + TelemetryPill -->
+      <div class="flex items-center gap-unit-md min-w-0">
+        <div class="flex items-center gap-unit-xs shrink-0">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="16" height="16" rx="2" stroke="#0284C7" stroke-width="1.5"></rect>
+            <path d="M5 9L8 6L11 9L13 7" stroke="#10B981" stroke-width="1.5" stroke-linecap="square"></path>
+            <rect x="5" y="12" width="8" height="1.5" fill="#0284C7"></rect>
+          </svg>
+          <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tracking-tight">KESTREL</span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">egui · rs</span>
+        </div>
+
+        <!-- COMPONENT: telemetry-pill-default -->
+        <div data-component-id="telemetry-pill-default" data-component-type="telemetry-pill" data-component-variant="resource-bar" data-symbol="TelemetryPill/ResourceMonitor" class="inline-flex items-center gap-unit-sm bg-surface-base border border-border-crisp rounded-sm px-unit-sm py-unit-xs min-w-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-telemetry-green shrink-0" aria-hidden="true"></span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-telemetry-green">Core: 1.0 MB</span>
+          <span class="text-border-crisp" aria-hidden="true">|</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface">Peak: 412 MB / 1 GB</span>
+          <span class="text-border-crisp" aria-hidden="true">|</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-surface">CPU: 2%</span>
+          <span class="text-border-crisp" aria-hidden="true">|</span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm tabular-nums text-on-primary-container">480p Proxy</span>
+        </div>
+      </div>
+
+      <!-- Center: Mode Switcher Tabs -->
+      <nav data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal" aria-label="Studio modes" class="inline-flex items-center bg-surface-base border border-border-crisp rounded-sm p-0 gap-0 shrink-0">
+        <div role="tablist" class="flex items-center gap-0">
+          <button type="button" role="tab" aria-selected="false" data-mode="2d" class="mode-tab px-unit-md py-unit-xs rounded-sm font-label text-label-md text-on-surface-muted hover:text-on-surface hover:bg-surface-hover transition-colors duration-snap">
+            <span data-design-text-token="label-md">2D / Lottie</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-mode="pixel" class="mode-tab px-unit-md py-unit-xs rounded-sm font-label text-label-md text-on-surface-muted hover:text-on-surface hover:bg-surface-hover transition-colors duration-snap">
+            <span data-design-text-token="label-md">Pixel Craft</span>
+          </button>
+          <button type="button" role="tab" aria-selected="true" data-mode="3d" class="mode-tab px-unit-md py-unit-xs rounded-sm font-label text-label-md bg-primary-container text-on-primary-container border border-primary transition-colors duration-snap">
+            <span data-design-text-token="label-md">3D Scene</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-mode="sound" class="mode-tab px-unit-md py-unit-xs rounded-sm font-label text-label-md text-on-surface-muted hover:text-on-surface hover:bg-surface-hover transition-colors duration-snap">
+            <span data-design-text-token="label-md">Sound Studio</span>
+          </button>
+          <button type="button" role="tab" aria-selected="false" data-mode="web" class="mode-tab px-unit-md py-unit-xs rounded-sm font-label text-label-md text-on-surface-muted hover:text-on-surface hover:bg-surface-hover transition-colors duration-snap">
+            <span data-design-text-token="label-md">Web Export</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Right: One-Click Export Dropdown -->
+      <div class="relative shrink-0">
+        <button id="export-menu-btn-1920" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-unit-xs bg-primary text-on-primary px-unit-md py-unit-xs rounded-sm border border-primary hover:bg-primary-container hover:text-on-primary-container transition-colors duration-snap">
+          <span class="material-symbols-outlined" aria-hidden="true">ios_share</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Export</span>
+          <span class="material-symbols-outlined" aria-hidden="true">expand_more</span>
+        </button>
+
+        <div id="export-dropdown-1920" class="hidden absolute right-0 top-[36px] z-30 w-52 bg-surface-panel border border-border-crisp rounded-sm p-unit-xs flex flex-col gap-0">
+          <button type="button" class="w-full text-left px-unit-sm py-unit-xs rounded-sm hover:bg-surface-hover flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">MP4 Hardware</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-telemetry-green">NVENC</span>
+          </button>
+          <button type="button" class="w-full text-left px-unit-sm py-unit-xs rounded-sm hover:bg-surface-hover flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Lottie JSON</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">42 KB</span>
+          </button>
+          <button type="button" class="w-full text-left px-unit-sm py-unit-xs rounded-sm hover:bg-surface-hover flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Three.js / R3F</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">TSX</span>
+          </button>
+          <button type="button" class="w-full text-left px-unit-sm py-unit-xs rounded-sm hover:bg-surface-hover flex items-center justify-between">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Framer Motion</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">Spring</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- MIDDLE WORKSPACE ROW: Left (300px) + Center (1fr) + Right (280px) -->
+    <div class="flex-1 grid grid-cols-[300px_1fr_280px] min-h-0">
+
+      <!-- ZONE 2: Left Sidebar (300px) — Multi-Agent Command & API Hub -->
+      <aside class="bg-surface-panel border-r border-border-crisp p-unit-md flex flex-col justify-between gap-unit-md min-h-0">
+        <div class="flex flex-col gap-unit-sm">
+          <div class="flex items-center justify-between px-unit-xs pb-unit-xs border-b border-border-crisp">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">Multi-Agent Command</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-telemetry-green">4/4 ONLINE</span>
+          </div>
+
+          <!-- Agent 1: Manager Agent -->
+          <article data-component-id="agent-card-default" data-component-type="agent-card" data-component-variant="active" data-symbol="AgentCard/Manager" class="bg-surface-base border border-primary rounded-sm p-unit-sm flex flex-col gap-unit-xs hover:bg-surface-hover transition-colors duration-snap">
+            <div class="flex items-center justify-between gap-unit-xs">
+              <div class="flex items-center gap-unit-xs min-w-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-telemetry-green shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Manager Agent</span>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs px-unit-xs py-0 rounded-sm bg-telemetry-container text-on-telemetry-container border border-telemetry-green shrink-0">OpenRouter · Sonnet</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Director &amp; Pacing · 128 BPM cut lock</p>
+          </article>
+
+          <!-- Agent 2: Designer & Editor Agent -->
+          <article data-component-id="agent-card-idle" data-component-type="agent-card" data-component-variant="idle" data-symbol="AgentCard/DesignerEditor" class="bg-surface-base border border-border-crisp rounded-sm p-unit-sm flex flex-col gap-unit-xs hover:bg-surface-hover transition-colors duration-snap">
+            <div class="flex items-center justify-between gap-unit-xs">
+              <div class="flex items-center gap-unit-xs min-w-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Designer &amp; Editor</span>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs px-unit-xs py-0 rounded-sm bg-primary-container text-on-primary-container border border-border-crisp shrink-0">OpenAI · GPT-4o</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Timeline, 2D/3D/Pixel Rig</p>
+          </article>
+
+          <!-- Agent 3: Sound & DSP Agent -->
+          <article data-component-id="agent-card-idle" data-component-type="agent-card" data-component-variant="idle" data-symbol="AgentCard/SoundDSP" class="bg-surface-base border border-border-crisp rounded-sm p-unit-sm flex flex-col gap-unit-xs hover:bg-surface-hover transition-colors duration-snap">
+            <div class="flex items-center justify-between gap-unit-xs">
+              <div class="flex items-center gap-unit-xs min-w-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-telemetry-green shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Sound &amp; DSP Agent</span>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs px-unit-xs py-0 rounded-sm bg-surface-panel text-on-surface border border-border-crisp shrink-0">Replicate · AudioGen</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Procedural SFX &amp; Soundscape</p>
+          </article>
+
+          <!-- Agent 4: Marketing & Trend Agent -->
+          <article data-component-id="agent-card-idle" data-component-type="agent-card" data-component-variant="idle" data-symbol="AgentCard/MarketingTrend" class="bg-surface-base border border-border-crisp rounded-sm p-unit-sm flex flex-col gap-unit-xs hover:bg-surface-hover transition-colors duration-snap">
+            <div class="flex items-center justify-between gap-unit-xs">
+              <div class="flex items-center gap-unit-xs min-w-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-warning shrink-0" aria-hidden="true"></span>
+                <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Marketing &amp; Trend</span>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs px-unit-xs py-0 rounded-sm bg-surface-panel text-on-surface border border-border-crisp shrink-0">Gemini · 2.5 Pro</span>
+            </div>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Viral Hooks · Views/Likes Bench</p>
+          </article>
+
+          <!-- Viral Insights Mini-Card -->
+          <section class="bg-surface-base border border-border-crisp rounded-sm p-unit-sm flex flex-col gap-unit-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-primary-container">Viral Insights</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-telemetry-green">94% Match</span>
+            </div>
+            <ul class="flex flex-col gap-unit-xs">
+              <li class="flex items-center justify-between gap-unit-xs">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">1. 0–2.4s kinetic snap cut</span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-telemetry-green shrink-0">+18% ret</span>
+              </li>
+              <li class="flex items-center justify-between gap-unit-xs">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">2. Sub-bass impact @ 03.2s</span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-primary-container shrink-0">420K avg</span>
+              </li>
+              <li class="flex items-center justify-between gap-unit-xs">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface truncate">3. Wireframe PBR sweep</span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface-muted shrink-0">9.4% like</span>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <!-- Compact Delta Prompt Input Box -->
+        <div class="bg-surface-base border border-border-crisp rounded-sm p-unit-sm flex flex-col gap-unit-xs">
+          <div class="flex items-center justify-between gap-unit-xs">
+            <label for="delta-prompt-1920" data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted truncate">Delta Prompt</label>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-telemetry-green shrink-0">~320 tokens | Resume Ready</span>
+          </div>
+          <textarea id="delta-prompt-1920" rows="3" class="w-full bg-surface-panel border border-border-crisp rounded-sm p-unit-xs font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:ring-0 resize-none" placeholder="Shift PBR rim light +15° at 00:01:24:12 and duck A2 -3dB..."></textarea>
+          <div class="flex items-center justify-between gap-unit-xs">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">Cursor: 00:01:24:12</span>
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center bg-primary text-on-primary px-unit-sm py-unit-xs rounded-sm border border-primary hover:bg-primary-container hover:text-on-primary-container transition-colors duration-snap">
+              <span data-design-text-token="label-md" class="font-label text-label-md">Run Delta</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ZONE 3: Center Canvas — Real-Time 2D/3D/Pixel Viewport -->
+      <main class="bg-surface-base p-unit-lg flex flex-col items-center justify-between gap-unit-md min-w-0 min-h-0">
+        <!-- Top Viewport Bar -->
+        <div class="w-full flex items-center justify-between gap-unit-sm">
+          <div class="flex items-center gap-unit-sm">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs px-unit-sm py-0 bg-surface-panel border border-border-crisp rounded-sm text-on-primary-container">3D PBR + 480p PROXY</span>
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface-muted tabular-nums">1920×1080 → 854×480</span>
+          </div>
+          <div class="flex items-center gap-unit-xs">
+            <button id="toggle-safe-guides-1920" type="button" class="px-unit-sm py-0 bg-surface-panel border border-primary rounded-sm font-mono text-mono-xs text-on-primary-container hover:bg-surface-hover transition-colors duration-snap">
+              <span data-design-text-token="mono-xs">Safe Guides</span>
+            </button>
+            <button id="toggle-pixel-grid-1920" type="button" class="px-unit-sm py-0 bg-surface-panel border border-border-crisp rounded-sm font-mono text-mono-xs text-on-surface-muted hover:text-on-surface hover:bg-surface-hover transition-colors duration-snap">
+              <span data-design-text-token="mono-xs">Pixel Grid</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 16:9 Dark Preview Frame -->
+        <div class="relative w-full max-w-[1160px] aspect-video bg-surface-panel border border-border-crisp rounded-sm overflow-hidden flex items-center justify-center">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAAqXd7jLD5uwxHcxksemwHAOCopYkkVlFw6ajFx8deLvGsqha8_pSc6zw9bwjADLXnVxLhMcYDZ_YIc8vxwREqCGtUTteUrcU1wJN14e39NTo7Run2e-yhKnX4iulJfESAn2g0N46eTXzuMV61Kc-jROBlSCXxltrATENZE56_psCrkWEdXFJ0wptRpWcEvQpKAGyrxr9KYr0hFr0CFRqdrB5HiLTWiwAF3TeUrY3Tpi0nxY9lXBgNn4Pj" alt="Real-time 3D PBR drone synthesizer render in dark studio" class="w-full h-full object-cover">
+
+          <!-- Subtle Safe-Area Guides -->
+          <div id="safe-guides-overlay-1920" class="pointer-events-none absolute inset-0">
+            <div class="absolute inset-[5%] border border-on-primary-container opacity-35"></div>
+            <div class="absolute inset-[10%] border border-dashed border-on-surface-muted opacity-30"></div>
+          </div>
+
+          <!-- Pixel-Craft Grid Overlay (toggled) -->
+          <div id="pixel-grid-overlay-1920" class="hidden pointer-events-none absolute inset-0 pixel-grid-overlay"></div>
+
+          <!-- 3D Camera Axis Gizmo (top-right corner) -->
+          <div class="absolute top-unit-md right-unit-md bg-surface-base border border-border-crisp rounded-sm p-unit-xs flex flex-col items-center gap-0">
+            <svg width="40" height="40" viewBox="0 0 36 36" fill="none" aria-label="3D Camera Axis Gizmo">
+              <line x1="18" y1="18" x2="31" y2="18" stroke="#FF5449" stroke-width="1.5"></line>
+              <line x1="18" y1="18" x2="18" y2="5" stroke="#10B981" stroke-width="1.5"></line>
+              <line x1="18" y1="18" x2="9" y2="27" stroke="#0284C7" stroke-width="1.5"></line>
+              <circle cx="18" cy="18" r="2" fill="#EEF0FC"></circle>
+              <text x="31" y="21" fill="#FF5449" font-family="JetBrains Mono" font-size="7">X</text>
+              <text x="16" y="4" fill="#10B981" font-family="JetBrains Mono" font-size="7">Y</text>
+              <text x="4" y="32" fill="#0284C7" font-family="JetBrains Mono" font-size="7">Z</text>
+            </svg>
+          </div>
+
+          <!-- Bottom-left Active Chunk Indicator -->
+          <div class="absolute bottom-unit-md left-unit-md bg-surface-base border border-border-crisp rounded-sm px-unit-sm py-0 flex items-center gap-unit-xs">
+            <span class="w-1.5 h-1.5 rounded-full bg-telemetry-green" aria-hidden="true"></span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface">CHUNK 02 · OUT-OF-CORE</span>
+          </div>
+        </div>
+
+        <!-- Crisp Transport Controls -->
+        <div class="w-full max-w-[1160px] bg-surface-panel border border-border-crisp rounded-sm px-unit-md py-unit-xs flex items-center justify-between gap-unit-md">
+          <div class="flex items-center gap-unit-xs">
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Step Back 1 Frame" class="inline-flex items-center justify-center w-7 h-7 bg-surface-base text-on-surface border border-border-crisp rounded-sm hover:bg-surface-hover hover:border-primary transition-colors duration-snap">
+              <span class="material-symbols-outlined" aria-hidden="true">skip_previous</span>
+            </button>
+            <button data-component-id="button-icon-primary" data-component-type="button" data-component-variant="icon-primary" type="button" aria-label="Play or Pause" class="inline-flex items-center justify-center w-8 h-7 bg-primary text-on-primary border border-primary rounded-sm hover:bg-primary-container hover:text-on-primary-container transition-colors duration-snap">
+              <span class="material-symbols-outlined" aria-hidden="true">play_arrow</span>
+            </button>
+            <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Step Forward 1 Frame" class="inline-flex items-center justify-center w-7 h-7 bg-surface-base text-on-surface border border-border-crisp rounded-sm hover:bg-surface-hover hover:border-primary transition-colors duration-snap">
+              <span class="material-symbols-outlined" aria-hidden="true">skip_next</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-unit-md">
+            <span data-component-id="typography-mono" data-component-type="typography" data-component-variant="mono" data-design-text-token="mono-lg" class="font-mono text-mono-lg tabular-nums text-on-surface">00:01:24:12</span>
+            <div data-component-id="telemetry-pill-fps" data-component-type="telemetry-pill" data-component-variant="fps" data-symbol="TelemetryPill/FPS" class="inline-flex items-center gap-unit-xs bg-telemetry-container border border-telemetry-green rounded-sm px-unit-xs py-0">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-telemetry-container">60 FPS</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-unit-sm">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">GPU: 1.8 ms</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">WGPU · VULKAN</span>
+          </div>
+        </div>
+      </main>
+
+      <!-- ZONE 4: Right Sidebar (280px) — Inspector & Offline Sound Console -->
+      <aside class="bg-surface-panel border-l border-border-crisp p-unit-md flex flex-col justify-between gap-unit-md min-h-0">
+        <!-- Top Half: Context-Aware Properties -->
+        <section class="flex flex-col gap-unit-sm">
+          <div class="flex items-center justify-between px-unit-xs pb-unit-xs border-b border-border-crisp">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">Inspector · 3D / Physics</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-primary-container">KEYFRAME</span>
+          </div>
+
+          <!-- Spring Physics Curve Editor -->
+          <div class="bg-surface-base border border-border-crisp rounded-sm p-unit-sm flex flex-col gap-unit-xs">
+            <div class="flex items-center justify-between">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Spring Physics</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-primary-container">k:240 · ζ:18</span>
+            </div>
+            <svg viewBox="0 0 220 56" class="w-full h-14 bg-surface-panel border border-border-crisp rounded-sm">
+              <line x1="0" y1="28" x2="220" y2="28" stroke="#2A3547" stroke-width="1" stroke-dasharray="2 2"></line>
+              <path d="M 4 48 C 36 48, 42 8, 78 16 C 102 22, 128 28, 216 28" fill="none" stroke="#0284C7" stroke-width="1.75"></path>
+              <circle cx="78" cy="16" r="3" fill="#10B981"></circle>
+            </svg>
+          </div>
+
+          <!-- 3D PBR Light Angle + Pixel Palette -->
+          <div class="grid grid-cols-2 gap-unit-xs">
+            <div class="bg-surface-base border border-border-crisp rounded-sm p-unit-sm flex flex-col gap-unit-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">PBR Light</span>
+              <div class="flex items-center justify-between">
+                <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+                  <circle cx="14" cy="14" r="11" stroke="#2A3547" stroke-width="1.5" fill="none"></circle>
+                  <line x1="14" y1="14" x2="22" y2="7" stroke="#0284C7" stroke-width="1.5"></line>
+                  <circle cx="22" cy="7" r="2.5" fill="#10B981"></circle>
+                </svg>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface">42° / 1.4x</span>
+              </div>
+            </div>
+
+            <div class="bg-surface-base border border-border-crisp rounded-sm p-unit-sm flex flex-col gap-unit-xs">
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Pixel Palette</span>
+              <div class="grid grid-cols-4 gap-unit-xs">
+                <span class="h-6 bg-surface-panel border border-border-crisp rounded-sm"></span>
+                <span class="h-6 bg-primary border border-border-crisp rounded-sm"></span>
+                <span class="h-6 bg-telemetry-green border border-border-crisp rounded-sm"></span>
+                <span class="h-6 bg-on-surface border border-border-crisp rounded-sm"></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Bottom Half: Compact Offline DSP Audio Mixer -->
+        <section class="flex flex-col gap-unit-sm border-t border-border-crisp pt-unit-sm">
+          <div class="flex items-center justify-between px-unit-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">Offline DSP Mixer</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-telemetry-green">48kHz · 32f</span>
+          </div>
+
+          <!-- EQ Mini-Curve + Compressor / Reverb -->
+          <div class="bg-surface-base border border-border-crisp rounded-sm p-unit-sm flex flex-col gap-unit-xs">
+            <svg viewBox="0 0 220 40" class="w-full h-10 bg-surface-panel border border-border-crisp rounded-sm">
+              <path d="M 0 28 Q 40 12, 80 20 T 155 14 T 220 24" fill="none" stroke="#10B981" stroke-width="1.5"></path>
+            </svg>
+            <div class="grid grid-cols-2 gap-unit-xs">
+              <div class="bg-surface-panel border border-border-crisp rounded-sm px-unit-xs py-unit-xs flex items-center justify-between">
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">COMP</span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface">-14dB 4:1</span>
+              </div>
+              <div class="bg-surface-panel border border-border-crisp rounded-sm px-unit-xs py-unit-xs flex items-center justify-between">
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">VERB</span>
+                <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface">18% Hall</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vertical MixerFader Channel Strips -->
+          <div class="grid grid-cols-4 gap-unit-xs">
+            <div data-component-id="mixer-fader-default" data-component-type="mixer-fader" data-component-variant="default" data-symbol="MixerFader/A1" class="bg-surface-base border border-border-crisp rounded-sm p-unit-xs flex flex-col items-center gap-unit-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface">-3.2</span>
+              <div class="relative w-4 h-24 bg-surface-panel border border-border-crisp rounded-sm flex items-end justify-center p-0">
+                <div class="w-1 h-16 bg-telemetry-green"></div>
+                <div class="absolute left-0 right-0 bottom-14 h-2 bg-primary border border-on-surface rounded-sm"></div>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">A1</span>
+            </div>
+
+            <div data-component-id="mixer-fader-default" data-component-type="mixer-fader" data-component-variant="default" data-symbol="MixerFader/A2" class="bg-surface-base border border-border-crisp rounded-sm p-unit-xs flex flex-col items-center gap-unit-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface">-6.0</span>
+              <div class="relative w-4 h-24 bg-surface-panel border border-border-crisp rounded-sm flex items-end justify-center p-0">
+                <div class="w-1 h-12 bg-telemetry-green"></div>
+                <div class="absolute left-0 right-0 bottom-10 h-2 bg-primary border border-on-surface rounded-sm"></div>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">A2</span>
+            </div>
+
+            <div data-component-id="mixer-fader-default" data-component-type="mixer-fader" data-component-variant="default" data-symbol="MixerFader/DSP" class="bg-surface-base border border-border-crisp rounded-sm p-unit-xs flex flex-col items-center gap-unit-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface">-1.5</span>
+              <div class="relative w-4 h-24 bg-surface-panel border border-border-crisp rounded-sm flex items-end justify-center p-0">
+                <div class="w-1 h-16 bg-primary"></div>
+                <div class="absolute left-0 right-0 bottom-14 h-2 bg-primary border border-on-surface rounded-sm"></div>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">SFX</span>
+            </div>
+
+            <div data-component-id="mixer-fader-master" data-component-type="mixer-fader" data-component-variant="master" data-symbol="MixerFader/MST" class="bg-surface-base border border-primary rounded-sm p-unit-xs flex flex-col items-center gap-unit-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-telemetry-green">-0.8</span>
+              <div class="relative w-4 h-24 bg-surface-panel border border-border-crisp rounded-sm flex items-end justify-center p-0">
+                <div class="w-1 h-20 bg-telemetry-green"></div>
+                <div class="absolute left-0 right-0 bottom-16 h-2 bg-telemetry-green border border-on-surface rounded-sm"></div>
+              </div>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-primary-container">MST</span>
+            </div>
+          </div>
+
+          <!-- Procedural Soundscape Knobs -->
+          <div class="bg-surface-base border border-border-crisp rounded-sm px-unit-sm py-unit-xs flex items-center justify-between gap-unit-xs">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">SOUNDSCAPE</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-primary-container">DENS 72% · SUB 64%</span>
+          </div>
+        </section>
+      </aside>
+    </div>
+
+    <!-- ZONE 5: Bottom Panel (240px) — Multi-Track Timeline & Chunked Pipeline -->
+    <section class="h-[240px] shrink-0 bg-surface-panel border-t border-border-crisp flex flex-col">
+      <!-- Timeline Ruler + Chunked Pipeline Markers -->
+      <div class="h-8 border-b border-border-crisp grid grid-cols-[200px_1fr]">
+        <div class="border-r border-border-crisp px-unit-md flex items-center justify-between">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm uppercase text-on-surface-muted">Timeline</span>
+          <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-telemetry-green">CHUNKED</span>
+        </div>
+        <div class="relative px-unit-md flex items-center justify-between">
+          <!-- 2-4s Out-of-Core Render Chunks -->
+          <div class="flex items-center gap-unit-xs w-full">
+            <div class="flex-1 bg-surface-base border border-border-crisp rounded-sm px-unit-sm py-0 flex items-center justify-between">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface-muted">CHUNK 01 · 00:00–00:04</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-telemetry-green">CACHED</span>
+            </div>
+            <div class="flex-1 bg-primary-container border border-primary rounded-sm px-unit-sm py-0 flex items-center justify-between">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-primary-container">CHUNK 02 · 00:04–00:08</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-primary-container">ACTIVE</span>
+            </div>
+            <div class="flex-1 bg-surface-base border border-border-crisp rounded-sm px-unit-sm py-0 flex items-center justify-between">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface-muted">CHUNK 03 · 00:08–00:12</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">QUEUED</span>
+            </div>
+            <div class="flex-1 bg-surface-base border border-border-crisp rounded-sm px-unit-sm py-0 flex items-center justify-between">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface-muted">CHUNK 04 · 00:12–00:16</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface-muted">IDLE</span>
+            </div>
+          </div>
+
+          <!-- Highlighted Resume Cursor Bookmark -->
+          <div class="absolute left-[38%] top-0 bottom-0 flex flex-col items-center pointer-events-none z-20">
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs bg-telemetry-container text-on-telemetry-container border border-telemetry-green px-unit-xs rounded-sm whitespace-nowrap">Resume Cursor</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Tracks: V1, G1, A1, A2 -->
+      <div class="relative flex-1 grid grid-rows-4">
+        <!-- Playhead Line -->
+        <div class="pointer-events-none absolute left-[calc(200px+38%)] top-0 bottom-0 w-0 border-l-2 border-primary z-10"></div>
+
+        <!-- Track V1 -->
+        <div class="border-b border-border-crisp grid grid-cols-[200px_1fr] items-center">
+          <div class="h-full border-r border-border-crisp px-unit-md flex items-center justify-between bg-surface-panel">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">V1 · 480p Proxy</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs px-unit-xs bg-surface-base border border-border-crisp rounded-sm text-on-surface-muted">M</span>
+          </div>
+          <div class="px-unit-md grid grid-cols-12 gap-unit-xs items-center">
+            <div data-component-id="timeline-clip-active" data-component-type="timeline-clip" data-component-variant="video" data-symbol="TimelineClip/VideoProxy" class="col-span-4 h-8 bg-primary-container border border-primary rounded-sm px-unit-sm flex items-center justify-between gap-unit-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-primary-container truncate">drone_hero_480p_proxy.mp4</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface shrink-0">04.0s</span>
+            </div>
+            <div data-component-id="timeline-clip-idle" data-component-type="timeline-clip" data-component-variant="video" data-symbol="TimelineClip/VideoProxy" class="col-span-5 h-8 bg-surface-base border border-border-crisp rounded-sm px-unit-sm flex items-center justify-between gap-unit-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface truncate">pbr_orbit_pass_480p.mp4</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface-muted shrink-0">06.2s</span>
+            </div>
+            <div data-component-id="timeline-clip-idle-end" data-component-type="timeline-clip" data-component-variant="video" data-symbol="TimelineClip/VideoProxy" class="col-span-3 h-8 bg-surface-base border border-border-crisp rounded-sm px-unit-sm flex items-center justify-between gap-unit-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface truncate">outro_cut_480p.mp4</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface-muted shrink-0">03.8s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Track G1 -->
+        <div class="border-b border-border-crisp grid grid-cols-[200px_1fr] items-center">
+          <div class="h-full border-r border-border-crisp px-unit-md flex items-center justify-between bg-surface-panel">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">G1 · Lottie / 3D</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs px-unit-xs bg-surface-base border border-border-crisp rounded-sm text-on-surface-muted">M</span>
+          </div>
+          <div class="px-unit-md grid grid-cols-12 gap-unit-xs items-center">
+            <div data-component-id="timeline-clip-overlay" data-component-type="timeline-clip" data-component-variant="overlay" data-symbol="TimelineClip/Lottie3D" class="col-start-2 col-span-3 h-8 bg-surface-hover border border-primary rounded-sm px-unit-sm flex items-center justify-between gap-unit-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-primary-container truncate">hud_reticle_spring.lottie</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface shrink-0">02.4s</span>
+            </div>
+            <div data-component-id="timeline-clip-idle-g1" data-component-type="timeline-clip" data-component-variant="overlay" data-symbol="TimelineClip/Lottie3D" class="col-start-6 col-span-4 h-8 bg-surface-base border border-border-crisp rounded-sm px-unit-sm flex items-center justify-between gap-unit-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-surface truncate">wireframe_callout.r3f</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface-muted shrink-0">03.8s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Track A1 -->
+        <div class="border-b border-border-crisp grid grid-cols-[200px_1fr] items-center">
+          <div class="h-full border-r border-border-crisp px-unit-md flex items-center justify-between bg-surface-panel">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">A1 · Dialogue DSP</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs px-unit-xs bg-telemetry-container border border-telemetry-green rounded-sm text-on-telemetry-container">S</span>
+          </div>
+          <div class="px-unit-md grid grid-cols-12 gap-unit-xs items-center">
+            <div data-component-id="timeline-clip-audio-active" data-component-type="timeline-clip" data-component-variant="audio" data-symbol="TimelineClip/AudioDSP" class="col-span-7 h-8 bg-telemetry-container border border-telemetry-green rounded-sm px-unit-sm flex items-center justify-between gap-unit-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-telemetry-container truncate">narration_comp_eq.wav</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface shrink-0">-3.2 dB</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Track A2 -->
+        <div class="grid grid-cols-[200px_1fr] items-center">
+          <div class="h-full border-r border-border-crisp px-unit-md flex items-center justify-between bg-surface-panel">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-on-surface">A2 · Proc SFX</span>
+            <span data-design-text-token="mono-xs" class="font-mono text-mono-xs px-unit-xs bg-surface-base border border-border-crisp rounded-sm text-on-surface-muted">M</span>
+          </div>
+          <div class="px-unit-md grid grid-cols-12 gap-unit-xs items-center">
+            <div data-component-id="timeline-clip-audio-idle" data-component-type="timeline-clip" data-component-variant="audio" data-symbol="TimelineClip/ProcSFX" class="col-start-3 col-span-6 h-8 bg-surface-base border border-telemetry-green rounded-sm px-unit-sm flex items-center justify-between gap-unit-xs">
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs text-on-telemetry-container truncate">proc_sub_impact_128bpm.dsp</span>
+              <span data-design-text-token="mono-xs" class="font-mono text-mono-xs tabular-nums text-on-surface-muted shrink-0">-6.0 dB</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const exportBtn = document.getElementById('export-menu-btn-1920');
+      const exportDropdown = document.getElementById('export-dropdown-1920');
+      if (exportBtn && exportDropdown) {
+        exportBtn.addEventListener('click', function () {
+          exportDropdown.classList.toggle('hidden');
+        });
+      }
+
+      const pixelBtn = document.getElementById('toggle-pixel-grid-1920');
+      const pixelOverlay = document.getElementById('pixel-grid-overlay-1920');
+      if (pixelBtn && pixelOverlay) {
+        pixelBtn.addEventListener('click', function () {
+          pixelOverlay.classList.toggle('hidden');
+          pixelBtn.classList.toggle('border-primary');
+          pixelBtn.classList.toggle('text-on-primary-container');
+        });
+      }
+
+      const safeBtn = document.getElementById('toggle-safe-guides-1920');
+      const safeOverlay = document.getElementById('safe-guides-overlay-1920');
+      if (safeBtn && safeOverlay) {
+        safeBtn.addEventListener('click', function () {
+          safeOverlay.classList.toggle('hidden');
+          safeBtn.classList.toggle('border-primary');
+        });
+      }
+
+      const modeTabs = document.querySelectorAll('.mode-tab');
+      modeTabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          modeTabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.classList.remove('bg-primary-container', 'text-on-primary-container', 'border', 'border-primary');
+            t.classList.add('text-on-surface-muted');
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.classList.remove('text-on-surface-muted');
+          tab.classList.add('bg-primary-container', 'text-on-primary-container', 'border', 'border-primary');
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

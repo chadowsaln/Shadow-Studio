@@ -1,0 +1,18 @@
+{
+  "id": "brand_kit",
+  "name": "SaaS Brand Kit Governance & Team Templates",
+  "max_tokens": 220,
+  "allowed_ops": [
+    "apply_brand_kit",
+    "lock_brand_palette",
+    "toggle_watermark",
+    "apply_intro_outro_template"
+  ],
+  "brand_defaults": {
+    "font_family": "Inter",
+    "target_lufs": -14.0,
+    "safe_margin_pct": 8,
+    "watermark_enabled": true
+  },
+  "prompt_template": "Enforce centralized SaaS brand kit governance across exports: lock approved colors, typography, watermark placement, safe margins, and loudness target."
+}

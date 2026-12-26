@@ -1,0 +1,13 @@
+{
+  "id": "camera_rig",
+  "name": "Virtual Camera Rig & Parallax Moves",
+  "max_tokens": 260,
+  "allowed_ops": ["set_camera_keyframe", "set_dof", "set_parallax_depth", "add_camera_shake"],
+  "camera_defaults": {
+    "fov_deg": 35.0,
+    "easing": "ease_in_out",
+    "dof_aperture": 2.8,
+    "shake_amplitude": 0.015
+  },
+  "prompt_template": "Choreograph smooth virtual camera moves (push-in, orbit, dolly-zoom, parallax layers) with restrained depth-of-field and eased keyframes."
+}

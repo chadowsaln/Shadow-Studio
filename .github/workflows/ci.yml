@@ -1,4 +1,4 @@
-name: CI
+name: KADR CI
 
 on:
   push:
@@ -11,142 +11,54 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  DART_BIN: dart
-  FLUTTER_BIN: flutter
+  CARGO_TERM_COLOR: always
 
 jobs:
-  format:
-    name: Format (changed files)
+  rust-check-and-test:
+    name: Rust Clippy & Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
         with:
-          fetch-depth: 0
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - name: Resolve dependencies
-        run: dart pub get
-      - name: Check formatting
-        run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            base="origin/${{ github.base_ref }}"
-            git fetch origin "${{ github.base_ref }}" --depth=1
-          else
-            base="${{ github.event.before }}"
-          fi
-          tool/ci/check_format.sh "$base"
-
-  analyze:
-    name: Analyze and documentation contracts
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - name: Resolve dependencies
-        run: dart pub get
-      - name: Static analysis
-        run: dart analyze
-      - name: Analyze standalone packages
-        run: |
-          for package in packages/contracts packages/agent_runtime packages/tool_system packages/provider_gateway packages/permissions; do
-            echo "-- $package"
-            (cd "$package" && dart pub get && dart analyze)
-          done
-      - name: Documentation contracts
-        run: python3 tool/ci/validate_docs.py
-
-  test:
-    name: Test (${{ matrix.package }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        package:
-          - packages/contracts
-          - packages/agent_runtime
-          - packages/tool_system
-          - packages/provider_gateway
-          - packages/permissions
-          - packages/local_storage
-          - packages/editing_core
-          - packages/media_core
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - name: Install FFmpeg and Python deps
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg python3-numpy python3-venv
-          python3 -m venv --system-site-packages /opt/media-spike-venv
-          /opt/media-spike-venv/bin/pip install blake3
-          echo "/opt/media-spike-venv/bin" >> "$GITHUB_PATH"
-      - name: Resolve dependencies
-        run: dart pub get
-      - name: Run tests
-        working-directory: ${{ matrix.package }}
-        run: |
-          dart pub get
-          dart test --reporter=expanded
-      - name: Upload failure artifacts
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-failure-${{ strategy.job-index }}
-          path: |
-            ${{ matrix.package }}/.dart_tool
-            **/test-results/**
-          if-no-files-found: ignore
-
-  desktop-tests:
-    name: Desktop widget tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-      - name: Install Linux desktop dependencies
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Linux GUI build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
-      - name: Resolve dependencies
-        run: dart pub get
-      - name: Run desktop tests
-        working-directory: apps/desktop
-        run: flutter test --reporter=expanded
+            pkg-config libgtk-3-dev libxcb-render0-dev libxcb-shape0-dev \
+            libxcb-xfixes0-dev libxkbcommon-dev libgl1-mesa-dev libwayland-dev
+      - name: Clippy (strict)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Workspace unit tests
+        run: cargo test --workspace
 
-  desktop-build:
-    name: Desktop build (Linux release)
+  python-bridge-and-gates:
+    name: Python Bridge & Acceptance Gates
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
+      - uses: actions/setup-python@v5
         with:
-          channel: stable
-          cache: true
-      - name: Install Linux desktop dependencies
+          python-version: "3.12"
+      - name: Syntax check
+        run: python3 -m py_compile $(find ai_bridge_py benchmarks -name '*.py')
+      - name: Validate micro-skills schema
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev
-      - name: Resolve dependencies
-        run: dart pub get
-      - name: Build release bundle
-        working-directory: apps/desktop
-        run: flutter build linux --release
-      - name: Upload Linux bundle
-        uses: actions/upload-artifact@v4
-        with:
-          name: shadow-studio-linux-release
-          path: apps/desktop/build/linux/x64/release/bundle
-          if-no-files-found: error
+          python3 -c '
+          from ai_bridge_py.agents.orchestrator import list_micro_skills, load_micro_skill
+          skills = list_micro_skills()
+          required = {"id", "name", "max_tokens", "allowed_ops", "prompt_template"}
+          assert len(skills) >= 16, f"expected >=16 skills, got {len(skills)}"
+          for name in skills:
+              data = load_micro_skill(name)
+              missing = required - set(data.keys())
+              assert not missing, f"{name} missing {missing}"
+              assert data["max_tokens"] <= 300, f"{name} exceeded token cap"
+          print(f"SKILLS_OK ({len(skills)})")
+          '
+      - name: Team catalog & orchestrator unit tests
+        run: python3 -m unittest discover -s ai_bridge_py/tests -v
+      - name: Acceptance gates (FFI C99 + Gate 6)
+        run: python3 benchmarks/verify_acceptance_gates.py

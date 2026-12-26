@@ -1,0 +1,10 @@
+{
+  "id": "sfx",
+  "name": "Offline Procedural SFX & DSP Filters",
+  "max_tokens": 250,
+  "allowed_ops": ["add_sfx", "apply_filter", "sample_rate"],
+  "filter_defaults": {
+    "type": ["EQ", "Compressor", "Reverb"]
+  },
+  "prompt_template": "Generate offline procedural sound effects and apply DSP filters (EQ, Compressor, Reverb) to audio blocks."
+}

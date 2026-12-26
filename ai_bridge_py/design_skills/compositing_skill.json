@@ -1,0 +1,13 @@
+{
+  "id": "compositing",
+  "name": "Masking, Blend Modes & Keying",
+  "max_tokens": 260,
+  "allowed_ops": ["add_mask", "set_blend_mode", "apply_chroma_key", "set_feather", "set_opacity"],
+  "compositing_defaults": {
+    "blend_mode": "normal",
+    "feather_px": 4,
+    "key_tolerance": 0.25,
+    "spill_suppression": 0.4
+  },
+  "prompt_template": "Composite foreground and background layers using vector masks, feathered edges, blend modes, and clean chroma keying with spill suppression."
+}

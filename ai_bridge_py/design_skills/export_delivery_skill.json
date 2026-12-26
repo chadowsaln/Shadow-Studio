@@ -1,0 +1,14 @@
+{
+  "id": "export_delivery",
+  "name": "Platform Export, Safe Zones & Loudness",
+  "max_tokens": 240,
+  "allowed_ops": ["set_export_preset", "set_aspect_ratio", "normalize_loudness", "check_safe_zones"],
+  "export_defaults": {
+    "codec": "h264",
+    "fps": 30,
+    "target_lufs": -14.0,
+    "true_peak_dbtp": -1.0,
+    "aspect_ratios": ["16:9", "9:16", "1:1"]
+  },
+  "prompt_template": "Prepare final delivery presets with platform aspect ratios, safe-zone verification, bitrate targets, and EBU R128 loudness normalization."
+}

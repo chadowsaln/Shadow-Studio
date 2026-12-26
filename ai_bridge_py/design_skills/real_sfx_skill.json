@@ -1,0 +1,27 @@
+{
+  "id": "real_sfx",
+  "name": "Real Recorded SFX, Typed Cues & Anti-Doubling Mix",
+  "max_tokens": 280,
+  "allowed_ops": [
+    "extract_typed_cues",
+    "route_real_sound",
+    "place_on_audible_start",
+    "remove_baked_synth",
+    "tune_to_music_notes",
+    "mix_voice_safe",
+    "critique_loudness_and_mono"
+  ],
+  "real_sfx_defaults": {
+    "source_policy": "real_library_plus_uisfx_cc0",
+    "no_synthesis": true,
+    "voice_safe": true,
+    "voice_depth": "normal",
+    "target_lufs": -14.0,
+    "check_mono_phase": true,
+    "prevent_synth_doubling": true,
+    "max_semitone_tune": 2,
+    "separate_sfx_stem": true
+  },
+  "skill_ref": "~/.agents/skills/real-sfx",
+  "prompt_template": "Sound-design motion videos using REAL recorded SFX (library + CC0 uisfx for UI cues only; never synthesize). Align sounds on audible start, remove any baked synth layer to avoid doubling, tune tonal cues to the score, protect voice clarity, check mono compatibility, and output both the mixed MP4 and a separate SFX WAV stem."
+}

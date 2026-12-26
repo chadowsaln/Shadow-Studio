@@ -1,12 +1,18 @@
+# Rust
+/target/
+**/*.rs.bk
+
 # Python
 __pycache__/
 *.pyc
+*.pyo
+.venv/
+*.sqlite3
+*.db
 
-# Dart & Flutter
-.dart_tool/
-.packages
-build/
-*.part
+# Media / Benchmark outputs
+benchmarks/out/
+*.proxy.mp4
 
 # Environment and IDE
 .idea/
@@ -20,6 +26,4 @@ Thumbs.db
 
 # Local scratch / generated artifacts
 .opencode/
-stitch_ai_video_studio_assistant.zip
-apps/desktop/ep12_demo.ssproj
-test-arabic.txt
+.kadr_projects/

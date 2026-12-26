@@ -1,0 +1,19 @@
+{
+  "id": "virality_repurpose",
+  "name": "Shorts Auto-Clipping, Virality Score & Auto-Reframe",
+  "max_tokens": 260,
+  "allowed_ops": [
+    "detect_hook_window",
+    "score_virality",
+    "auto_reframe_9x16",
+    "split_into_shorts"
+  ],
+  "repurpose_defaults": {
+    "target_aspect": "9:16",
+    "min_duration_ms": 15000,
+    "max_duration_ms": 60000,
+    "ideal_cut_cadence_ms": 2500,
+    "track_active_speaker": true
+  },
+  "prompt_template": "Repurpose long-form timelines into high-retention vertical shorts (15-60s): score hook strength, cut cadence, and duration, then reframe to 9:16 keeping the active speaker centered."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "scene3d",
+  "name": "3D Scene Graph & PBR Materials",
+  "max_tokens": 300,
+  "allowed_ops": ["add_object", "add_material", "add_light", "set_pbr"],
+  "material_defaults": {
+    "albedo": "#ffffff",
+    "roughness": 0.2,
+    "metalness": 0.05
+  },
+  "prompt_template": "Build a 3D scene graph with PBR materials; assign albedo, roughness, metalness to each material node."
+}

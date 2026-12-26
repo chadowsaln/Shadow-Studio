@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "note": "Reference dynamic templates only. Coordinator selects only needed roles for each brief; research maps to marketing_analyst/content_strategist and QA maps to post_production_supervisor/script_supervisor.",
+  "workflows": {
+    "commercial_ad": {
+      "name": "Commercial Advertisement Workflow",
+      "description": "End-to-end commercial spot from creative direction through distribution with human approval checkpoints.",
+      "steps": [
+        { "role_id": "creative_director", "depends_on": [], "approval_required": true, "gate": "Concept approval" },
+        { "role_id": "marketing_manager", "depends_on": ["creative_director"], "approval_required": false },
+        { "role_id": "marketing_analyst", "depends_on": ["marketing_manager"], "approval_required": false },
+        { "role_id": "scriptwriter", "depends_on": ["marketing_analyst"], "approval_required": false },
+        { "role_id": "storyboard_artist", "depends_on": ["scriptwriter"], "approval_required": false },
+        { "role_id": "director", "depends_on": ["storyboard_artist"], "approval_required": true, "gate": "Treatment approval" },
+        { "role_id": "ai_video_creator", "depends_on": ["director"], "approval_required": false },
+        { "role_id": "camera_operator", "depends_on": ["director"], "approval_required": false },
+        { "role_id": "video_editor", "depends_on": ["ai_video_creator", "camera_operator"], "approval_required": false },
+        { "role_id": "motion_graphics_designer", "depends_on": ["video_editor"], "approval_required": false },
+        { "role_id": "sound_designer", "depends_on": ["video_editor"], "approval_required": false },
+        { "role_id": "colorist", "depends_on": ["motion_graphics_designer"], "approval_required": false },
+        { "role_id": "post_production_supervisor", "depends_on": ["colorist", "sound_designer"], "approval_required": true, "gate": "QA & final master approval" },
+        { "role_id": "social_media_manager", "depends_on": ["post_production_supervisor"], "approval_required": true, "gate": "Publish confirmation" }
+      ]
+    },
+    "short_film": {
+      "name": "Short Film Workflow",
+      "description": "Narrative short film workflow with dedicated production, VFX, scoring, QA, and festival/distribution stages.",
+      "steps": [
+        { "role_id": "producer", "depends_on": [], "approval_required": true, "gate": "Greenlight & budget" },
+        { "role_id": "scriptwriter", "depends_on": ["producer"], "approval_required": false },
+        { "role_id": "director", "depends_on": ["scriptwriter"], "approval_required": false },
+        { "role_id": "storyboard_artist", "depends_on": ["director"], "approval_required": false },
+        { "role_id": "dop", "depends_on": ["storyboard_artist"], "approval_required": false },
+        { "role_id": "camera_operator", "depends_on": ["dop"], "approval_required": false },
+        { "role_id": "lighting_technician", "depends_on": ["dop"], "approval_required": false },
+        { "role_id": "sound_recordist", "depends_on": ["director"], "approval_required": false },
+        { "role_id": "assistant_editor", "depends_on": ["camera_operator", "lighting_technician", "sound_recordist"], "approval_required": false },
+        { "role_id": "video_editor", "depends_on": ["assistant_editor"], "approval_required": true, "gate": "Picture lock" },
+        { "role_id": "vfx_artist", "depends_on": ["video_editor"], "approval_required": false },
+        { "role_id": "colorist", "depends_on": ["vfx_artist"], "approval_required": false },
+        { "role_id": "sound_designer", "depends_on": ["video_editor"], "approval_required": false },
+        { "role_id": "composer", "depends_on": ["video_editor"], "approval_required": false },
+        { "role_id": "post_production_supervisor", "depends_on": ["colorist", "sound_designer", "composer"], "approval_required": true, "gate": "Final QC & loudness" },
+        { "role_id": "distribution_manager", "depends_on": ["post_production_supervisor"], "approval_required": true, "gate": "Distribution release" }
+      ]
+    },
+    "social_campaign": {
+      "name": "Social Media Campaign Workflow",
+      "description": "High-velocity short-form campaign optimizing hooks, thumbnails, captions, and analytics feedback.",
+      "steps": [
+        { "role_id": "marketing_manager", "depends_on": [], "approval_required": false },
+        { "role_id": "content_strategist", "depends_on": ["marketing_manager"], "approval_required": false },
+        { "role_id": "marketing_analyst", "depends_on": ["content_strategist"], "approval_required": false },
+        { "role_id": "copywriter", "depends_on": ["marketing_analyst"], "approval_required": false },
+        { "role_id": "content_creator", "depends_on": ["copywriter"], "approval_required": false },
+        { "role_id": "video_editor", "depends_on": ["content_creator"], "approval_required": false },
+        { "role_id": "graphic_designer", "depends_on": ["copywriter"], "approval_required": false },
+        { "role_id": "thumbnail_designer", "depends_on": ["graphic_designer"], "approval_required": false },
+        { "role_id": "social_media_manager", "depends_on": ["video_editor", "thumbnail_designer"], "approval_required": true, "gate": "Campaign publish approval" },
+        { "role_id": "marketing_analyst", "depends_on": ["social_media_manager"], "approval_required": false }
+      ]
+    }
+  }
+}

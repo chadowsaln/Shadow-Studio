@@ -1,0 +1,18 @@
+{
+  "id": "transcript_editing",
+  "name": "Transcript-Driven Editing & Filler/Silence Removal",
+  "max_tokens": 250,
+  "allowed_ops": [
+    "generate_transcript",
+    "detect_filler_words",
+    "cut_silence_gaps",
+    "rewrite_script_segment"
+  ],
+  "cleanup_defaults": {
+    "min_silence_ms": 700,
+    "languages": ["en", "ar"],
+    "keep_natural_breath_ms": 120,
+    "non_destructive": true
+  },
+  "prompt_template": "Edit video via its transcript: detect English and Arabic filler words and dead-air silences (>=700ms), preserve natural breathing room, and propose non-destructive ripple cuts."
+}

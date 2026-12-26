@@ -1,0 +1,8 @@
+[package]
+name = "kestrel-export-web"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+kestrel-render-gfx = { path = "../render_gfx" }
+serde.workspace = true

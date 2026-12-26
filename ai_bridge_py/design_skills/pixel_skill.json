@@ -1,0 +1,11 @@
+{
+  "id": "pixel",
+  "name": "Pixel Craft Nearest-Neighbor & Palette Quantization",
+  "max_tokens": 250,
+  "allowed_ops": ["set_pixel_color", "quantize_palette", "nearest_neighbor"],
+  "palette_defaults": {
+    "kmeans_iterations": 10,
+    "colors_per_block": 16
+  },
+  "prompt_template": "Apply nearest-neighbor pixel rendering and quantize color palettes for Pixel Craft assets."
+}
